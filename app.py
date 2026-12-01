@@ -20,7 +20,9 @@ logger = logging.getLogger(__name__)
 # ==================== CONSTANTES / CONSTANTS ====================
 APP_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL = "gemini-3.6-flash"
-COVER_HEIGHT_PX = 440
+FALLBACK_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+TRANSIENT_ERROR_TOKENS = ("503", "unavailable", "high demand", "overloaded")
+PORTAL_COVER_HEIGHT_PX = 540
 MAX_NAME_CHARS = 60
 MAX_ANSWER_CHARS = 450
 MAX_OUTPUT_TOKENS = 900
@@ -162,6 +164,12 @@ TRANSLATIONS: dict[str, dict] = {
             "Olho violeta em uma bola de cristal, acima da palavra Oráculo "
             "e de três luas"
         ),
+        "enter_button": "✨ Entrar no Véu",
+        "back_to_cover": "← Voltar à capa",
+        "portal_invitation": (
+            "A porta do Véu se abre diante de você.\n\n"
+            "Respire fundo, desperte as estrelas e entre quando o coração estiver pronto."
+        ),
         "footer": (
             "🌙 **O Oráculo do Véu não revela destinos absolutos.**  \n"
             "Ele reflete emoções, ciclos e movimentos internos por meio de "
@@ -282,6 +290,12 @@ TRANSLATIONS: dict[str, dict] = {
         "cover_alt": (
             "Violet eye inside a crystal ball above the word Oráculo "
             "and three moons"
+        ),
+        "enter_button": "✨ Enter the Veil",
+        "back_to_cover": "← Back to cover",
+        "portal_invitation": (
+            "The door of the Veil stands open before you.\n\n"
+            "Take a breath, awaken the stars, and enter when your heart is ready."
         ),
         "footer": (
             "🌙 **The Oracle of the Veil does not predict absolute fate.**  \n"
@@ -550,26 +564,61 @@ def build_safety_settings() -> list[types.SafetySetting]:
     ]
 
 
+def is_transient_unavailable_error(exc: Exception) -> bool:
+    """Return True when a Gemini error looks like temporary overload (HTTP 503)."""
+    message = str(exc).lower()
+    return any(token in message for token in TRANSIENT_ERROR_TOKENS)
+
+
 def request_oracle_reading(
     client: genai.Client,
     model_name: str,
     system_instruction: str,
     user_content: str,
 ) -> str | None:
-    """Call Gemini using the unified google-genai SDK and safely extract text."""
-    response = client.models.generate_content(
-        model=model_name,
-        contents=user_content,
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            max_output_tokens=MAX_OUTPUT_TOKENS,
-            temperature=0.8,
-            safety_settings=build_safety_settings(),
-        ),
-    )
-    text = getattr(response, "text", None)
-    if text and text.strip():
-        return text.strip()
+    """Call Gemini, retrying fallback models only on transient 503/overload errors."""
+
+    def _generate(model_id: str) -> str | None:
+        response = client.models.generate_content(
+            model=model_id,
+            contents=user_content,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+                temperature=0.8,
+                safety_settings=build_safety_settings(),
+            ),
+        )
+        result = getattr(response, "text", None)
+        if result and result.strip():
+            return result.strip()
+        return None
+
+    models_to_try = [model_name]
+    for fallback in FALLBACK_MODELS:
+        if fallback not in models_to_try:
+            models_to_try.append(fallback)
+
+    last_error: Exception | None = None
+    for index, candidate in enumerate(models_to_try):
+        try:
+            return _generate(candidate)
+        except Exception as exc:
+            last_error = exc
+            has_fallback = index < len(models_to_try) - 1
+            if has_fallback and is_transient_unavailable_error(exc):
+                next_model = models_to_try[index + 1]
+                logger.warning(
+                    "Model %s failed with a transient error (%s: %s); trying fallback %s",
+                    candidate,
+                    type(exc).__name__,
+                    exc,
+                    next_model,
+                )
+                continue
+            raise
+    if last_error is not None:
+        raise last_error
     return None
 
 
@@ -647,6 +696,7 @@ def init_session_state() -> None:
         "crisis_alert": False,
         "last_request_ts": None,
         "consultation_count": 0,
+        "entered_veil": False,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -666,16 +716,110 @@ def clear_form() -> None:
     st.session_state["crisis_alert"] = False
 
 
-# ==================== INTERFACE ====================
-def main() -> None:
-    st.set_page_config(
-        page_title="Oráculo do Véu | Oracle of the Veil",
-        page_icon="🔮",
-        layout="centered",
-    )
-    init_session_state()
+# ==================== TEMA CÓSMICO / COSMIC THEME ====================
+COSMIC_CSS = """
+<style>
+    .block-container {
+        padding-top: 1.15rem;
+        padding-bottom: 2.4rem;
+        max-width: 740px;
+    }
+    @media (max-width: 480px) {
+        .block-container {
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+    }
 
-    lang = st.radio(
+    div[data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(ellipse at top, rgba(36, 24, 84, 0.9) 0%, rgba(5, 4, 18, 1) 58%),
+            #050412;
+    }
+
+    iframe {
+        border-radius: 20px !important;
+        border: 1px solid rgba(139, 92, 246, 0.38) !important;
+        box-shadow:
+            0 0 28px rgba(139, 92, 246, 0.28),
+            0 0 64px rgba(34, 211, 238, 0.14);
+        background: #050412;
+    }
+
+    .veil-invite {
+        text-align: center;
+        color: #ede7ff;
+        font-size: 1.08rem;
+        line-height: 1.7;
+        margin: 0.85rem 0 1.15rem 0;
+        text-shadow: 0 0 18px rgba(139, 92, 246, 0.32);
+    }
+    .veil-invite p {
+        margin: 0.4rem 0;
+    }
+
+    button[kind="primary"],
+    .stButton > button[data-testid="stBaseButton-primary"],
+    button[data-testid="stBaseButton-primary"] {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 48%, #22d3ee 100%) !important;
+        background-color: #8b5cf6 !important;
+        border: none !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border-radius: 12px !important;
+        box-shadow:
+            0 0 18px rgba(139, 92, 246, 0.45),
+            0 0 32px rgba(34, 211, 238, 0.25) !important;
+        transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    button[kind="primary"]:hover,
+    .stButton > button[data-testid="stBaseButton-primary"]:hover,
+    button[data-testid="stBaseButton-primary"]:hover {
+        filter: brightness(1.12) !important;
+        transform: translateY(-1px) !important;
+        box-shadow:
+            0 0 24px rgba(139, 92, 246, 0.6),
+            0 0 40px rgba(34, 211, 238, 0.35) !important;
+        color: #ffffff !important;
+    }
+    button[kind="primary"]:focus-visible,
+    button[data-testid="stBaseButton-primary"]:focus-visible {
+        outline: 2px solid #22d3ee !important;
+        outline-offset: 2px !important;
+    }
+
+    button[kind="secondary"],
+    .stButton > button[data-testid="stBaseButton-secondary"],
+    button[data-testid="stBaseButton-secondary"],
+    .stButton > button:not([data-testid="stBaseButton-primary"]):not([kind="primary"]) {
+        background: rgba(18, 14, 38, 0.78) !important;
+        border: 1px solid rgba(139, 92, 246, 0.45) !important;
+        color: #ede7ff !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+        transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease !important;
+    }
+    button[kind="secondary"]:hover,
+    .stButton > button[data-testid="stBaseButton-secondary"]:hover,
+    button[data-testid="stBaseButton-secondary"]:hover,
+    .stButton > button:not([data-testid="stBaseButton-primary"]):not([kind="primary"]):hover {
+        filter: brightness(1.08) !important;
+        border-color: rgba(34, 211, 238, 0.55) !important;
+        color: #ffffff !important;
+    }
+</style>
+"""
+
+
+def inject_cosmic_css() -> None:
+    """Apply the lilac-cyan button theme and cosmic page polish."""
+    st.markdown(COSMIC_CSS, unsafe_allow_html=True)
+
+
+def render_language_toggle() -> str:
+    """Compact Portuguese / English radio used on both portal and consultation views."""
+    return st.radio(
         "Idioma / Language",
         options=["pt", "en"],
         format_func=lambda code: "🇧🇷 Português" if code == "pt" else "🇺🇸 English",
@@ -683,7 +827,79 @@ def main() -> None:
         key="language",
         label_visibility="collapsed",
     )
+
+
+def render_portal_cover(lang: str) -> None:
+    """Show the animated Astra cover as a grand entrance portal."""
+    logo_path = get_logo_path()
+    if logo_path is None:
+        return
+    logo_data_uri = get_logo_data_uri(str(logo_path))
+    cover_html = build_cover_html(logo_data_uri, lang)
+    components.html(cover_html, height=PORTAL_COVER_HEIGHT_PX, scrolling=False)
+
+
+def render_footer(t: dict) -> None:
+    """Subtle legal footer shown on portal and consultation screens."""
+    st.markdown("---")
+    st.markdown(t["footer"])
+
+
+# ==================== INTERFACE ====================
+def main() -> None:
+    st.set_page_config(
+        page_title="Oráculo do Véu | Oracle of the Veil",
+        page_icon="🔮",
+        layout="centered",
+    )
+    inject_cosmic_css()
+    init_session_state()
+
+    # ==================== PORTAL DE ENTRADA / LANDING COVER ====================
+    if not st.session_state["entered_veil"]:
+        lang = render_language_toggle()
+        t = TRANSLATIONS[lang]
+        render_portal_cover(lang)
+
+        invitation_html = "".join(
+            f"<p>{paragraph}</p>"
+            for paragraph in t["portal_invitation"].split("\n\n")
+            if paragraph.strip()
+        )
+        st.markdown(
+            f"<div class='veil-invite'>{invitation_html}</div>",
+            unsafe_allow_html=True,
+        )
+
+        _left, enter_col, _right = st.columns([0.2, 0.6, 0.2])
+        with enter_col:
+            entered = st.button(
+                t["enter_button"],
+                type="primary",
+                use_container_width=True,
+                key="enter_veil_btn",
+            )
+        if entered:
+            st.session_state["entered_veil"] = True
+            st.rerun()
+
+        render_footer(t)
+        return
+
+    # ==================== CONSULTA / READING FORM ====================
+    top_lang, top_back = st.columns([2, 1])
+    with top_lang:
+        lang = render_language_toggle()
     t = TRANSLATIONS[lang]
+    with top_back:
+        if st.button(
+            t["back_to_cover"],
+            type="secondary",
+            use_container_width=True,
+            key="back_to_cover_btn",
+        ):
+            st.session_state["entered_veil"] = False
+            st.rerun()
 
     api_key = get_api_key()
     if not api_key:
@@ -696,12 +912,6 @@ def main() -> None:
         logger.exception("Failed to initialize Google GenAI client")
         st.error(t["config_error"])
         st.stop()
-
-    logo_path = get_logo_path()
-    if logo_path is not None:
-        logo_data_uri = get_logo_data_uri(str(logo_path))
-        cover_html = build_cover_html(logo_data_uri, lang)
-        components.html(cover_html, height=COVER_HEIGHT_PX, scrolling=False)
 
     st.title(t["title"])
     st.markdown(t["intro"])
@@ -823,8 +1033,7 @@ def main() -> None:
         st.markdown(st.session_state["last_reading"])
 
     # ==================== RODAPÉ FINAL / FOOTER ====================
-    st.markdown("---")
-    st.markdown(t["footer"])
+    render_footer(t)
 
 
 if __name__ == "__main__":
