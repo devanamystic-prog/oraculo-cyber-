@@ -1258,22 +1258,23 @@ STAGE_STARS: tuple[tuple[float, float, float, float, str, str], ...] = (
 
 
 def _star_spans(
-    spec: tuple[tuple[float, float, float, float, str, str], ...], extra_class: str = ""
+    spec: tuple[tuple[float, float, float, float, str, str], ...],
+    extra_class: str = "",
+    id_prefix: str = "p",
 ) -> str:
-    """Build lightweight CSS-animated star particles."""
+    """Build star particles with unique classes (no inline CSS variables)."""
     parts: list[str] = []
     suffix = f" {extra_class}" if extra_class else ""
-    for x, size, duration, delay, color, kind in spec:
+    for i, (_x, _size, _duration, _delay, _color, kind) in enumerate(spec, 1):
         parts.append(
-            f'<span class="vs vs-{kind}{suffix}" aria-hidden="true" '
-            f'style="--x:{x}%;--size:{size}px;--t:{duration}s;--delay:-{delay}s;--c:{color}"></span>'
+            f'<span class="vs vs-{kind}{suffix} vs-{id_prefix}-{i}" aria-hidden="true"></span>'
         )
     return "".join(parts)
 
 
 def build_page_starfield_html() -> str:
     """Fixed, non-interactive rising starfield for the consultation page."""
-    return f'<div class="veil-starfield" aria-hidden="true">{_star_spans(PAGE_STARS)}</div>'
+    return f'<div class="veil-starfield" aria-hidden="true">{_star_spans(PAGE_STARS, id_prefix="p")}</div>'
 
 
 # ==================== CRISTAIS LUMINOSOS / LUMINOUS CRYSTALS ====================
@@ -1303,8 +1304,8 @@ def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, 
     c1, _c2 = CRYSTAL_AURA[crystal_key]
     essence = CRYSTAL_ESSENCES[safe_lang][crystal_key]
     svg = crystal_svg(crystal_key, "sc", size=158, active=True)
-    card_stars = _star_spans(SHOWCASE_STARS, "vs-card")
-    stage_stars = _star_spans(STAGE_STARS, "vs-card")
+    card_stars = _star_spans(SHOWCASE_STARS, "vs-card", id_prefix="sh")
+    stage_stars = _star_spans(STAGE_STARS, "vs-card", id_prefix="st")
     return (
         f'<div class="veil-showcase" style="--c1:{c1}">'
         f'<div class="veil-showcase-stars">{card_stars}</div>'
@@ -1521,45 +1522,62 @@ COSMIC_CSS = """
     }
     .vs {
         position: absolute;
-        left: var(--x);
         bottom: -10px;
-        width: var(--size);
-        height: var(--size);
-        background: var(--c);
         opacity: 0;
-        animation: vs-rise var(--t) linear var(--delay) infinite;
+        pointer-events: none;
     }
     .vs-dot {
         border-radius: 50%;
-        box-shadow: 0 0 5px var(--c), 0 0 9px rgba(196, 181, 253, 0.35);
     }
     .vs-spark {
         clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-        box-shadow: 0 0 6px var(--c);
-        animation: vs-rise var(--t) linear var(--delay) infinite, vs-twinkle 3.2s ease-in-out infinite;
+    }
+    .veil-starfield .vs {
+        animation-name: vs-rise;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+    .veil-showcase-stars .vs,
+    .veil-stage-stars .vs {
+        animation-name: vs-rise-card;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+    .veil-starfield .vs-spark {
+        animation-name: vs-rise, vs-twinkle;
+        animation-duration: 20s, 3.2s; /* duration 1 overridden per star */
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
+    }
+    .veil-showcase-stars .vs-spark,
+    .veil-stage-stars .vs-spark {
+        animation-name: vs-rise-card, vs-twinkle;
+        animation-duration: 10s, 3.2s;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite, infinite;
     }
     @keyframes vs-rise {
-        0% { opacity: 0; transform: translate3d(0, 0, 0); }
-        12% { opacity: 0.65; }
-        78% { opacity: 0.45; }
-        100% { opacity: 0; transform: translate3d(0, calc(-100vh - 20px), 0); }
+        0% { opacity: 0; transform: translateY(0); }
+        12% { opacity: 0.85; }
+        78% { opacity: 0.7; }
+        100% { opacity: 0; transform: translateY(-110vh); }
     }
     @keyframes vs-twinkle {
-        0%, 100% { box-shadow: 0 0 3px var(--c); }
-        50% { box-shadow: 0 0 8px var(--c), 0 0 12px #67e8f9; }
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.85) drop-shadow(0 0 6px #67e8f9); }
     }
     @keyframes vs-rise-card {
-        0% { opacity: 0; transform: translate3d(0, 0, 0); }
-        14% { opacity: 0.7; }
-        80% { opacity: 0.4; }
-        100% { opacity: 0; transform: translate3d(0, -340px, 0); }
+        0% { opacity: 0; transform: translateY(0); }
+        14% { opacity: 0.85; }
+        80% { opacity: 0.55; }
+        100% { opacity: 0; transform: translateY(-340px); }
     }
     @media (prefers-reduced-motion: reduce) {
         .veil-starfield .vs, .vs-card {
             animation: none !important;
-            opacity: 0.4;
+            opacity: 0.45;
             bottom: auto;
-            top: calc(var(--x) * 0.8);
+            top: 22%;
         }
     }
 
@@ -1837,12 +1855,8 @@ COSMIC_CSS = """
         inset: 0;
         overflow: hidden;
         pointer-events: none;
-        z-index: 1;
+        z-index: 15;
         border-radius: inherit;
-    }
-    .veil-showcase-stars .vs,
-    .veil-stage-stars .vs {
-        animation-name: vs-rise-card;
     }
     .veil-showcase-name,
     .veil-showcase-essence,
@@ -2033,23 +2047,30 @@ COSMIC_CSS = """
     .veil-portal .vp-star {
         position: absolute;
         pointer-events: none;
-        width: var(--size, 5px);
-        height: var(--size, 5px);
         line-height: 0;
         font-size: 0;
-        overflow: hidden;
         background: #dfd1ff;
         clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-        left: var(--x);
         bottom: -12px;
-        z-index: 1;
-        animation: vp-rise var(--t) var(--delay) linear infinite;
+        z-index: 15;
+        animation-name: vp-rise;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
     }
-    .veil-portal .vp-star:nth-child(3n) { background: #8ae8ff; }
     @keyframes vp-rise {
-        0% { opacity: 0; }
-        15%, 70% { opacity: 0.9; }
-        100% { transform: translate(var(--dx), calc(-1 * var(--portal-h) - 16px)); opacity: 0; }
+        0% { opacity: 0; transform: translateY(0); }
+        15%, 70% { opacity: 0.95; }
+        100% { opacity: 0; transform: translateY(-480px); }
+    }
+    @keyframes vp-rise-l {
+        0% { opacity: 0; transform: translate(0, 0); }
+        15%, 70% { opacity: 0.95; }
+        100% { opacity: 0; transform: translate(-28px, -480px); }
+    }
+    @keyframes vp-rise-r {
+        0% { opacity: 0; transform: translate(0, 0); }
+        15%, 70% { opacity: 0.95; }
+        100% { opacity: 0; transform: translate(28px, -480px); }
     }
     .vp-burst-a,
     .vp-burst-b {
@@ -2057,32 +2078,18 @@ COSMIC_CSS = """
         inset: 0;
         pointer-events: none;
         overflow: hidden;
-        z-index: 5;
+        z-index: 15;
     }
     .vp-flare {
         position: absolute;
-        left: var(--x);
-        bottom: var(--y0, 10%);
-        width: var(--size, 6px);
-        height: var(--size, 6px);
-        background: var(--c, #fff);
         opacity: 0;
         pointer-events: none;
         border-radius: 50%;
-        box-shadow:
-            0 0 12px var(--c, #fff),
-            0 0 22px var(--c, #fff),
-            0 0 34px #fde68a;
-        will-change: transform, opacity;
+        z-index: 15;
     }
     .vp-flare.spark {
         border-radius: 0;
         clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
-        box-shadow:
-            0 0 14px var(--c, #fff),
-            0 0 26px #67e8f9,
-            0 0 36px #d8b4fe,
-            0 0 22px #fde68a;
         filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #67e8f9);
     }
     .vp-halo-ring {
@@ -2094,7 +2101,7 @@ COSMIC_CSS = """
         margin: 0;
         border-radius: 50%;
         pointer-events: none;
-        z-index: 4;
+        z-index: 14;
         opacity: 0;
         border: 2px solid rgba(103, 232, 249, 0.95);
         box-shadow:
@@ -2106,10 +2113,16 @@ COSMIC_CSS = """
     }
     /* Tap 1 (checked) = burst A. Tap 2 / page load (unchecked) = burst B. No :active, no :focus. */
     .veil-stars-toggle:checked + .veil-portal .vp-burst-a .vp-flare {
-        animation: vp-awaken 2.7s cubic-bezier(0.22, 0.7, 0.25, 1) var(--delay, 0s) both;
+        animation-name: vp-awaken;
+        animation-timing-function: cubic-bezier(0.22, 0.7, 0.25, 1);
+        animation-fill-mode: both;
+        animation-duration: 2.7s;
     }
     .veil-stars-toggle:not(:checked) + .veil-portal .vp-burst-b .vp-flare {
-        animation: vp-awaken-b 2.85s cubic-bezier(0.22, 0.7, 0.25, 1) var(--delay, 0s) both;
+        animation-name: vp-awaken-b;
+        animation-timing-function: cubic-bezier(0.22, 0.7, 0.25, 1);
+        animation-fill-mode: both;
+        animation-duration: 2.85s;
     }
     .veil-stars-toggle:checked + .veil-portal .vp-halo-ring-a {
         animation: vp-bloom-a 1.85s ease-out both;
@@ -2118,16 +2131,40 @@ COSMIC_CSS = """
         animation: vp-bloom-b 1.85s ease-out both;
     }
     @keyframes vp-awaken {
-        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.4); }
-        8% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.1), -12%, 0) scale(1.35); }
-        72% { opacity: 1; }
-        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 36px), 0) scale(0.55); }
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(0, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(0, -480px) scale(0.55); }
     }
     @keyframes vp-awaken-b {
-        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.4); }
-        8% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.1), -12%, 0) scale(1.35); }
-        72% { opacity: 1; }
-        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 36px), 0) scale(0.55); }
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(0, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(0, -500px) scale(0.55); }
+    }
+    @keyframes vp-awaken-l {
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(-10px, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-40px, -480px) scale(0.55); }
+    }
+    @keyframes vp-awaken-r {
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(10px, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(40px, -480px) scale(0.55); }
+    }
+    @keyframes vp-awaken-bl {
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(-12px, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-44px, -500px) scale(0.55); }
+    }
+    @keyframes vp-awaken-br {
+        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
+        10% { opacity: 1; transform: translate(12px, -70px) scale(1.3); }
+        70% { opacity: 1; }
+        100% { opacity: 0; transform: translate(44px, -500px) scale(0.55); }
     }
     @keyframes vp-bloom-a {
         0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.15; }
@@ -2209,7 +2246,7 @@ COSMIC_CSS = """
             animation: none !important;
             transition: none !important;
         }
-        .veil-portal .vp-star { bottom: 18%; opacity: 0.6; left: var(--x); }
+        .veil-portal .vp-star { bottom: 18%; opacity: 0.6; }
         .vp-flare { opacity: 0 !important; }
     }
 
@@ -2247,6 +2284,84 @@ COSMIC_CSS = """
 """
 
 
+def _rules_for_ambient_spec(prefix: str, spec: tuple, extra_shadow: bool = True) -> str:
+    parts: list[str] = []
+    scope = {"p": ".veil-starfield", "sh": ".veil-showcase-stars", "st": ".veil-stage-stars"}.get(prefix, "")
+    for i, (x, size, duration, delay, color, kind) in enumerate(spec, 1):
+        shadow = (
+            f"box-shadow:0 0 6px {color},0 0 12px {color},0 0 18px rgba(103,232,249,0.45);"
+            if extra_shadow else
+            f"box-shadow:0 0 5px {color},0 0 9px rgba(196,181,253,0.35);"
+        )
+        dur = f"{duration}s, 3.2s" if kind == "spark" else f"{duration}s"
+        parts.append(
+            f"{scope} .vs-{prefix}-{i}{{left:{x}%;width:{size}px;height:{size}px;"
+            f"background:{color};{shadow}animation-duration:{dur};"
+            f"animation-delay:-{delay}s;}}"
+        )
+    return "\n".join(parts)
+
+
+def _rules_for_cover_ambient() -> str:
+    parts: list[str] = []
+    for i, st in enumerate(COVER_AMBIENT_STARS, 1):
+        try:
+            dx = float(str(st["dx"]).replace("px", ""))
+        except ValueError:
+            dx = 0.0
+        if dx < -8:
+            name = "vp-rise-l"
+        elif dx > 8:
+            name = "vp-rise-r"
+        else:
+            name = "vp-rise"
+        color = "#8ae8ff" if i % 3 == 0 else "#dfd1ff"
+        parts.append(
+            f".veil-portal .vp-s-{i}{{left:{st['x']};width:{st['size']};height:{st['size']};"
+            f"background:{color};box-shadow:0 0 6px {color},0 0 10px #67e8f9;"
+            f"animation-name:{name};animation-duration:{st['t']};animation-delay:{st['delay']};}}"
+        )
+    return "\n".join(parts)
+
+
+def _rules_for_flares(prefix: str, specs: list[dict], default_anim: str) -> str:
+    parts: list[str] = []
+    for i, sp in enumerate(specs, 1):
+        if sp["dx"] < -20:
+            anim = "vp-awaken-l" if prefix == "a" else "vp-awaken-bl"
+        elif sp["dx"] > 20:
+            anim = "vp-awaken-r" if prefix == "a" else "vp-awaken-br"
+        else:
+            anim = default_anim
+        color = sp["color"]
+        size = f"{sp['size']:.1f}"
+        parts.append(
+            f".vp-{prefix}-{i}{{left:{sp['x']}%;bottom:{sp['y0']}%;width:{size}px;height:{size}px;"
+            f"background:{color};box-shadow:0 0 12px {color},0 0 24px {color},0 0 34px #fde68a,0 0 20px #67e8f9;"
+            f"animation-name:{anim};animation-delay:{sp['delay']:.2f}s;}}"
+        )
+    return "\n".join(parts)
+
+
+def build_star_motion_css() -> str:
+    """Hardcoded per-star CSS so iPhone Safari never depends on inline custom properties."""
+    return (
+        "\n    /* Hardcoded star motion (no inline --vars, safe for iOS Safari / sanitizers) */\n"
+        + _rules_for_ambient_spec("p", PAGE_STARS)
+        + "\n"
+        + _rules_for_ambient_spec("sh", SHOWCASE_STARS)
+        + "\n"
+        + _rules_for_ambient_spec("st", STAGE_STARS)
+        + "\n"
+        + _rules_for_cover_ambient()
+        + "\n"
+        + _rules_for_flares("a", BURST_A_SPECS, "vp-awaken")
+        + "\n"
+        + _rules_for_flares("b", BURST_B_SPECS, "vp-awaken-b")
+        + "\n"
+    )
+
+
 def inject_cosmic_css() -> None:
     """Apply the lilac-cyan button theme and cosmic page polish."""
     st.markdown(COSMIC_CSS, unsafe_allow_html=True)
@@ -2277,26 +2392,32 @@ AWAKEN_FLARE_COLORS = (
 )
 
 
-def _build_awaken_flares(count: int, seed: int) -> str:
-    """Deterministic burst of large, bright golden-cyan-lilac flares (no JS)."""
-    parts: list[str] = []
+def _flare_specs(count: int, seed: int) -> list[dict]:
+    """Deterministic burst positions — consumed by both HTML and hardcoded CSS."""
+    specs: list[dict] = []
     for i in range(count):
         n = (seed * 17 + i * 53) % 997
         x = 2 + (n * 7) % 96
         is_spark = n % 5 != 2
-        if is_spark:
-            size = 11.0 + (n % 8) * 0.75
-        else:
-            size = 4.0 + (n % 8) * 0.4
+        size = (11.0 + (n % 8) * 0.75) if is_spark else (4.0 + (n % 8) * 0.4)
         dx = ((n % 81) - 40) * 1.25
         delay = (n % 16) * 0.018
         y0 = 6 + (n % 42)
         color = AWAKEN_FLARE_COLORS[(n + seed) % len(AWAKEN_FLARE_COLORS)]
-        kind = " spark" if is_spark else ""
+        specs.append({
+            "x": x, "y0": y0, "size": size, "dx": dx,
+            "delay": delay, "color": color, "spark": is_spark,
+        })
+    return specs
+
+
+def _build_awaken_flares(specs: list[dict], prefix: str) -> str:
+    """Burst star markup with unique classes (no inline CSS variables)."""
+    parts: list[str] = []
+    for i, sp in enumerate(specs, 1):
+        kind = " spark" if sp["spark"] else ""
         parts.append(
-            f'<span class="vp-flare{kind}" aria-hidden="true" '
-            f'style="--x:{x}%;--y0:{y0}%;--size:{size:.1f}px;--dx:{dx:.0f}px;'
-            f'--delay:{delay:.2f}s;--c:{color}"></span>'
+            f'<span class="vp-flare{kind} vp-{prefix}-{i}" aria-hidden="true"></span>'
         )
     return "".join(parts)
 
@@ -2304,6 +2425,29 @@ def _build_awaken_flares(count: int, seed: int) -> str:
 _COVER_STAR_RE = re.compile(
     r'<i aria-hidden="true" style="([^"]+)"></i>'
 )
+_COVER_STAR_PROP_RE = re.compile(r"--([a-z0-9]+):([^;]+)")
+
+
+def _parse_cover_ambient_stars() -> list[dict]:
+    """Read the original cover-star template into plain values (no CSS vars)."""
+    stars: list[dict] = []
+    for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE):
+        props = {k: v.strip() for k, v in _COVER_STAR_PROP_RE.findall(style)}
+        stars.append({
+            "x": props.get("x", "50%"),
+            "size": props.get("size", "3px"),
+            "t": props.get("t", "14s"),
+            "delay": props.get("delay", "0s"),
+            "dx": props.get("dx", "0px"),
+        })
+    return stars
+
+
+COVER_AMBIENT_STARS = _parse_cover_ambient_stars()
+BURST_A_SPECS = _flare_specs(44, seed=29)
+BURST_B_SPECS = _flare_specs(44, seed=47)
+
+COSMIC_CSS = COSMIC_CSS.replace("</style>", build_star_motion_css() + "</style>", 1)
 
 
 def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
@@ -2311,11 +2455,11 @@ def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
     safe_lang = lang if lang in TRANSLATIONS else "pt"
     t = TRANSLATIONS[safe_lang]
     stars = "".join(
-        f'<span class="vp-star" aria-hidden="true" style="{style}">&#160;</span>'
-        for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE)
+        f'<span class="vp-star vp-s-{i}" aria-hidden="true"></span>'
+        for i in range(1, len(COVER_AMBIENT_STARS) + 1)
     )
-    burst_a = _build_awaken_flares(44, seed=29)
-    burst_b = _build_awaken_flares(44, seed=47)
+    burst_a = _build_awaken_flares(BURST_A_SPECS, "a")
+    burst_b = _build_awaken_flares(BURST_B_SPECS, "b")
     hint = html_lib.escape(t["cover_hint"])
     alt = html_lib.escape(t["cover_alt"])
     aria = html_lib.escape(t["cover_hint"])
