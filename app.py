@@ -1949,39 +1949,32 @@ COSMIC_CSS = """
     }
 
     /* ---- Inline portal cover (no iframe; original logo.PNG) ---- */
+    .veil-portal-wrap {
+        position: relative;
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    /* Full-card hit target: iPhone Safari taps the real checkbox, not a <label>. */
     .veil-stars-toggle {
         position: absolute !important;
-        width: 1px !important;
-        height: 1px !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
         padding: 0 !important;
-        margin: -1px !important;
-        overflow: hidden !important;
-        clip: rect(0, 0, 0, 0) !important;
-        white-space: nowrap !important;
+        opacity: 0 !important;
+        z-index: 25 !important;
+        cursor: pointer !important;
         border: 0 !important;
+        background: transparent !important;
         appearance: none !important;
         -webkit-appearance: none !important;
-        opacity: 0 !important;
-    }
-    .veil-portal-wrap {
-        display: block;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-    }
-    label.veil-portal-card {
-        display: block;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        cursor: pointer;
-        background: none;
-        border: none;
-        font-weight: inherit;
-        color: inherit;
-        -webkit-tap-highlight-color: transparent;
-        user-select: none;
-        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent !important;
+        display: block !important;
+        clip: auto !important;
+        overflow: visible !important;
     }
     .veil-portal {
         --portal-h: 540px;
@@ -2058,90 +2051,148 @@ COSMIC_CSS = """
         15%, 70% { opacity: 0.9; }
         100% { transform: translate(var(--dx), calc(-1 * var(--portal-h) - 16px)); opacity: 0; }
     }
-    .veil-portal-card:active .veil-portal::after,
-    .veil-portal:active::after {
-        content: "";
-        position: absolute;
-        inset: 18%;
-        border-radius: 50%;
-        border: 1px solid rgba(177, 244, 255, 0.7);
-        box-shadow: 0 0 24px rgba(177, 244, 255, 0.4), 0 0 48px rgba(196, 181, 253, 0.35);
-        animation: vp-bloom 1.1s ease-out forwards;
-        pointer-events: none;
-        z-index: 4;
-    }
-    @keyframes vp-bloom {
-        from { transform: scale(0.4); opacity: 0.85; }
-        to { transform: scale(1.4); opacity: 0; }
-    }
-    .vp-press,
     .vp-burst-a,
     .vp-burst-b {
         position: absolute;
         inset: 0;
         pointer-events: none;
         overflow: hidden;
-        z-index: 3;
+        z-index: 5;
     }
     .vp-flare {
         position: absolute;
         left: var(--x);
-        bottom: -10px;
-        width: var(--size, 5px);
-        height: var(--size, 5px);
+        bottom: var(--y0, 10%);
+        width: var(--size, 6px);
+        height: var(--size, 6px);
         background: var(--c, #fff);
         opacity: 0;
         pointer-events: none;
-        box-shadow: 0 0 8px var(--c, #fff), 0 0 16px rgba(253, 230, 138, 0.7);
-        transform: translate3d(var(--dx, 0px), calc(-1 * var(--portal-h) - 24px), 0) scale(0.35);
-        transition: transform 2.45s cubic-bezier(0.2, 0.7, 0.22, 1), opacity 2.45s ease-out;
+        border-radius: 50%;
+        box-shadow:
+            0 0 12px var(--c, #fff),
+            0 0 22px var(--c, #fff),
+            0 0 34px #fde68a;
+        will-change: transform, opacity;
     }
     .vp-flare.spark {
-        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-        box-shadow: 0 0 10px var(--c, #fff), 0 0 18px #67e8f9, 0 0 26px rgba(196, 181, 253, 0.7);
+        border-radius: 0;
+        clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
+        box-shadow:
+            0 0 14px var(--c, #fff),
+            0 0 26px #67e8f9,
+            0 0 36px #d8b4fe,
+            0 0 22px #fde68a;
+        filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #67e8f9);
     }
-    /* Every tap: stars jump to the base on press, then rise and fade on release. */
-    .veil-portal-card:active .vp-press .vp-flare {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-        transition: none;
+    .vp-halo-ring {
+        position: absolute;
+        left: 50%;
+        top: 42%;
+        width: min(76%, 340px);
+        height: min(76%, 340px);
+        margin: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 4;
+        opacity: 0;
+        border: 2px solid rgba(103, 232, 249, 0.95);
+        box-shadow:
+            0 0 24px #67e8f9,
+            0 0 48px #d8b4fe,
+            0 0 32px #fde68a,
+            inset 0 0 28px rgba(103, 232, 249, 0.28);
+        transform: translate(-50%, -50%);
     }
-    /* Burst A when the cover is awakened (checkbox checked). */
-    .veil-stars-toggle:checked + .veil-portal-card .vp-burst-a .vp-flare {
-        animation: vp-awaken 2.55s ease-out var(--delay, 0s) both;
+    /* Tap 1 (checked) = burst A. Tap 2 / page load (unchecked) = burst B. No :active, no :focus. */
+    .veil-stars-toggle:checked + .veil-portal .vp-burst-a .vp-flare {
+        animation: vp-awaken 2.7s cubic-bezier(0.22, 0.7, 0.25, 1) var(--delay, 0s) both;
     }
-    /* Burst B on the following tap (unchecked, after the input has been focused). */
-    .veil-stars-toggle:not(:checked):focus + .veil-portal-card .vp-burst-b .vp-flare {
-        animation: vp-awaken 2.55s ease-out var(--delay, 0s) both;
+    .veil-stars-toggle:not(:checked) + .veil-portal .vp-burst-b .vp-flare {
+        animation: vp-awaken-b 2.85s cubic-bezier(0.22, 0.7, 0.25, 1) var(--delay, 0s) both;
+    }
+    .veil-stars-toggle:checked + .veil-portal .vp-halo-ring-a {
+        animation: vp-bloom-a 1.85s ease-out both;
+    }
+    .veil-stars-toggle:not(:checked) + .veil-portal .vp-halo-ring-b {
+        animation: vp-bloom-b 1.85s ease-out both;
     }
     @keyframes vp-awaken {
         0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.4); }
-        12% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.15), -8%, 0) scale(1.15); }
-        70% { opacity: 0.9; }
-        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 24px), 0) scale(0.45); }
+        8% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.1), -12%, 0) scale(1.35); }
+        72% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 36px), 0) scale(0.55); }
     }
-    .veil-stars-toggle:checked + .veil-portal-card .veil-portal {
+    @keyframes vp-awaken-b {
+        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.4); }
+        8% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.1), -12%, 0) scale(1.35); }
+        72% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 36px), 0) scale(0.55); }
+    }
+    @keyframes vp-bloom-a {
+        0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.15; }
+        16% { transform: translate(-50%, -50%) scale(0.78); opacity: 1; }
+        55% { opacity: 0.8; }
+        100% { transform: translate(-50%, -50%) scale(1.52); opacity: 0; }
+    }
+    @keyframes vp-bloom-b {
+        0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.15; }
+        16% { transform: translate(-50%, -50%) scale(0.78); opacity: 1; }
+        55% { opacity: 0.8; }
+        100% { transform: translate(-50%, -50%) scale(1.52); opacity: 0; }
+    }
+    .veil-stars-toggle:checked + .veil-portal {
+        animation: vp-aura-a 1.7s ease-out;
         box-shadow:
-            0 0 36px rgba(139, 92, 246, 0.5),
-            0 0 80px rgba(34, 211, 238, 0.28),
-            0 0 24px rgba(253, 230, 138, 0.18);
+            0 0 40px rgba(139, 92, 246, 0.62),
+            0 0 88px rgba(34, 211, 238, 0.36),
+            0 0 28px rgba(253, 230, 138, 0.28);
     }
-    .veil-stars-toggle:checked + .veil-portal-card .veil-portal img {
-        filter: brightness(1.16) saturate(1.14);
+    .veil-stars-toggle:not(:checked) + .veil-portal {
+        animation: vp-aura-b 1.7s ease-out;
     }
-    .veil-portal img { transition: filter 0.55s ease; }
-    .veil-stars-toggle:checked + .veil-portal-card .vp-star {
-        filter: brightness(1.45) saturate(1.2);
+    @keyframes vp-aura-a {
+        0%, 100% { }
+        35% {
+            box-shadow:
+                0 0 48px rgba(139, 92, 246, 0.75),
+                0 0 96px rgba(34, 211, 238, 0.45),
+                0 0 36px rgba(253, 230, 138, 0.4);
+        }
     }
-    .veil-portal-card:active .veil-awaken-hint,
-    .veil-stars-toggle:checked + .veil-portal-card .veil-awaken-hint {
-        animation: hint-shimmer 1.6s ease-in-out;
+    @keyframes vp-aura-b {
+        0%, 100% { }
+        35% {
+            box-shadow:
+                0 0 48px rgba(34, 211, 238, 0.55),
+                0 0 96px rgba(139, 92, 246, 0.5),
+                0 0 36px rgba(253, 230, 138, 0.4);
+        }
+    }
+    .veil-stars-toggle:checked + .veil-portal img {
+        filter: brightness(1.22) saturate(1.18);
+    }
+    .veil-portal img { transition: filter 0.45s ease; }
+    .veil-stars-toggle:checked + .veil-portal .vp-star {
+        filter: brightness(1.55) saturate(1.25);
+    }
+    .veil-stars-toggle:checked + .veil-portal .veil-awaken-hint {
+        animation: hint-shimmer-a 1.7s ease-in-out;
         color: #ffffff;
     }
-    @keyframes hint-shimmer {
+    .veil-stars-toggle:not(:checked) + .veil-portal .veil-awaken-hint {
+        animation: hint-shimmer-b 1.7s ease-in-out;
+        color: #ffffff;
+    }
+    @keyframes hint-shimmer-a {
         0% { text-shadow: 0 0 6px rgba(196, 181, 253, 0.4); letter-spacing: 0.08em; }
-        45% { text-shadow: 0 0 12px #67e8f9, 0 0 24px #c4b5fd, 0 0 36px #fde68a; letter-spacing: 0.14em; }
-        100% { text-shadow: 0 0 10px rgba(103, 232, 249, 0.55); letter-spacing: 0.1em; }
+        45% { text-shadow: 0 0 14px #67e8f9, 0 0 28px #d8b4fe, 0 0 40px #fde68a; letter-spacing: 0.14em; }
+        100% { text-shadow: 0 0 12px rgba(103, 232, 249, 0.65); letter-spacing: 0.1em; }
+    }
+    @keyframes hint-shimmer-b {
+        0% { text-shadow: 0 0 6px rgba(196, 181, 253, 0.4); letter-spacing: 0.08em; }
+        45% { text-shadow: 0 0 14px #fde68a, 0 0 28px #67e8f9, 0 0 40px #d8b4fe; letter-spacing: 0.14em; }
+        100% { text-shadow: 0 0 12px rgba(103, 232, 249, 0.65); letter-spacing: 0.1em; }
     }
     @media (max-width: 640px) {
         .veil-portal {
@@ -2154,8 +2205,7 @@ COSMIC_CSS = """
     }
     @media (prefers-reduced-motion: reduce) {
         .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star,
-        .veil-portal:active::after, .veil-portal-card:active .veil-portal::after,
-        .vp-flare, .veil-awaken-hint {
+        .vp-flare, .vp-halo-ring, .veil-awaken-hint {
             animation: none !important;
             transition: none !important;
         }
@@ -2222,25 +2272,30 @@ AWAKEN_FLARE_COLORS = (
     "#fff7cc",
     "#67e8f9",
     "#a5f3fc",
-    "#c4b5fd",
+    "#d8b4fe",
     "#e9d5ff",
 )
 
 
 def _build_awaken_flares(count: int, seed: int) -> str:
-    """Deterministic burst of golden-cyan-lilac flares for the cover (no JS)."""
+    """Deterministic burst of large, bright golden-cyan-lilac flares (no JS)."""
     parts: list[str] = []
     for i in range(count):
         n = (seed * 17 + i * 53) % 997
-        x = 3 + (n * 7) % 94
-        size = 2.0 + (n % 11) * 0.45
-        dx = ((n % 71) - 35) * 1.15
-        delay = (n % 28) * 0.018
+        x = 2 + (n * 7) % 96
+        is_spark = n % 5 != 2
+        if is_spark:
+            size = 11.0 + (n % 8) * 0.75
+        else:
+            size = 4.0 + (n % 8) * 0.4
+        dx = ((n % 81) - 40) * 1.25
+        delay = (n % 16) * 0.018
+        y0 = 6 + (n % 42)
         color = AWAKEN_FLARE_COLORS[(n + seed) % len(AWAKEN_FLARE_COLORS)]
-        kind = " spark" if n % 3 != 1 else ""
+        kind = " spark" if is_spark else ""
         parts.append(
             f'<span class="vp-flare{kind}" aria-hidden="true" '
-            f'style="--x:{x}%;--size:{size:.1f}px;--dx:{dx:.0f}px;'
+            f'style="--x:{x}%;--y0:{y0}%;--size:{size:.1f}px;--dx:{dx:.0f}px;'
             f'--delay:{delay:.2f}s;--c:{color}"></span>'
         )
     return "".join(parts)
@@ -2259,24 +2314,24 @@ def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
         f'<span class="vp-star" aria-hidden="true" style="{style}">&#160;</span>'
         for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE)
     )
-    press = _build_awaken_flares(48, seed=11)
-    burst_a = _build_awaken_flares(24, seed=29)
-    burst_b = _build_awaken_flares(24, seed=47)
+    burst_a = _build_awaken_flares(44, seed=29)
+    burst_b = _build_awaken_flares(44, seed=47)
     hint = html_lib.escape(t["cover_hint"])
     alt = html_lib.escape(t["cover_alt"])
+    aria = html_lib.escape(t["cover_hint"])
     return (
         f'<div class="veil-portal-wrap">'
         f'<input type="checkbox" id="awaken-stars-toggle" class="veil-stars-toggle" '
-        f'autocomplete="off">'
-        f'<label class="veil-portal-card" for="awaken-stars-toggle">'
+        f'autocomplete="off" aria-label="{aria}">'
         f'<span class="veil-portal" role="img" aria-label="{alt}">'
         f'<img alt="{alt}" src="{logo_data_uri}" decoding="async">'
         f"{stars}"
-        f'<span class="vp-press">{press}</span>'
+        f'<span class="vp-halo-ring vp-halo-ring-a" aria-hidden="true"></span>'
+        f'<span class="vp-halo-ring vp-halo-ring-b" aria-hidden="true"></span>'
         f'<span class="vp-burst-a">{burst_a}</span>'
         f'<span class="vp-burst-b">{burst_b}</span>'
         f'<span class="veil-awaken-hint">{hint}</span>'
-        "</span></label></div>"
+        "</span></div>"
     )
 
 
