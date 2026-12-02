@@ -803,6 +803,7 @@ def init_session_state() -> None:
         "last_request_ts": None,
         "consultation_count": 0,
         "entered_veil": False,
+        "crystal_select_seq": 0,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -1001,6 +1002,16 @@ CRYSTAL_AURA = {
     "labradorite": ("#22d3ee", "#8b5cf6"),
     "moonstone": ("#bae6fd", "#60a5fa"),
     "jade": ("#6ee7b7", "#10b981"),
+}
+
+CRYSTAL_GLITTER_PALETTES = {
+    "amethyst": ("#ffffff", "#f5f3ff", "#e9d5ff", "#c4b5fd", "#a78bfa", "#7c3aed", "#67e8f9"),
+    "rose_quartz": ("#ffffff", "#fff1f2", "#fce7f3", "#f9a8d4", "#f472b6", "#fb7185", "#fde68a"),
+    "obsidian": ("#eef2ff", "#e0e7ff", "#c7d2fe", "#818cf8", "#6366f1", "#4338ca", "#67e8f9"),
+    "citrine": ("#fffbeb", "#fef3c7", "#fde68a", "#fcd34d", "#fbbf24", "#f59e0b", "#ffffff"),
+    "labradorite": ("#ecfeff", "#a5f3fc", "#67e8f9", "#22d3ee", "#c4b5fd", "#8b5cf6", "#ffffff"),
+    "moonstone": ("#f8fafc", "#f0f9ff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#c4b5fd", "#ffffff"),
+    "jade": ("#ecfdf5", "#d1fae5", "#a7f3d0", "#6ee7b7", "#34d399", "#fde68a", "#ffffff"),
 }
 
 CRYSTAL_SPARKLES = {
@@ -1298,16 +1309,287 @@ CRYSTAL_ESSENCES = {
         "jade": "Balance, luck and lasting harmony.",
     },
 }
-def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, hint: str) -> str:
-    """Inline luminous crystal altar (no iframe) with a CSS :active touch pulse."""
+
+CRYSTAL_RESONATE_JS = r"""
+(function () {
+  var PALETTES = __PALETTES__;
+  var script = document.currentScript;
+  var card = script && script.previousElementSibling;
+  if (!card || !card.classList || !card.classList.contains("veil-showcase")) {
+    card = document.querySelector(".veil-showcase");
+  }
+  if (!card) return;
+  var canvas = card.querySelector("canvas.veil-crystal-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var loopGen = (window._veilCrystalLoopGen || 0) + 1;
+  window._veilCrystalLoopGen = loopGen;
+
+  var cssW = 0, cssH = 0, lastT = 0;
+  var bursts = [], ripples = [];
+  var running = false;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var handled = false;
+
+  function parseSeq() {
+    var classes = card.className.split(/\s+/);
+    for (var i = 0; i < classes.length; i++) {
+      var m = /^vc-seq-(\d+)$/.exec(classes[i]);
+      if (m) return parseInt(m[1], 10);
+    }
+    return 0;
+  }
+
+  function palette() {
+    var tone = "amethyst";
+    var classes = card.className.split(/\s+/);
+    for (var i = 0; i < classes.length; i++) {
+      if (classes[i].indexOf("vc-tone-") === 0) {
+        tone = classes[i].slice(8);
+        break;
+      }
+    }
+    return PALETTES[tone] || PALETTES.amethyst;
+  }
+
+  function pickColor() {
+    var p = palette();
+    return p[(Math.random() * p.length) | 0];
+  }
+
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cssW = rect.width;
+    cssH = rect.height;
+  }
+
+  function pulse() {
+    card.classList.remove("is-resonating");
+    void card.offsetWidth;
+    card.classList.add("is-resonating");
+    if (card._resT) clearTimeout(card._resT);
+    card._resT = setTimeout(function () { card.classList.remove("is-resonating"); }, 950);
+  }
+
+  function spawnBurst(x, y, count, spread) {
+    if (reduce) return;
+    for (var i = 0; i < count; i++) {
+      var ang = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+      var spd = 26 + Math.random() * 88;
+      bursts.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: Math.cos(ang) * spd * 0.55 + (Math.random() - 0.5) * 20,
+        vy: Math.sin(ang) * spd - 16,
+        size: Math.random() > 0.35 ? 3 + Math.random() * 4.8 : 1.5 + Math.random() * 2.2,
+        color: pickColor(),
+        spark: Math.random() > 0.3,
+        life: 0,
+        max: 1.15 + Math.random() * 0.9,
+        spin: (Math.random() - 0.5) * 4,
+        rot: Math.random() * Math.PI
+      });
+    }
+    var pal = palette();
+    ripples.push({
+      x: x,
+      y: y,
+      r: 6,
+      max: 64 + Math.random() * 28,
+      life: 0,
+      maxLife: 0.85,
+      color: pal[2] || pal[0]
+    });
+    pulse();
+    ensureLoop();
+  }
+
+  function stageCenter() {
+    var stage = card.querySelector(".veil-stage");
+    var crect = canvas.getBoundingClientRect();
+    if (stage) {
+      var r = stage.getBoundingClientRect();
+      return { x: r.left - crect.left + r.width / 2, y: r.top - crect.top + r.height / 2 };
+    }
+    return { x: cssW / 2, y: cssH * 0.42 };
+  }
+
+  function arrivalBurst() {
+    if (!cssW) resize();
+    var c = stageCenter();
+    spawnBurst(c.x, c.y, 24 + ((Math.random() * 7) | 0), 2.35);
+  }
+
+  function drawSpark(x, y, size, color, alpha, rot) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 2.4;
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var ang = i * Math.PI / 4 - Math.PI / 2;
+      var rad = (i % 2 === 0) ? size : size * 0.32;
+      var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOrb(x, y, size, color, alpha) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 3;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function ensureLoop() {
+    if (running) return;
+    running = true;
+    lastT = 0;
+    requestAnimationFrame(frame);
+  }
+
+  function frame(ts) {
+    if (!document.contains(canvas) || window._veilCrystalLoopGen !== loopGen) {
+      running = false;
+      return;
+    }
+    resize();
+    var t = ts / 1000;
+    var dt = lastT ? Math.min(0.05, t - lastT) : 0.016;
+    lastT = t;
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    for (var j = bursts.length - 1; j >= 0; j--) {
+      var b = bursts[j];
+      b.life += dt;
+      if (b.life >= b.max || b.y < -40) { bursts.splice(j, 1); continue; }
+      b.vy -= 26 * dt;
+      b.vx *= 0.988;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot += b.spin * dt;
+      var k = b.life / b.max;
+      var alpha = k < 0.1 ? k / 0.1 : (k > 0.62 ? 1 - (k - 0.62) / 0.38 : 1);
+      alpha = Math.max(0, alpha);
+      if (b.spark) drawSpark(b.x, b.y, b.size, b.color, alpha, b.rot);
+      else drawOrb(b.x, b.y, b.size * 0.72, b.color, alpha);
+    }
+
+    for (var r = ripples.length - 1; r >= 0; r--) {
+      var rp = ripples[r];
+      rp.life += dt;
+      if (rp.life >= rp.maxLife) { ripples.splice(r, 1); continue; }
+      var k2 = rp.life / rp.maxLife;
+      var rad = rp.r + (rp.max - rp.r) * k2;
+      ctx.save();
+      ctx.globalAlpha = (1 - k2) * 0.85;
+      ctx.strokeStyle = rp.color || "#67e8f9";
+      ctx.shadowColor = rp.color || "#c4b5fd";
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (bursts.length === 0 && ripples.length === 0) {
+      ctx.clearRect(0, 0, cssW, cssH);
+      running = false;
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function evXY(e) {
+    var src = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+    var rect = canvas.getBoundingClientRect();
+    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+  }
+
+  function resonate(e) {
+    if (reduce) return;
+    if (!cssW) resize();
+    var pt = evXY(e);
+    if (pt.x < -8 || pt.y < -8 || pt.x > cssW + 8 || pt.y > cssH + 8) return;
+    spawnBurst(pt.x, pt.y, 20 + ((Math.random() * 7) | 0), 2.05);
+  }
+
+  function markResonate(e) {
+    handled = true;
+    resonate(e);
+    setTimeout(function () { handled = false; }, 320);
+  }
+  function maybeResonate(e) {
+    if (handled) return;
+    markResonate(e);
+  }
+
+  card.addEventListener("touchstart", markResonate, { passive: true });
+  card.addEventListener("click", maybeResonate, { passive: true });
+
+  resize();
+  var seq = parseSeq();
+  var lastSeq = window._veilCrystalSeq;
+  if (seq > 0 && seq !== lastSeq && !reduce) {
+    arrivalBurst();
+  }
+  window._veilCrystalSeq = seq;
+})();
+"""
+
+
+def _glitter_palettes_js() -> str:
+    """Serialize crystal glitter palettes for the inline showcase script."""
+    parts: list[str] = []
+    for key, colors in CRYSTAL_GLITTER_PALETTES.items():
+        inner = ",".join(f'"{color}"' for color in colors)
+        parts.append(f"{key}:[{inner}]")
+    return "{" + ",".join(parts) + "}"
+
+
+def build_crystal_showcase_html(
+    crystal_key: str,
+    lang: str,
+    crystal_name: str,
+    hint: str,
+    seq: int = 0,
+    with_script: bool = True,
+) -> str:
+    """Inline luminous crystal altar (no iframe) with soft glitter on select and tap."""
+    safe_key = crystal_key if crystal_key in CRYSTAL_KEYS else CRYSTAL_KEYS[0]
     safe_lang = lang if lang in CRYSTAL_ESSENCES else "pt"
-    c1, _c2 = CRYSTAL_AURA[crystal_key]
-    essence = CRYSTAL_ESSENCES[safe_lang][crystal_key]
-    svg = crystal_svg(crystal_key, "sc", size=158, active=True)
+    c1, _c2 = CRYSTAL_AURA[safe_key]
+    essence = CRYSTAL_ESSENCES[safe_lang][safe_key]
+    svg = crystal_svg(safe_key, "sc", size=158, active=True)
     card_stars = _star_spans(SHOWCASE_STARS, "vs-card", id_prefix="sh")
     stage_stars = _star_spans(STAGE_STARS, "vs-card", id_prefix="st")
-    return (
-        f'<div class="veil-showcase" style="--c1:{c1}">'
+    safe_seq = max(0, int(seq))
+    markup = (
+        f'<div class="veil-showcase vc-tone-{safe_key} vc-seq-{safe_seq}" style="--c1:{c1}">'
         f'<div class="veil-showcase-stars">{card_stars}</div>'
         f'<button type="button" class="veil-stage" aria-label="{html_lib.escape(crystal_name)}">'
         f'<span class="veil-halo"></span><span class="veil-halo two"></span>'
@@ -1316,14 +1598,22 @@ def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, 
         f'<div class="veil-showcase-name">{html_lib.escape(crystal_name)}</div>'
         f'<div class="veil-showcase-essence">{html_lib.escape(essence)}</div>'
         f'<div class="veil-showcase-hint">&#10023; {html_lib.escape(hint)}</div>'
+        f'<canvas class="veil-crystal-canvas" aria-hidden="true"></canvas>'
         "</div>"
     )
+    if with_script:
+        js = CRYSTAL_RESONATE_JS.replace("__PALETTES__", _glitter_palettes_js())
+        markup += f'<script type="text/javascript">{js}</script>'
+    return markup
 
 
 def select_crystal(crystal_key: str) -> None:
-    """Button callback: store the chosen crystal before the next rerun."""
+    """Button callback: store the chosen crystal and advance the resonate sequence."""
     if crystal_key in CRYSTAL_KEYS:
         st.session_state["crystal_key"] = crystal_key
+        st.session_state["crystal_select_seq"] = int(
+            st.session_state.get("crystal_select_seq", 0)
+        ) + 1
 
 
 def render_crystal_picker(t: dict, lang: str) -> str:
@@ -1334,12 +1624,17 @@ def render_crystal_picker(t: dict, lang: str) -> str:
         active_key = CRYSTAL_KEYS[0]
         st.session_state["crystal_key"] = active_key
 
-    st.markdown(
-        build_crystal_showcase_html(
-            active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"]
-        ),
-        unsafe_allow_html=True,
+    seq = int(st.session_state.get("crystal_select_seq", 0))
+    html_js = build_crystal_showcase_html(
+        active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"], seq, True
     )
+    html_fallback = build_crystal_showcase_html(
+        active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"], seq, False
+    )
+    try:
+        st.html(html_js, unsafe_allow_javascript=True)
+    except TypeError:
+        st.markdown(html_fallback, unsafe_allow_html=True)
 
     with st.container(key="crystal_grid"):
         for key in CRYSTAL_KEYS:
@@ -1814,13 +2109,40 @@ COSMIC_CSS = """
         padding: 0.2rem 0.3rem !important;
         font-size: 0.78rem !important;
         border-radius: 10px !important;
+        letter-spacing: 0.03em !important;
+        white-space: nowrap !important;
     }
     [class*="st-key-crystal_on_"] button { border-color: rgba(103, 232, 249, 0.6) !important; }
     [class*="st-key-crystal_on_"] button p, [class*="st-key-crystal_off_"] button p {
         font-size: 0.78rem !important;
         line-height: 1.2 !important;
-        white-space: normal;
+        white-space: nowrap !important;
         text-align: center;
+        letter-spacing: 0.03em !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+        .st-key-crystal_grid {
+            gap: 0.5rem !important;
+        }
+        .st-key-crystal_grid > * {
+            flex: 0 0 calc((100% - 1rem) / 3) !important;
+            width: calc((100% - 1rem) / 3) !important;
+        }
+        [class*="st-key-crystal_on_"], [class*="st-key-crystal_off_"] {
+            padding: 0.55rem 0.18rem 0.4rem 0.18rem;
+        }
+        [class*="st-key-crystal_on_"] button, [class*="st-key-crystal_off_"] button {
+            padding: 0.16rem 0.08rem !important;
+            font-size: clamp(0.54rem, 2.45vw, 0.72rem) !important;
+            letter-spacing: 0.012em !important;
+        }
+        [class*="st-key-crystal_on_"] button p, [class*="st-key-crystal_off_"] button p {
+            font-size: clamp(0.54rem, 2.45vw, 0.72rem) !important;
+            letter-spacing: 0.012em !important;
+            white-space: nowrap !important;
+        }
     }
 
 
@@ -1848,6 +2170,37 @@ COSMIC_CSS = """
         -webkit-user-select: none;
         color: #ede7ff;
         font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
+        cursor: pointer;
+    }
+    .veil-crystal-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 20;
+        pointer-events: none;
+        display: block;
+        border-radius: inherit;
+    }
+    .veil-showcase.is-resonating {
+        animation: veil-resonate 0.95s ease-out;
+    }
+    .veil-showcase.is-resonating .veil-halo {
+        animation: veil-halo-resonate 0.95s ease-out;
+    }
+    @keyframes veil-resonate {
+        0%, 100% { }
+        32% {
+            box-shadow:
+                0 0 36px var(--c1),
+                0 0 72px rgba(34, 211, 238, 0.3),
+                0 0 22px rgba(255, 255, 255, 0.2);
+            border-color: rgba(103, 232, 249, 0.7);
+        }
+    }
+    @keyframes veil-halo-resonate {
+        0%, 100% { transform: scale(0.94); opacity: 0.55; }
+        40% { transform: scale(1.12); opacity: 1; }
     }
     .veil-showcase-stars,
     .veil-stage-stars {
@@ -2080,7 +2433,8 @@ COSMIC_CSS = """
         .veil-invite { margin: 0.4rem 0 0.8rem 0; padding: 0 0.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .veil-halo, .veil-stage, .veil-stage::after, .veil-awaken-hint {
+        .veil-halo, .veil-stage, .veil-stage::after, .veil-awaken-hint,
+        .veil-showcase.is-resonating, .veil-showcase.is-resonating .veil-halo {
             animation: none !important;
             transition: none !important;
         }
