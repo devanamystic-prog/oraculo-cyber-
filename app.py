@@ -1333,6 +1333,10 @@ CRYSTAL_RESONATE_JS = r"""
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var handled = false;
 
+  function stillAlive() {
+    return document.contains(canvas) && window._veilCrystalLoopGen === loopGen;
+  }
+
   function parseSeq() {
     var classes = card.className.split(/\s+/);
     for (var i = 0; i < classes.length; i++) {
@@ -1360,17 +1364,40 @@ CRYSTAL_RESONATE_JS = r"""
   }
 
   function resize() {
-    var rect = canvas.getBoundingClientRect();
+    var crect = canvas.getBoundingClientRect();
+    var cardRect = card.getBoundingClientRect();
+    var rw = crect.width;
+    var rh = crect.height;
+    if (rw < 8 || rh < 8) {
+      rw = cardRect.width;
+      rh = cardRect.height;
+      if (rw >= 8 && rh >= 8) {
+        canvas.style.width = rw + "px";
+        canvas.style.height = rh + "px";
+      }
+    }
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, Math.round(rect.width * dpr));
-    var h = Math.max(1, Math.round(rect.height * dpr));
+    var w = Math.max(1, Math.round(Math.max(0, rw) * dpr));
+    var h = Math.max(1, Math.round(Math.max(0, rh) * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cssW = rect.width;
-    cssH = rect.height;
+    cssW = rw;
+    cssH = rh;
+    return cssW >= 8 && cssH >= 8;
+  }
+
+  function whenSized(fn) {
+    var tries = 0;
+    function tick() {
+      if (!stillAlive()) return;
+      if (resize()) { fn(); return; }
+      tries += 1;
+      if (tries < 60) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
   function pulse() {
@@ -1378,37 +1405,38 @@ CRYSTAL_RESONATE_JS = r"""
     void card.offsetWidth;
     card.classList.add("is-resonating");
     if (card._resT) clearTimeout(card._resT);
-    card._resT = setTimeout(function () { card.classList.remove("is-resonating"); }, 950);
+    card._resT = setTimeout(function () { card.classList.remove("is-resonating"); }, 1800);
   }
 
   function spawnBurst(x, y, count, spread) {
-    if (reduce) return;
-    for (var i = 0; i < count; i++) {
+    var n = reduce ? Math.max(18, Math.round(count * 0.6)) : count;
+    for (var i = 0; i < n; i++) {
       var ang = -Math.PI / 2 + (Math.random() - 0.5) * spread;
-      var spd = 26 + Math.random() * 88;
+      var spd = 30 + Math.random() * 110;
+      var kind = Math.random();
       bursts.push({
-        x: x + (Math.random() - 0.5) * 14,
-        y: y + (Math.random() - 0.5) * 14,
-        vx: Math.cos(ang) * spd * 0.55 + (Math.random() - 0.5) * 20,
-        vy: Math.sin(ang) * spd - 16,
-        size: Math.random() > 0.35 ? 3 + Math.random() * 4.8 : 1.5 + Math.random() * 2.2,
+        x: x + (Math.random() - 0.5) * 20,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(ang) * spd * 0.58 + (Math.random() - 0.5) * 26,
+        vy: Math.sin(ang) * spd - 24,
+        size: kind > 0.5 ? 3.2 + Math.random() * 2.8 : 2 + Math.random() * 2.4,
         color: pickColor(),
-        spark: Math.random() > 0.3,
+        spark: kind > 0.36,
         life: 0,
-        max: 1.15 + Math.random() * 0.9,
-        spin: (Math.random() - 0.5) * 4,
-        rot: Math.random() * Math.PI
+        max: 1.4 + Math.random() * 0.8,
+        spin: (Math.random() - 0.5) * 3.2,
+        rot: Math.random() * Math.PI,
+        bright: 0.95 + Math.random() * 0.05
       });
     }
     var pal = palette();
     ripples.push({
-      x: x,
-      y: y,
-      r: 6,
-      max: 64 + Math.random() * 28,
-      life: 0,
-      maxLife: 0.85,
-      color: pal[2] || pal[0]
+      x: x, y: y, r: 10, max: 84 + Math.random() * 22,
+      life: 0, maxLife: 1.2, color: pal[1] || "#ffffff", width: 2.8
+    });
+    ripples.push({
+      x: x, y: y, r: 18, max: 118 + Math.random() * 28,
+      life: 0, maxLife: 1.65, color: pal[3] || pal[0] || "#67e8f9", width: 2.1
     });
     pulse();
     ensureLoop();
@@ -1417,6 +1445,9 @@ CRYSTAL_RESONATE_JS = r"""
   function stageCenter() {
     var stage = card.querySelector(".veil-stage");
     var crect = canvas.getBoundingClientRect();
+    if (crect.width < 8 || crect.height < 8) {
+      crect = card.getBoundingClientRect();
+    }
     if (stage) {
       var r = stage.getBoundingClientRect();
       return { x: r.left - crect.left + r.width / 2, y: r.top - crect.top + r.height / 2 };
@@ -1425,20 +1456,14 @@ CRYSTAL_RESONATE_JS = r"""
   }
 
   function arrivalBurst() {
-    if (!cssW) resize();
+    if (arrivalFired) return;
+    arrivalFired = true;
+    resize();
     var c = stageCenter();
-    spawnBurst(c.x, c.y, 24 + ((Math.random() * 7) | 0), 2.35);
+    spawnBurst(c.x, c.y, 42 + ((Math.random() * 7) | 0), 2.45);
   }
 
-  function drawSpark(x, y, size, color, alpha, rot) {
-    if (alpha <= 0) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot || 0);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = size * 2.4;
+  function starPath(size) {
     ctx.beginPath();
     for (var i = 0; i < 8; i++) {
       var ang = i * Math.PI / 4 - Math.PI / 2;
@@ -1447,6 +1472,24 @@ CRYSTAL_RESONATE_JS = r"""
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.closePath();
+  }
+
+  function drawSpark(x, y, size, color, alpha, rot) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 3.6;
+    starPath(size);
+    ctx.fill();
+    ctx.shadowBlur = size * 1.3;
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = Math.min(1, alpha * 0.95);
+    starPath(size * 0.46);
     ctx.fill();
     ctx.restore();
   }
@@ -1454,15 +1497,25 @@ CRYSTAL_RESONATE_JS = r"""
   function drawOrb(x, y, size, color, alpha) {
     if (alpha <= 0) return;
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.min(1, alpha);
     ctx.fillStyle = color;
     ctx.shadowColor = color;
-    ctx.shadowBlur = size * 3;
+    ctx.shadowBlur = size * 4.2;
     ctx.beginPath();
     ctx.arc(x, y, size, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = size * 1.4;
+    ctx.fillStyle = "#ffffff";
+    ctx.globalAlpha = Math.min(1, alpha * 0.9);
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(0.6, size * 0.42), 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
+
+  var keepAliveUntil = 0;
+  var arrivalFired = false;
 
   function ensureLoop() {
     if (running) return;
@@ -1472,7 +1525,7 @@ CRYSTAL_RESONATE_JS = r"""
   }
 
   function frame(ts) {
-    if (!document.contains(canvas) || window._veilCrystalLoopGen !== loopGen) {
+    if (!stillAlive()) {
       running = false;
       return;
     }
@@ -1485,17 +1538,17 @@ CRYSTAL_RESONATE_JS = r"""
     for (var j = bursts.length - 1; j >= 0; j--) {
       var b = bursts[j];
       b.life += dt;
-      if (b.life >= b.max || b.y < -40) { bursts.splice(j, 1); continue; }
-      b.vy -= 26 * dt;
-      b.vx *= 0.988;
+      if (b.life >= b.max || b.y < -48) { bursts.splice(j, 1); continue; }
+      b.vy -= 24 * dt;
+      b.vx *= 0.99;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.rot += b.spin * dt;
       var k = b.life / b.max;
-      var alpha = k < 0.1 ? k / 0.1 : (k > 0.62 ? 1 - (k - 0.62) / 0.38 : 1);
-      alpha = Math.max(0, alpha);
+      var alpha = k < 0.03 ? 0.8 + 0.2 * (k / 0.03) : (k > 0.72 ? 1 - (k - 0.72) / 0.28 : 1);
+      alpha = Math.max(0, alpha) * (b.bright || 1);
       if (b.spark) drawSpark(b.x, b.y, b.size, b.color, alpha, b.rot);
-      else drawOrb(b.x, b.y, b.size * 0.72, b.color, alpha);
+      else drawOrb(b.x, b.y, b.size, b.color, alpha);
     }
 
     for (var r = ripples.length - 1; r >= 0; r--) {
@@ -1505,18 +1558,20 @@ CRYSTAL_RESONATE_JS = r"""
       var k2 = rp.life / rp.maxLife;
       var rad = rp.r + (rp.max - rp.r) * k2;
       ctx.save();
-      ctx.globalAlpha = (1 - k2) * 0.85;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = (1 - k2) * 0.95;
       ctx.strokeStyle = rp.color || "#67e8f9";
-      ctx.shadowColor = rp.color || "#c4b5fd";
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 1.8;
+      ctx.shadowColor = rp.color || "#ffffff";
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = rp.width || 2.4;
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    if (bursts.length === 0 && ripples.length === 0) {
+    var hold = (typeof performance !== "undefined" ? performance.now() : Date.now()) < keepAliveUntil;
+    if (bursts.length === 0 && ripples.length === 0 && !hold) {
       ctx.clearRect(0, 0, cssW, cssH);
       running = false;
       return;
@@ -1524,18 +1579,31 @@ CRYSTAL_RESONATE_JS = r"""
     requestAnimationFrame(frame);
   }
 
-  function evXY(e) {
+  function eventPoint(e) {
     var src = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+    return { cx: src.clientX, cy: src.clientY };
+  }
+
+  function pointOnCanvas(cx, cy) {
     var rect = canvas.getBoundingClientRect();
-    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+    if (rect.width < 8 || rect.height < 8) {
+      rect = card.getBoundingClientRect();
+    }
+    return { x: cx - rect.left, y: cy - rect.top };
   }
 
   function resonate(e) {
-    if (reduce) return;
-    if (!cssW) resize();
-    var pt = evXY(e);
-    if (pt.x < -8 || pt.y < -8 || pt.x > cssW + 8 || pt.y > cssH + 8) return;
-    spawnBurst(pt.x, pt.y, 20 + ((Math.random() * 7) | 0), 2.05);
+    var src = eventPoint(e);
+    function fire() {
+      if (!resize()) return false;
+      var pt = pointOnCanvas(src.cx, src.cy);
+      if (pt.x < -8 || pt.y < -8 || pt.x > cssW + 8 || pt.y > cssH + 8) {
+        pt = stageCenter();
+      }
+      spawnBurst(pt.x, pt.y, 38 + ((Math.random() * 9) | 0), 2.2);
+      return true;
+    }
+    if (!fire()) whenSized(fire);
   }
 
   function markResonate(e) {
@@ -1548,16 +1616,41 @@ CRYSTAL_RESONATE_JS = r"""
     markResonate(e);
   }
 
-  card.addEventListener("touchstart", markResonate, { passive: true });
+  card.addEventListener("pointerdown", markResonate, { passive: true });
+  card.addEventListener("touchstart", maybeResonate, { passive: true });
   card.addEventListener("click", maybeResonate, { passive: true });
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(function () { resize(); }).observe(card);
+  } else {
+    window.addEventListener("resize", resize, { passive: true });
+  }
 
   resize();
   var seq = parseSeq();
   var lastSeq = window._veilCrystalSeq;
-  if (seq > 0 && seq !== lastSeq && !reduce) {
-    arrivalBurst();
-  }
   window._veilCrystalSeq = seq;
+  keepAliveUntil = (typeof performance !== "undefined" ? performance.now() : Date.now()) + 2500;
+  ensureLoop();
+  if (seq > 0 && seq !== lastSeq) {
+    whenSized(function () {
+      var started = (typeof performance !== "undefined" ? performance.now() : Date.now());
+      function maybeArrive() {
+        if (!stillAlive() || arrivalFired) return;
+        var now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+        if (now - started < 120) {
+          requestAnimationFrame(maybeArrive);
+          return;
+        }
+        arrivalBurst();
+      }
+      requestAnimationFrame(maybeArrive);
+      setTimeout(function () {
+        if (!stillAlive()) return;
+        arrivalBurst();
+      }, 120);
+    });
+  }
 })();
 """
 
@@ -2177,30 +2270,45 @@ COSMIC_CSS = """
         inset: 0;
         width: 100%;
         height: 100%;
-        z-index: 20;
+        z-index: 30;
         pointer-events: none;
         display: block;
         border-radius: inherit;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
     }
     .veil-showcase.is-resonating {
-        animation: veil-resonate 0.95s ease-out;
+        animation: veil-resonate 1.8s ease-out;
+    }
+    .veil-showcase.is-resonating .veil-stage {
+        filter: brightness(1.28) saturate(1.18);
     }
     .veil-showcase.is-resonating .veil-halo {
-        animation: veil-halo-resonate 0.95s ease-out;
+        animation: veil-halo-resonate 1.8s ease-out;
     }
     @keyframes veil-resonate {
-        0%, 100% { }
-        32% {
+        0% {
             box-shadow:
-                0 0 36px var(--c1),
-                0 0 72px rgba(34, 211, 238, 0.3),
-                0 0 22px rgba(255, 255, 255, 0.2);
-            border-color: rgba(103, 232, 249, 0.7);
+                0 0 28px var(--c1),
+                0 0 56px rgba(34, 211, 238, 0.22);
+        }
+        28% {
+            box-shadow:
+                0 0 52px var(--c1),
+                0 0 96px var(--c1),
+                0 0 120px rgba(34, 211, 238, 0.5),
+                0 0 40px rgba(255, 255, 255, 0.42);
+            border-color: rgba(255, 255, 255, 0.72);
+        }
+        100% {
+            box-shadow:
+                0 0 28px rgba(139, 92, 246, 0.28),
+                0 0 64px rgba(34, 211, 238, 0.14);
         }
     }
     @keyframes veil-halo-resonate {
-        0%, 100% { transform: scale(0.94); opacity: 0.55; }
-        40% { transform: scale(1.12); opacity: 1; }
+        0%, 100% { transform: scale(0.94); opacity: 0.65; }
+        40% { transform: scale(1.18); opacity: 1; }
     }
     .veil-showcase-stars,
     .veil-stage-stars {
@@ -2433,8 +2541,15 @@ COSMIC_CSS = """
         .veil-invite { margin: 0.4rem 0 0.8rem 0; padding: 0 0.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
+        .veil-showcase.is-resonating {
+            animation: none !important;
+            box-shadow:
+                0 0 48px var(--c1),
+                0 0 88px rgba(34, 211, 238, 0.45),
+                0 0 28px rgba(255, 255, 255, 0.28) !important;
+        }
         .veil-halo, .veil-stage, .veil-stage::after, .veil-awaken-hint,
-        .veil-showcase.is-resonating, .veil-showcase.is-resonating .veil-halo {
+        .veil-showcase.is-resonating .veil-halo {
             animation: none !important;
             transition: none !important;
         }
