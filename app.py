@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import html as html_lib
 import logging
 import os
 import re
@@ -52,103 +53,104 @@ CATEGORY_KEYS = (
 TRANSLATIONS: dict[str, dict] = {
     "pt": {
         "page_title": "Oráculo do Véu",
-        "title": "🔮 O Oráculo do Véu",
+        "title": "O Oráculo do Véu",
         "language_label": "Idioma / Language",
-        "intro": (
-            "✨ **Bem-vindo(a) ao Véu** ✨\n\n"
+        "intro_title": "Bem-vindo(a) ao Véu",
+        "intro_body": (
             "Escolha um cristal, revele sua dúvida e permita que o Oráculo "
             "interprete os sinais do seu caminho."
         ),
-        "style_label": "🌙 Como o Oráculo deve responder?",
+        "style_label": "☽ Como o Oráculo deve responder?",
         "styles": {
             "wise": "Sábio e acolhedor",
             "enigmatic": "Enigmático e poético",
             "direct": "Direto do Véu",
         },
-        "crystal_label": "💎 Escolha um cristal:",
+        "crystal_label": "Escolha um cristal",
+        "crystal_tap_hint": "Toque no cristal para ressoar",
         "crystals": {
-            "amethyst": "💜 Ametista",
-            "rose_quartz": "🌸 Quartzo Rosa",
-            "obsidian": "🖤 Obsidiana",
-            "citrine": "✨ Citrino",
-            "labradorite": "🌌 Labradorita",
-            "moonstone": "🌕 Pedra da Lua",
-            "jade": "💚 Jade",
+            "amethyst": "Ametista",
+            "rose_quartz": "Quartzo Rosa",
+            "obsidian": "Obsidiana",
+            "citrine": "Citrino",
+            "labradorite": "Labradorita",
+            "moonstone": "Pedra da Lua",
+            "jade": "Jade",
         },
-        "category_label": "🌙 Que área deseja consultar?",
+        "category_label": "☽ Que área deseja consultar?",
         "categories": {
-            "love": "💜 Amor",
-            "spirituality": "🌙 Espiritualidade",
-            "finances": "💰 Caminhos Financeiros",
-            "intuition": "🕯️ Intuição",
-            "destiny": "🌌 Destino",
-            "daily": "🔮 Conselho do Dia",
+            "love": "♡ Amor",
+            "spirituality": "☽ Espiritualidade",
+            "finances": "◈ Caminhos Financeiros",
+            "intuition": "✦ Intuição",
+            "destiny": "✧ Destino",
+            "daily": "◇ Conselho do Dia",
         },
         "questions": {
             "love": [
-                "💜 Como está o seu coração agora?",
-                "💜 O que você busca em uma conexão?",
-                "💜 Há algo que te impede de amar?",
+                "♡ Como está o seu coração agora?",
+                "♡ O que você busca em uma conexão?",
+                "♡ Há algo que te impede de amar?",
             ],
             "spirituality": [
-                "🌙 Como está sua conexão interior?",
-                "🌙 O que você busca espiritualmente?",
-                "🌙 Há algo bloqueando seu crescimento espiritual?",
+                "☽ Como está sua conexão interior?",
+                "☽ O que você busca espiritualmente?",
+                "☽ Há algo bloqueando seu crescimento espiritual?",
             ],
             "finances": [
-                "💰 Como está sua relação com o dinheiro?",
-                "💰 O que você deseja conquistar financeiramente?",
-                "💰 Há algo que te impede de prosperar?",
+                "◈ Como está sua relação com o dinheiro?",
+                "◈ O que você deseja conquistar financeiramente?",
+                "◈ Há algo que te impede de prosperar?",
             ],
             "intuition": [
-                "🕯️ Você tem ouvido sua intuição?",
-                "🕯️ Há um sinal que você está ignorando?",
-                "🕯️ O que seu interior está tentando te dizer?",
+                "✦ Você tem ouvido sua intuição?",
+                "✦ Há um sinal que você está ignorando?",
+                "✦ O que seu interior está tentando te dizer?",
             ],
             "destiny": [
-                "🌌 Você sente que está no caminho certo?",
-                "🌌 O que você deseja para o seu futuro?",
-                "🌌 Há algo que precisa mudar na sua jornada?",
+                "✧ Você sente que está no caminho certo?",
+                "✧ O que você deseja para o seu futuro?",
+                "✧ Há algo que precisa mudar na sua jornada?",
             ],
             "daily": [
-                "🔮 Como você está se sentindo hoje?",
-                "🔮 Qual é o seu maior desafio agora?",
-                "🔮 O que você precisa ouvir hoje?",
+                "◇ Como você está se sentindo hoje?",
+                "◇ Qual é o seu maior desafio agora?",
+                "◇ O que você precisa ouvir hoje?",
             ],
         },
-        "name_label": "✨ Como devo te chamar?",
+        "name_label": "✦ Como devo te chamar?",
         "name_placeholder": "Seu nome ou apelido",
-        "questions_heading": "🌙 **Responda às perguntas do Véu:**",
-        "consult_button": "🔮 Consultar o Oráculo",
-        "clear_button": "🔄 Limpar tudo",
-        "spinner": "🌙 O Véu está se abrindo...",
-        "success": "✨ O Oráculo respondeu:",
+        "questions_heading": "Responda às perguntas do Véu",
+        "consult_button": "◇ Consultar o Oráculo",
+        "clear_button": "↺ Limpar tudo",
+        "spinner": "☽ O Véu está se abrindo...",
+        "success": "O Oráculo respondeu",
         "missing_fields": (
-            "🌙 O Véu precisa do seu nome e das três respostas "
-            "para revelar os sinais ✨"
+            "☽ O Véu precisa do seu nome e das três respostas "
+            "para revelar os sinais ✦"
         ),
         "config_error": (
-            "🌙 O Véu não conseguiu despertar... Tente novamente mais tarde."
+            "☽ O Véu não conseguiu despertar... Tente novamente mais tarde."
         ),
         "quota_error": (
-            "🎟️ Ops! Hoje o limite de consultas foi atingido.\n"
+            "◇ Ops! Hoje o limite de consultas foi atingido.\n"
             "Tente novamente mais tarde!"
         ),
         "generic_error": (
-            "🌙 O Véu entrou em repouso... Tente novamente mais tarde ✨"
+            "☽ O Véu entrou em repouso... Tente novamente mais tarde ✦"
         ),
         "blocked_error": (
-            "🌙 O Véu preferiu permanecer em silêncio diante deste pedido. "
+            "☽ O Véu preferiu permanecer em silêncio diante deste pedido. "
             "Tente reformular sua reflexão com serenidade."
         ),
         "cooldown_warning": (
-            "⏳ Respire fundo por mais {seconds}s antes de abrir o Véu novamente."
+            "☽ Respire fundo por mais {seconds}s antes de abrir o Véu novamente."
         ),
         "session_limit_warning": (
-            "🌙 Você atingiu o limite de consultas desta sessão. "
+            "☽ Você atingiu o limite de consultas desta sessão. "
             "Recarregue a página mais tarde se quiser consultar novamente."
         ),
-        "crisis_title": "💙 Você não precisa atravessar isso só.",
+        "crisis_title": "♡ Você não precisa atravessar isso só.",
         "crisis_body": (
             "Quando a dor pesa tanto assim, pedir ajuda humana é um ato de coragem "
             "e cuidado. O Oráculo não substitui acolhimento real — por favor, "
@@ -164,14 +166,14 @@ TRANSLATIONS: dict[str, dict] = {
             "Olho violeta em uma bola de cristal, acima da palavra Oráculo "
             "e de três luas"
         ),
-        "enter_button": "✨ Entrar no Véu",
+        "enter_button": "✦ Entrar no Véu",
         "back_to_cover": "← Voltar à capa",
         "portal_invitation": (
             "A porta do Véu se abre diante de você.\n\n"
             "Respire fundo, desperte as estrelas e entre quando o coração estiver pronto."
         ),
-        "footer": (
-            "🌙 **O Oráculo do Véu não revela destinos absolutos.**  \n"
+        "footer_title": "O Oráculo do Véu não revela destinos absolutos.",
+        "footer_body": (
             "Ele reflete emoções, ciclos e movimentos internos por meio de "
             "interpretações simbólicas e atmosferas intuitivas. Não substitui "
             "acompanhamento médico, psicológico, jurídico ou financeiro."
@@ -179,103 +181,104 @@ TRANSLATIONS: dict[str, dict] = {
     },
     "en": {
         "page_title": "The Oracle of the Veil",
-        "title": "🔮 The Oracle of the Veil",
+        "title": "The Oracle of the Veil",
         "language_label": "Idioma / Language",
-        "intro": (
-            "✨ **Welcome to the Veil** ✨\n\n"
+        "intro_title": "Welcome to the Veil",
+        "intro_body": (
             "Choose a crystal, share what is on your mind, and let the Oracle "
             "interpret the symbols along your path."
         ),
-        "style_label": "🌙 How should the Oracle speak?",
+        "style_label": "☽ How should the Oracle speak?",
         "styles": {
             "wise": "Wise & comforting",
             "enigmatic": "Enigmatic & poetic",
             "direct": "Direct from the Veil",
         },
-        "crystal_label": "💎 Choose a crystal:",
+        "crystal_label": "Choose a crystal",
+        "crystal_tap_hint": "Tap the crystal to resonate",
         "crystals": {
-            "amethyst": "💜 Amethyst",
-            "rose_quartz": "🌸 Rose Quartz",
-            "obsidian": "🖤 Obsidian",
-            "citrine": "✨ Citrine",
-            "labradorite": "🌌 Labradorite",
-            "moonstone": "🌕 Moonstone",
-            "jade": "💚 Jade",
+            "amethyst": "Amethyst",
+            "rose_quartz": "Rose Quartz",
+            "obsidian": "Obsidian",
+            "citrine": "Citrine",
+            "labradorite": "Labradorite",
+            "moonstone": "Moonstone",
+            "jade": "Jade",
         },
-        "category_label": "🌙 Which area would you like to explore?",
+        "category_label": "☽ Which area would you like to explore?",
         "categories": {
-            "love": "💜 Love",
-            "spirituality": "🌙 Spirituality",
-            "finances": "💰 Financial Path",
-            "intuition": "🕯️ Intuition",
-            "destiny": "🌌 Destiny",
-            "daily": "🔮 Daily Guidance",
+            "love": "♡ Love",
+            "spirituality": "☽ Spirituality",
+            "finances": "◈ Financial Path",
+            "intuition": "✦ Intuition",
+            "destiny": "✧ Destiny",
+            "daily": "◇ Daily Guidance",
         },
         "questions": {
             "love": [
-                "💜 How is your heart feeling right now?",
-                "💜 What are you seeking in a connection?",
-                "💜 Is there anything holding you back from love?",
+                "♡ How is your heart feeling right now?",
+                "♡ What are you seeking in a connection?",
+                "♡ Is there anything holding you back from love?",
             ],
             "spirituality": [
-                "🌙 How is your inner connection right now?",
-                "🌙 What are you seeking spiritually?",
-                "🌙 Is something blocking your spiritual growth?",
+                "☽ How is your inner connection right now?",
+                "☽ What are you seeking spiritually?",
+                "☽ Is something blocking your spiritual growth?",
             ],
             "finances": [
-                "💰 How is your relationship with money right now?",
-                "💰 What would you like to achieve financially?",
-                "💰 Is there anything standing in the way of your prosperity?",
+                "◈ How is your relationship with money right now?",
+                "◈ What would you like to achieve financially?",
+                "◈ Is there anything standing in the way of your prosperity?",
             ],
             "intuition": [
-                "🕯️ Have you been listening to your intuition?",
-                "🕯️ Is there a sign you have been ignoring?",
-                "🕯️ What is your inner voice trying to tell you?",
+                "✦ Have you been listening to your intuition?",
+                "✦ Is there a sign you have been ignoring?",
+                "✦ What is your inner voice trying to tell you?",
             ],
             "destiny": [
-                "🌌 Do you feel you are on the right path?",
-                "🌌 What do you envision for your future?",
-                "🌌 Is there something that needs to shift on your journey?",
+                "✧ Do you feel you are on the right path?",
+                "✧ What do you envision for your future?",
+                "✧ Is there something that needs to shift on your journey?",
             ],
             "daily": [
-                "🔮 How are you feeling today?",
-                "🔮 What is your biggest challenge right now?",
-                "🔮 What do you need to hear today?",
+                "◇ How are you feeling today?",
+                "◇ What is your biggest challenge right now?",
+                "◇ What do you need to hear today?",
             ],
         },
-        "name_label": "✨ What should I call you?",
+        "name_label": "✦ What should I call you?",
         "name_placeholder": "Your name or nickname",
-        "questions_heading": "🌙 **Answer the questions of the Veil:**",
-        "consult_button": "🔮 Consult the Oracle",
-        "clear_button": "🔄 Clear all",
-        "spinner": "🌙 The Veil is parting...",
-        "success": "✨ The Oracle has spoken:",
+        "questions_heading": "Answer the questions of the Veil",
+        "consult_button": "◇ Consult the Oracle",
+        "clear_button": "↺ Clear all",
+        "spinner": "☽ The Veil is parting...",
+        "success": "The Oracle has spoken",
         "missing_fields": (
-            "🌙 The Veil needs your name and all three answers "
-            "to reveal the signs ✨"
+            "☽ The Veil needs your name and all three answers "
+            "to reveal the signs ✦"
         ),
         "config_error": (
-            "🌙 The Veil could not awaken right now... Please try again later."
+            "☽ The Veil could not awaken right now... Please try again later."
         ),
         "quota_error": (
-            "🎟️ Oops! Today's reading limit has been reached.\n"
+            "◇ Oops! Today's reading limit has been reached.\n"
             "Please try again later!"
         ),
         "generic_error": (
-            "🌙 The Veil has entered rest... Please try again later ✨"
+            "☽ The Veil has entered rest... Please try again later ✦"
         ),
         "blocked_error": (
-            "🌙 The Veil chose silence for this reflection. "
+            "☽ The Veil chose silence for this reflection. "
             "Please try rephrasing your answers gently."
         ),
         "cooldown_warning": (
-            "⏳ Take a deep breath for {seconds}s before opening the Veil again."
+            "☽ Take a deep breath for {seconds}s before opening the Veil again."
         ),
         "session_limit_warning": (
-            "🌙 You have reached the consultation limit for this session. "
+            "☽ You have reached the consultation limit for this session. "
             "Please refresh the page later if you wish to consult again."
         ),
-        "crisis_title": "💙 You do not have to carry this alone.",
+        "crisis_title": "♡ You do not have to carry this alone.",
         "crisis_body": (
             "When things feel this heavy, reaching out to a real person is an "
             "act of courage and care. An AI oracle cannot replace human support — "
@@ -291,14 +294,14 @@ TRANSLATIONS: dict[str, dict] = {
             "Violet eye inside a crystal ball above the word Oráculo "
             "and three moons"
         ),
-        "enter_button": "✨ Enter the Veil",
+        "enter_button": "✦ Enter the Veil",
         "back_to_cover": "← Back to cover",
         "portal_invitation": (
             "The door of the Veil stands open before you.\n\n"
             "Take a breath, awaken the stars, and enter when your heart is ready."
         ),
-        "footer": (
-            "🌙 **The Oracle of the Veil does not predict absolute fate.**  \n"
+        "footer_title": "The Oracle of the Veil does not predict absolute fate.",
+        "footer_body": (
             "It reflects emotions, cycles, and inner movements through symbolic "
             "interpretation and intuitive atmosphere. It does not replace "
             "medical, psychological, legal, or financial advice."
@@ -819,6 +822,459 @@ def clear_form() -> None:
     st.session_state["crisis_alert"] = False
 
 
+# ==================== ARTE LUMINOSA / LUMINOUS SVG ART ====================
+# Pure inline SVG + CSS — no external images, fonts or CDNs.
+
+def _pts(points):
+    return " ".join(f"{x:g},{y:g}" for x, y in points)
+
+
+def _poly(points, fill, opacity=1.0, extra=""):
+    op = "" if opacity >= 1 else f' fill-opacity="{opacity:g}"'
+    return f'<polygon points="{_pts(points)}" fill="{fill}"{op} class="vc-edge"{extra}/>'
+
+
+def _spark(x, y, size, delay, color="#ffffff"):
+    s = size
+    d = (
+        f"M{x:g} {y - s:g}L{x + s * 0.22:g} {y - s * 0.22:g}L{x + s:g} {y:g}"
+        f"L{x + s * 0.22:g} {y + s * 0.22:g}L{x:g} {y + s:g}"
+        f"L{x - s * 0.22:g} {y + s * 0.22:g}L{x - s:g} {y:g}"
+        f"L{x - s * 0.22:g} {y - s * 0.22:g}Z"
+    )
+    return (
+        f'<path d="{d}" fill="{color}" class="vc-spark" '
+        f'style="animation-delay:{delay}s"/>'
+    )
+
+
+def _hex_point(cx, yb, w, yt, yp, tipdx, pal, rot=0.0, pivot=None):
+    """Front view of a hexagonal crystal point: 3 prism faces + 3 tip facets."""
+    xl, xa, xb, xr = cx - w, cx - w * 0.38, cx + w * 0.42, cx + w
+    tip = (cx + tipdx, yp)
+    dark, mid, light, pale, deep = pal
+    faces = [
+        ([(xl, yt), (xa, yt), (xa, yb), (xl, yb - 5)], dark),
+        ([(xa, yt), (xb, yt), (xb, yb + 3), (xa, yb)], mid),
+        ([(xb, yt), (xr, yt), (xr, yb - 3), (xb, yb + 3)], deep),
+        ([(xl, yt), (xa, yt), tip], light),
+        ([(xa, yt), (xb, yt), tip], pale),
+        ([(xb, yt), (xr, yt), tip], mid),
+    ]
+    inner = "".join(_poly(p, f) for p, f in faces)
+    # inner light streak on the centre face
+    inner += (
+        f'<polygon points="{_pts([(xa + 3, yt + 2), (xa + 8, yt + 2), (xa + 8, yb - 6), (xa + 3, yb - 3)])}" '
+        f'fill="#ffffff" fill-opacity=".26"/>'
+    )
+    if rot:
+        px, py = pivot if pivot else (cx, yb)
+        return f'<g transform="rotate({rot:g} {px:g} {py:g})">{inner}</g>'
+    return f"<g>{inner}</g>"
+
+
+def _crystal_body(key, u):
+    """Return (body_svg, glint_clip_path_points_or_None, palette dict) for a stone."""
+    if key == "amethyst":
+        pal_main = ("#5b21b6", "#7c3aed", "#a78bfa", "#ddd6fe", "#4c1d95")
+        pal_small = ("#6d28d9", "#8b5cf6", "#c4b5fd", "#ede9fe", "#5b21b6")
+        body = (
+            _hex_point(27, 104, 10, 70, 52, -1, pal_small, rot=-18, pivot=(27, 104))
+            + _hex_point(75, 104, 11, 66, 46, 1, pal_small, rot=16, pivot=(75, 104))
+            + _hex_point(50, 106, 17, 44, 8, 1, pal_main)
+        )
+        return body, "M33 44 L50 8 L67 44 L67 106 L33 106Z"
+    if key == "rose_quartz":
+        p1 = ("#be5a82", "#f472b6", "#fbcfe8", "#fff1f7", "#9d3f68")
+        p2 = ("#d1739a", "#f9a8d4", "#fde4f0", "#ffffff", "#b4527c")
+        body = (
+            _hex_point(26, 104, 11, 74, 56, 1, p2, rot=-24, pivot=(26, 104))
+            + _hex_point(76, 104, 11, 70, 52, -1, p2, rot=22, pivot=(76, 104))
+            + _hex_point(40, 106, 13, 56, 28, 1, p1, rot=-6, pivot=(40, 106))
+            + _hex_point(60, 106, 14, 50, 20, -1, p1, rot=7, pivot=(60, 106))
+        )
+        return body, "M28 56 L40 28 L60 20 L74 50 L74 106 L28 106Z"
+    if key == "citrine":
+        pal = ("#b45309", "#f59e0b", "#fcd34d", "#fef3c7", "#92400e")
+        pal2 = ("#c2680c", "#fbbf24", "#fde68a", "#fffbeb", "#a65410")
+        body = (
+            _hex_point(74, 106, 9, 74, 54, -1, pal2, rot=20, pivot=(74, 106))
+            + _hex_point(50, 108, 19, 46, 6, 2, pal)
+            + _hex_point(26, 106, 8, 78, 62, 1, pal2, rot=-17, pivot=(26, 106))
+        )
+        return body, "M31 46 L52 6 L69 46 L69 108 L31 108Z"
+    if key == "obsidian":
+        faces = [
+            ([(50, 6), (62, 30), (46, 46)], "#3b3f5c"),
+            ([(50, 6), (46, 46), (30, 38)], "#14152a"),
+            ([(62, 30), (80, 54), (60, 62), (46, 46)], "#1d1f3a"),
+            ([(30, 38), (46, 46), (40, 66), (20, 60)], "#0b0b18"),
+            ([(46, 46), (60, 62), (54, 90), (40, 66)], "#4a4f7a"),
+            ([(80, 54), (86, 82), (70, 100), (60, 62)], "#0f1020"),
+            ([(60, 62), (70, 100), (54, 90)], "#2a2d52"),
+            ([(20, 60), (40, 66), (54, 90), (36, 106), (16, 84)], "#161730"),
+            ([(54, 90), (70, 100), (60, 110), (36, 106)], "#0a0a14"),
+        ]
+        body = "".join(_poly(p, f) for p, f in faces)
+        body += (
+            f'<polygon points="{_pts([(50, 6), (56, 18), (49, 28), (45, 22)])}" fill="#c7d2fe" fill-opacity=".55"/>'
+            f'<polyline points="{_pts([(46, 46), (60, 62), (54, 90)])}" fill="none" stroke="#a78bfa" '
+            f'stroke-width="1.4" stroke-opacity=".8" stroke-linecap="round"/>'
+            f'<polyline points="{_pts([(62, 30), (80, 54), (86, 82)])}" fill="none" stroke="#818cf8" '
+            f'stroke-width="1.1" stroke-opacity=".7" stroke-linecap="round"/>'
+        )
+        return body, "M50 6 L62 30 L80 54 L86 82 L70 100 L60 110 L36 106 L16 84 L20 60 L30 38Z"
+    if key == "labradorite":
+        outline = "M16 62 C14 38 34 16 56 14 C80 12 92 34 90 58 C88 84 72 104 50 104 C28 104 17 86 16 62Z"
+        body = (
+            f'<defs><clipPath id="{u}-lab"><path d="{outline}"/></clipPath>'
+            f'<linearGradient id="{u}-labg" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#64748b"/><stop offset=".45" stop-color="#334155"/>'
+            f'<stop offset="1" stop-color="#0f172a"/></linearGradient>'
+            f'<linearGradient id="{u}-flash" x1="0" y1="1" x2="1" y2="0">'
+            f'<stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>'
+            f'<stop offset=".28" stop-color="#2dd4bf" stop-opacity=".85"/>'
+            f'<stop offset=".5" stop-color="#38bdf8" stop-opacity=".95"/>'
+            f'<stop offset=".72" stop-color="#a78bfa" stop-opacity=".85"/>'
+            f'<stop offset="1" stop-color="#c084fc" stop-opacity="0"/></linearGradient></defs>'
+            f'<path d="{outline}" fill="url(#{u}-labg)" class="vc-edge"/>'
+            f'<g clip-path="url(#{u}-lab)">'
+            f'<polygon points="{_pts([(16, 62), (34, 30), (50, 56), (30, 84)])}" fill="#475569" fill-opacity=".55"/>'
+            f'<polygon points="{_pts([(34, 30), (60, 14), (64, 46), (50, 56)])}" fill="#94a3b8" fill-opacity=".28"/>'
+            f'<polygon points="{_pts([(64, 46), (90, 58), (76, 92), (50, 104), (50, 56)])}" fill="#0b1220" fill-opacity=".5"/>'
+            f'<polygon points="{_pts([(20, 80), (40, 40), (74, 32), (90, 50), (66, 72), (40, 98)])}" '
+            f'fill="url(#{u}-flash)" class="vc-flash"/>'
+            f'<polygon points="{_pts([(36, 86), (58, 62), (74, 66), (60, 84), (44, 98)])}" '
+            f'fill="url(#{u}-flash)" fill-opacity=".55" class="vc-flash" style="animation-delay:-2s"/>'
+            f"</g>"
+            f'<path d="M26 40 C34 26 46 20 58 20" fill="none" stroke="#e2e8f0" stroke-opacity=".6" '
+            f'stroke-width="2.2" stroke-linecap="round"/>'
+        )
+        return body, outline
+    if key == "moonstone":
+        outline = "M14 62 C14 34 32 16 52 16 C74 16 90 36 90 62 C90 88 72 104 52 104 C30 104 14 88 14 62Z"
+        body = (
+            f'<defs><radialGradient id="{u}-ms" cx=".38" cy=".3" r=".85">'
+            f'<stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#e6f0ff"/>'
+            f'<stop offset=".72" stop-color="#b9d0f5"/><stop offset="1" stop-color="#7c9bd6"/></radialGradient>'
+            f'<radialGradient id="{u}-mh" cx=".5" cy=".55" r=".55">'
+            f'<stop offset=".55" stop-color="#60a5fa" stop-opacity="0"/>'
+            f'<stop offset=".85" stop-color="#7dd3fc" stop-opacity=".75"/>'
+            f'<stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>'
+            f'<clipPath id="{u}-mc"><path d="{outline}"/></clipPath></defs>'
+            f'<path d="{outline}" fill="url(#{u}-ms)" class="vc-edge"/>'
+            f'<g clip-path="url(#{u}-mc)">'
+            f'<ellipse cx="56" cy="70" rx="38" ry="32" fill="url(#{u}-mh)" class="vc-flash"/>'
+            f'<path d="M24 80 C40 96 66 98 84 78 C80 100 60 108 44 104 C30 100 22 92 24 80Z" fill="#a5b4fc" fill-opacity=".35"/>'
+            f'<ellipse cx="38" cy="38" rx="14" ry="8" transform="rotate(-28 38 38)" fill="#ffffff" fill-opacity=".85"/>'
+            f"</g>"
+            f'<circle cx="70" cy="30" r="2.6" fill="#ffffff" fill-opacity=".9"/>'
+        )
+        return body, outline
+    # jade — emerald-cut octagon with step facets
+    outer = [(30, 12), (74, 12), (92, 32), (92, 88), (74, 108), (30, 108), (12, 88), (12, 32)]
+    inner = [(36, 34), (68, 34), (76, 44), (76, 76), (68, 86), (36, 86), (28, 76), (28, 44)]
+    cols_outer = ["#34d399", "#6ee7b7", "#10b981", "#047857", "#065f46", "#059669", "#10b981", "#6ee7b7"]
+    body = ""
+    for i in range(8):
+        a, b = outer[i], outer[(i + 1) % 8]
+        c, d = inner[(i + 1) % 8], inner[i]
+        body += _poly([a, b, c, d], cols_outer[i])
+    body += _poly(inner, f"url(#{u}-jg)")
+    body += (
+        f'<polygon points="{_pts([(38, 38), (52, 38), (40, 60)])}" fill="#ffffff" fill-opacity=".38"/>'
+        f'<polygon points="{_pts([(62, 82), (72, 76), (72, 66)])}" fill="#d1fae5" fill-opacity=".35"/>'
+    )
+    defs = (
+        f'<defs><radialGradient id="{u}-jg" cx=".42" cy=".38" r=".8">'
+        f'<stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#6ee7b7"/>'
+        f'<stop offset="1" stop-color="#059669"/></radialGradient></defs>'
+    )
+    return defs + body, "M30 12 L74 12 L92 32 L92 88 L74 108 L30 108 L12 88 L12 32Z"
+
+
+CRYSTAL_AURA = {
+    "amethyst": ("#a78bfa", "#7c3aed"),
+    "rose_quartz": ("#f9a8d4", "#ec4899"),
+    "obsidian": ("#818cf8", "#4338ca"),
+    "citrine": ("#fcd34d", "#f59e0b"),
+    "labradorite": ("#22d3ee", "#8b5cf6"),
+    "moonstone": ("#bae6fd", "#60a5fa"),
+    "jade": ("#6ee7b7", "#10b981"),
+}
+
+CRYSTAL_SPARKLES = {
+    "amethyst": [(22, 28, 5, 0), (82, 36, 4, 0.9), (50, 4, 6, 1.7), (90, 84, 3.5, 2.4)],
+    "rose_quartz": [(18, 40, 4.5, 0.3), (86, 30, 5, 1.2), (52, 8, 4, 2.0), (92, 78, 3.5, 0.7)],
+    "obsidian": [(14, 30, 4, 0.5), (90, 44, 5, 1.4), (50, 2, 4.5, 2.2), (8, 88, 3, 0.1)],
+    "citrine": [(16, 26, 5, 0.2), (86, 26, 4.5, 1.1), (52, 2, 6, 1.9), (92, 78, 3.5, 2.6)],
+    "labradorite": [(10, 30, 4.5, 0.4), (92, 24, 5, 1.3), (54, 6, 4, 2.1), (94, 86, 3.5, 0.8)],
+    "moonstone": [(10, 34, 4.5, 0.6), (92, 22, 5, 1.5), (56, 8, 4, 2.3), (94, 84, 3.5, 0.2)],
+    "jade": [(6, 18, 4.5, 0.1), (96, 20, 5, 1.0), (52, 3, 4, 1.8), (98, 92, 3.5, 2.5)],
+}
+
+
+def crystal_svg(key, uid, size=96, active=True):
+    """Build one luminous faceted gemstone as a self-contained inline SVG."""
+    u = f"{uid}-{key}"
+    c1, c2 = CRYSTAL_AURA[key]
+    body, glint_path = _crystal_body(key, u)
+    sparks = "".join(
+        _spark(x, y, s, d, "#ffffff" if i % 2 == 0 else c1)
+        for i, (x, y, s, d) in enumerate(CRYSTAL_SPARKLES[key])
+    )
+    cls = "vc vc-on" if active else "vc"
+    return (
+        f'<svg class="{cls}" viewBox="-12 -6 124 134" width="{size}" height="{size * 134 // 124}" '
+        f'role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'
+        f'<defs><radialGradient id="{u}-aura" cx=".5" cy=".5" r=".5">'
+        f'<stop offset="0" stop-color="{c1}" stop-opacity=".6"/>'
+        f'<stop offset=".55" stop-color="{c2}" stop-opacity=".22"/>'
+        f'<stop offset="1" stop-color="{c2}" stop-opacity="0"/></radialGradient>'
+        f'<clipPath id="{u}-gc"><path d="{glint_path}"/></clipPath>'
+        f'<linearGradient id="{u}-gl" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+        f'<stop offset=".5" stop-color="#fff" stop-opacity=".75"/>'
+        f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+        f'<ellipse class="vc-aura" cx="50" cy="60" rx="64" ry="66" fill="url(#{u}-aura)"/>'
+        f'<ellipse class="vc-shadow" cx="50" cy="118" rx="30" ry="4.5" fill="{c2}" fill-opacity=".38"/>'
+        f'<g class="vc-float"><g class="vc-body">{body}'
+        f'<g clip-path="url(#{u}-gc)"><polygon class="vc-glint" points="-34,0 -8,0 -26,124 -52,124" '
+        f'fill="url(#{u}-gl)"/></g></g></g>'
+        f'<g class="vc-sparks">{sparks}</g></svg>'
+    )
+
+
+CRYSTAL_CSS = """
+.vc{overflow:visible;display:block;margin:0 auto}
+.vc *{transform-box:fill-box}
+.vc-edge{stroke:rgba(255,255,255,.4);stroke-width:.7;stroke-linejoin:round}
+.vc-aura{transform-origin:center;opacity:.55}
+.vc-spark{transform-origin:center;opacity:0;animation:vc-twinkle 3.6s ease-in-out infinite}
+.vc-glint{opacity:0}
+.vc-on .vc-aura{opacity:1;animation:vc-breathe 4.2s ease-in-out infinite}
+.vc-on .vc-float{animation:vc-levitate 5s ease-in-out infinite}
+.vc-on .vc-shadow{transform-origin:center;animation:vc-shadow 5s ease-in-out infinite}
+.vc-on .vc-glint{animation:vc-glint 5.5s ease-in-out infinite}
+.vc-flash{animation:vc-flash 6s ease-in-out infinite}
+@keyframes vc-twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes vc-breathe{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes vc-levitate{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+@keyframes vc-shadow{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.55}}
+@keyframes vc-glint{0%,55%{transform:translateX(0);opacity:0}62%{opacity:1}85%,100%{transform:translateX(190px);opacity:0}}
+@keyframes vc-flash{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vc *{animation:none!important}.vc-spark{opacity:.8}}
+"""
+
+
+# ==================== ÍCONES MÍSTICOS / MYSTICAL ICONS ====================
+# Inline SVG sigils (lilac line-art + cyan accent). No emoji, no external assets.
+ICON_SHAPES: dict[str, tuple[str, str]] = {
+    "moon": (
+        "M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7Z",
+        "M17.5 3.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z",
+    ),
+    "crystal": (
+        "M7 3.5h10l4 5.5-9 11.5L3 9Zm-4 5.5h18M9.5 3.5 7.5 9l4.5 11.5L16.5 9l-2-5.5",
+        "M12 9.2 13 11l-1 1.8L11 11Z",
+    ),
+    "lotus": (
+        "M12 20.5c-4.8 0-8.5-3.4-8.5-8.2 2.8 0 5.4 1.4 8.5 4.6 3.1-3.2 5.7-4.6 8.5-4.6 0 4.8-3.7 8.2-8.5 8.2ZM12 16.9c-2.9-2.8-3-7.2 0-12.4 3 5.2 2.9 9.6 0 12.4Z",
+        "M12 9.4l.8 1.5-.8 1.5-.8-1.5Z",
+    ),
+    "coin": (
+        "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4 1.4 3.6L17 12l-3.6 1.4L12 17l-1.4-3.6L7 12l3.6-1.4Z",
+        "M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z",
+    ),
+    "flame": (
+        "M12 2.8c1 4.2 5.2 6.2 5.2 11.2a5.2 5.2 0 0 1-10.4 0c0-2.6 1.3-4 2.7-5.3.3 1.7 1 2.5 2 2.9C11 9.6 10.9 6.2 12 2.8ZM9 21.2h6",
+        "M12 12.6c.9 1.2 1.6 2 1.6 3a1.6 1.6 0 0 1-3.2 0c0-1 .7-1.8 1.6-3Z",
+    ),
+    "compass": (
+        "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.7 5.3-2.1 5.3-5.3 2.1 2.1-5.3Z",
+        "M12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z",
+    ),
+    "star": (
+        "M12 2.5l1.9 6.1 6.1 1.9-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9Z",
+        "M19 15.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7Z",
+    ),
+}
+CATEGORY_ICONS = {
+    "love": "lotus",
+    "spirituality": "moon",
+    "finances": "coin",
+    "intuition": "flame",
+    "destiny": "compass",
+    "daily": "star",
+}
+# Native Streamlit widgets cannot render HTML, so they use refined Unicode glyphs.
+CATEGORY_GLYPHS = {
+    "love": "♡",
+    "spirituality": "☽",
+    "finances": "◈",
+    "intuition": "✦",
+    "destiny": "✧",
+    "daily": "◇",
+}
+
+
+def mystic_icon(name: str, size: int = 22) -> str:
+    """Return a crisp luminous inline SVG sigil (lilac line art + cyan accent)."""
+    stroke_d, accent_d = ICON_SHAPES.get(name, ICON_SHAPES["star"])
+    return (
+        f'<svg class="vi" viewBox="0 0 24 24" width="{size}" height="{size}" '
+        f'aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
+        f'<path d="{stroke_d}" fill="none" stroke="#c4b5fd" stroke-width="1.5" '
+        f'stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<path d="{accent_d}" fill="#67e8f9" stroke="#67e8f9" stroke-width=".6" '
+        f'stroke-linejoin="round"/></svg>'
+    )
+
+
+def icon_heading(icon_name: str, text: str, css_class: str = "veil-section", tag: str = "div") -> str:
+    """HTML heading with a mystical sigil, flattened so Markdown never splits it."""
+    return (
+        f'<{tag} class="{css_class}">{mystic_icon(icon_name)}'
+        f"<span>{html_lib.escape(text)}</span></{tag}>"
+    )
+
+
+# ==================== CRISTAIS LUMINOSOS / LUMINOUS CRYSTALS ====================
+CRYSTAL_ESSENCES = {
+    "pt": {
+        "amethyst": "Serenidade, intuição e proteção espiritual.",
+        "rose_quartz": "Amor suave, cura do coração e autocompaixão.",
+        "obsidian": "Escudo, verdade e limpeza das sombras.",
+        "citrine": "Prosperidade, alegria e clareza solar.",
+        "labradorite": "Magia, transformação e visão do invisível.",
+        "moonstone": "Ciclos, sensibilidade e luz do luar.",
+        "jade": "Equilíbrio, sorte e harmonia duradoura.",
+    },
+    "en": {
+        "amethyst": "Serenity, intuition and spiritual protection.",
+        "rose_quartz": "Gentle love, heart healing and self-compassion.",
+        "obsidian": "Shielding, truth and clearing of shadows.",
+        "citrine": "Prosperity, joy and sunlit clarity.",
+        "labradorite": "Magic, transformation and sight of the unseen.",
+        "moonstone": "Cycles, sensitivity and moonlit calm.",
+        "jade": "Balance, luck and lasting harmony.",
+    },
+}
+CRYSTAL_SHOWCASE_HEIGHT_PX = 330
+
+SHOWCASE_CSS = """
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 38%,#2a1b5a 0%,#120e26 52%,#050412 100%);
+color:#ede7ff;font-family:Georgia,'Times New Roman',serif;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:6px;text-align:center;overflow:hidden;
+-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.stage{position:relative;width:196px;height:210px;display:grid;place-items:center;cursor:pointer;
+outline:none;border-radius:50%;touch-action:manipulation}
+.stage:focus-visible{box-shadow:0 0 0 2px #67e8f9}
+.stage .vc{position:relative;z-index:2;transition:filter .3s}
+.halo{position:absolute;inset:14px;border-radius:50%;z-index:1;pointer-events:none;
+border:1px solid rgba(196,181,253,.28);box-shadow:0 0 26px var(--c1),inset 0 0 26px rgba(103,232,249,.12);
+animation:halo 5s ease-in-out infinite}
+.halo.two{inset:-2px;border-color:rgba(103,232,249,.22);box-shadow:0 0 34px rgba(139,92,246,.25);animation-delay:-2.4s}
+@keyframes halo{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+.ring{position:absolute;inset:26px;border-radius:50%;border:2px solid #67e8f9;z-index:3;pointer-events:none;
+animation:ring .9s ease-out forwards;box-shadow:0 0 18px #c4b5fd}
+@keyframes ring{from{transform:scale(.55);opacity:.95}to{transform:scale(1.55);opacity:0}}
+.stage.resonate .vc{animation:resonate .5s cubic-bezier(.3,1.6,.5,1) both;filter:brightness(1.25) saturate(1.2)}
+@keyframes resonate{0%{transform:scale(1)}18%{transform:scale(1.1) translateX(-1.5px)}34%{transform:scale(1.07) translateX(1.5px)}
+50%{transform:scale(1.1) translateX(-1px)}70%{transform:scale(1.03) translateX(1px)}100%{transform:scale(1)}}
+.name{font-size:1.45rem;letter-spacing:.06em;color:#f5f0ff;text-shadow:0 0 14px var(--c1),0 0 28px rgba(103,232,249,.35)}
+.essence{font-size:.92rem;line-height:1.45;color:#cdbffa;max-width:30ch;padding:0 12px}
+.hint{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#67e8f9;opacity:.85}
+@media (max-width:420px){.name{font-size:1.3rem}.essence{font-size:.86rem}}
+@media (prefers-reduced-motion:reduce){.halo,.stage .vc *{animation:none!important}}
+"""
+
+
+def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, hint: str) -> str:
+    """Self-contained luminous crystal altar: tap/click to resonate (ripple + haptic)."""
+    safe_lang = lang if lang in CRYSTAL_ESSENCES else "pt"
+    c1, _c2 = CRYSTAL_AURA[crystal_key]
+    essence = CRYSTAL_ESSENCES[safe_lang][crystal_key]
+    svg = crystal_svg(crystal_key, "sc", size=158, active=True)
+    return (
+        f'<!doctype html><html lang="{safe_lang}"><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<style>{CRYSTAL_CSS}{SHOWCASE_CSS}</style>"
+        f'<body style="--c1:{c1}66">'
+        f'<div class="stage" id="stage" role="button" tabindex="0" aria-label="{html_lib.escape(crystal_name)}">'
+        f'<span class="halo"></span><span class="halo two"></span>{svg}</div>'
+        f'<div class="name">{html_lib.escape(crystal_name)}</div>'
+        f'<div class="essence">{html_lib.escape(essence)}</div>'
+        f'<div class="hint">&#10023; {html_lib.escape(hint)}</div>'
+        "<script>(function(){var s=document.getElementById('stage');"
+        "function ring(){var r=document.createElement('span');r.className='ring';s.appendChild(r);"
+        "setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},950)}"
+        "function resonate(v){s.classList.remove('resonate');void s.offsetWidth;s.classList.add('resonate');ring();"
+        "if(v){try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}}"
+        "setTimeout(function(){s.classList.remove('resonate')},560)}"
+        "s.addEventListener('click',function(){resonate(true)});"
+        "s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();resonate(true)}});"
+        "setTimeout(function(){resonate(false)},120);})();</script></body></html>"
+    )
+
+
+def select_crystal(crystal_key: str) -> None:
+    """Button callback: store the chosen crystal before the next rerun."""
+    if crystal_key in CRYSTAL_KEYS:
+        st.session_state["crystal_key"] = crystal_key
+
+
+def render_crystal_picker(t: dict, lang: str) -> str:
+    """Luminous showcase of the active crystal + a mobile-safe 7-crystal visual grid."""
+    st.markdown(icon_heading("crystal", t["crystal_label"]), unsafe_allow_html=True)
+    active_key = st.session_state.get("crystal_key", CRYSTAL_KEYS[0])
+    if active_key not in CRYSTAL_KEYS:
+        active_key = CRYSTAL_KEYS[0]
+        st.session_state["crystal_key"] = active_key
+
+    components.html(
+        build_crystal_showcase_html(
+            active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"]
+        ),
+        height=CRYSTAL_SHOWCASE_HEIGHT_PX,
+        scrolling=False,
+    )
+
+    with st.container(key="crystal_grid"):
+        for key in CRYSTAL_KEYS:
+            is_active = key == active_key
+            with st.container(key=f"crystal_{'on' if is_active else 'off'}_{key}"):
+                st.markdown(
+                    f'<div class="crystal-card-art">'
+                    f'{crystal_svg(key, "gr", size=62, active=is_active)}</div>',
+                    unsafe_allow_html=True,
+                )
+                label = t["crystals"][key]
+                st.button(
+                    f"✦ {label}" if is_active else label,
+                    key=f"crystal_btn_{key}",
+                    on_click=select_crystal,
+                    args=(key,),
+                    use_container_width=True,
+                )
+    return active_key
+
+
+# ==================== TOQUE E VIBRAÇÃO / TOUCH & HAPTICS ====================
+HAPTICS_HOOK_HTML = """<script>(function(){try{var P=window.parent;if(!P||P.__veilHaptics)return;P.__veilHaptics=true;
+var D=P.document;D.addEventListener('touchstart',function(){},{passive:true});
+D.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
+try{if(P.navigator&&P.navigator.vibrate)P.navigator.vibrate(18)}catch(_){}
+b.classList.remove('veil-tap');void b.offsetWidth;b.classList.add('veil-tap');
+setTimeout(function(){b.classList.remove('veil-tap')},560)},true);}catch(e){}})();</script>"""
+
+
+def render_haptics_hook() -> None:
+    """Best-effort tap pulse + light vibration (Android); silently no-op on iPhone."""
+    components.html(HAPTICS_HOOK_HTML, height=0)
+
+
 # ==================== TEMA CÓSMICO / COSMIC THEME ====================
 COSMIC_CSS = """
 <style>
@@ -911,6 +1367,164 @@ COSMIC_CSS = """
         border-color: rgba(34, 211, 238, 0.55) !important;
         color: #ffffff !important;
     }
+
+    /* ---- Mystical sigils & headings ---- */
+    .vi {
+        flex: 0 0 auto;
+        filter: drop-shadow(0 0 4px rgba(196, 181, 253, 0.75))
+                drop-shadow(0 0 9px rgba(103, 232, 249, 0.35));
+        vertical-align: middle;
+    }
+    .veil-title {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0.3rem 0 0.4rem 0;
+        font-size: 2.1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #f5f0ff;
+        text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+    }
+    .veil-title .vi { width: 1.25em; height: 1.25em; }
+    @media (max-width: 480px) { .veil-title { font-size: 1.65rem; } }
+    .veil-intro {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin: 0.2rem 0 1rem 0;
+        line-height: 1.6;
+    }
+    .veil-intro strong { color: #f5f0ff; }
+    .veil-section {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0.6rem 0 0.35rem 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #e4dcff;
+    }
+    .veil-success {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0.8rem 0 0.4rem 0;
+        padding: 0.75rem 1rem;
+        border-radius: 14px;
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(34, 211, 238, 0.12));
+        box-shadow: 0 0 22px rgba(139, 92, 246, 0.25);
+        font-weight: 600;
+        color: #f5f0ff;
+    }
+    .veil-footer {
+        display: flex;
+        gap: 0.65rem;
+        align-items: flex-start;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: #cdbffa;
+    }
+    .veil-footer strong { color: #f0eaff; }
+    .veil-footer .vi { margin-top: 0.2rem; }
+
+    /* ---- Crystal grid (mobile-safe: 3 per row on phones, 4 on desktop) ---- */
+    .st-key-crystal_grid {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 0.65rem !important;
+        margin: 0.5rem 0 0.6rem 0;
+    }
+    .st-key-crystal_grid > * {
+        flex: 0 0 calc(33.333% - 0.45rem) !important;
+        width: calc(33.333% - 0.45rem) !important;
+        min-width: 0 !important;
+    }
+    @media (min-width: 640px) {
+        .st-key-crystal_grid > * {
+            flex-basis: calc(25% - 0.5rem) !important;
+            width: calc(25% - 0.5rem) !important;
+        }
+    }
+    [class*="st-key-crystal_on_"], [class*="st-key-crystal_off_"] {
+        width: 100% !important;
+        height: 100%;
+        gap: 0.2rem !important;
+        padding: 0.55rem 0.35rem 0.45rem 0.35rem;
+        border-radius: 16px;
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        background: linear-gradient(180deg, rgba(30, 22, 64, 0.7), rgba(10, 8, 26, 0.85));
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    [class*="st-key-crystal_on_"] {
+        border-color: rgba(103, 232, 249, 0.75);
+        background: linear-gradient(180deg, rgba(60, 38, 120, 0.75), rgba(14, 12, 40, 0.9));
+        box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.5), 0 0 22px rgba(139, 92, 246, 0.55),
+                    0 0 38px rgba(34, 211, 238, 0.28);
+        transform: translateY(-2px);
+    }
+    [class*="st-key-crystal_off_"]:hover { border-color: rgba(103, 232, 249, 0.5); }
+    [class*="st-key-crystal_on_"] .stMarkdown, [class*="st-key-crystal_off_"] .stMarkdown { line-height: 0; }
+    .crystal-card-art { display: flex; justify-content: center; padding: 2px 0 0 0; }
+    [class*="st-key-crystal_on_"] button, [class*="st-key-crystal_off_"] button {
+        min-height: 2rem !important;
+        padding: 0.2rem 0.3rem !important;
+        font-size: 0.78rem !important;
+        border-radius: 10px !important;
+    }
+    [class*="st-key-crystal_on_"] button { border-color: rgba(103, 232, 249, 0.6) !important; }
+    [class*="st-key-crystal_on_"] button p, [class*="st-key-crystal_off_"] button p {
+        font-size: 0.78rem !important;
+        line-height: 1.2 !important;
+        white-space: normal;
+        text-align: center;
+    }
+
+    /* ---- Tactile press / ripple on every button ---- */
+    button[data-testid^="stBaseButton"] { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    button[data-testid^="stBaseButton"]:active {
+        transform: scale(0.965) !important;
+        filter: brightness(1.2) !important;
+    }
+    button[data-testid^="stBaseButton"].veil-tap { animation: veil-burst 0.55s ease-out; }
+    button[data-testid^="stBaseButton"]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.5), rgba(103, 232, 249, 0.25) 40%, transparent 70%);
+        opacity: 0;
+        transform: scale(0.2);
+    }
+    button[data-testid^="stBaseButton"]:active::after,
+    button[data-testid^="stBaseButton"].veil-tap::after { animation: veil-ripple 0.55s ease-out; }
+    @keyframes veil-burst {
+        0% { box-shadow: 0 0 0 0 rgba(103, 232, 249, 0.75), 0 0 14px rgba(196, 181, 253, 0.6); }
+        100% { box-shadow: 0 0 0 14px rgba(103, 232, 249, 0), 0 0 28px rgba(196, 181, 253, 0); }
+    }
+    @keyframes veil-ripple {
+        0% { opacity: 0.9; transform: scale(0.2); }
+        100% { opacity: 0; transform: scale(1.6); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        button[data-testid^="stBaseButton"].veil-tap, button[data-testid^="stBaseButton"]::after { animation: none !important; }
+    }
+
+    /* zero-height helper iframe (haptics hook) must stay invisible */
+    iframe[height="0"] {
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        opacity: 0;
+        pointer-events: none;
+    }
+    div[data-testid="stElementContainer"]:has(> iframe[height="0"]),
+    div[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none; }
 </style>
 """
 
@@ -925,7 +1539,7 @@ def render_language_toggle() -> str:
     return st.radio(
         "Idioma / Language",
         options=["pt", "en"],
-        format_func=lambda code: "🇧🇷 Português" if code == "pt" else "🇺🇸 English",
+        format_func=lambda code: "Português" if code == "pt" else "English",
         horizontal=True,
         key="language",
         label_visibility="collapsed",
@@ -945,18 +1559,24 @@ def render_portal_cover(lang: str) -> None:
 def render_footer(t: dict) -> None:
     """Subtle legal footer shown on portal and consultation screens."""
     st.markdown("---")
-    st.markdown(t["footer"])
+    st.markdown(
+        f'<div class="veil-footer">{mystic_icon("moon", 24)}<div>'
+        f'<strong>{html_lib.escape(t["footer_title"])}</strong><br>'
+        f'{html_lib.escape(t["footer_body"])}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ==================== INTERFACE ====================
 def main() -> None:
     st.set_page_config(
         page_title="Oráculo do Véu | Oracle of the Veil",
-        page_icon="🔮",
+        page_icon=":material/diamond:",
         layout="centered",
     )
     inject_cosmic_css()
     init_session_state()
+    render_haptics_hook()
 
     # ==================== PORTAL DE ENTRADA / LANDING COVER ====================
     if not st.session_state["entered_veil"]:
@@ -1016,8 +1636,13 @@ def main() -> None:
         st.error(t["config_error"])
         st.stop()
 
-    st.title(t["title"])
-    st.markdown(t["intro"])
+    st.markdown(icon_heading("star", t["title"], "veil-title", "h1"), unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="veil-intro">{mystic_icon("lotus", 26)}<div>'
+        f'<strong>{html_lib.escape(t["intro_title"])}</strong><br>'
+        f'{html_lib.escape(t["intro_body"])}</div></div>',
+        unsafe_allow_html=True,
+    )
 
     style_key = st.selectbox(
         t["style_label"],
@@ -1026,12 +1651,7 @@ def main() -> None:
         key="style_key",
     )
 
-    crystal_key = st.selectbox(
-        t["crystal_label"],
-        options=list(CRYSTAL_KEYS),
-        format_func=lambda k: t["crystals"][k],
-        key="crystal_key",
-    )
+    crystal_key = render_crystal_picker(t, lang)
 
     category_key = st.selectbox(
         t["category_label"],
@@ -1048,7 +1668,10 @@ def main() -> None:
     )
 
     st.markdown("---")
-    st.markdown(t["questions_heading"])
+    st.markdown(
+        icon_heading(CATEGORY_ICONS[category_key], t["questions_heading"]),
+        unsafe_allow_html=True,
+    )
 
     questions = t["questions"][category_key]
     st.text_area(questions[0], height=100, max_chars=MAX_ANSWER_CHARS, key="answer_1")
@@ -1132,7 +1755,10 @@ def main() -> None:
     if st.session_state["crisis_alert"]:
         st.info(f"**{t['crisis_title']}**\n\n{t['crisis_body']}")
     elif st.session_state["last_reading"]:
-        st.success(t["success"])
+        st.markdown(
+            icon_heading("star", t["success"], "veil-success"),
+            unsafe_allow_html=True,
+        )
         st.markdown(st.session_state["last_reading"])
 
     # ==================== RODAPÉ FINAL / FOOTER ====================
