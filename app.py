@@ -25,7 +25,7 @@ TRANSIENT_ERROR_TOKENS = ("503", "unavailable", "high demand", "overloaded")
 PORTAL_COVER_HEIGHT_PX = 540
 MAX_NAME_CHARS = 60
 MAX_ANSWER_CHARS = 450
-MAX_OUTPUT_TOKENS = 900
+MAX_OUTPUT_TOKENS = 4096
 COOLDOWN_SECONDS = 15
 MAX_CONSULTATIONS_PER_SESSION = 10
 
@@ -570,6 +570,77 @@ def is_transient_unavailable_error(exc: Exception) -> bool:
     return any(token in message for token in TRANSIENT_ERROR_TOKENS)
 
 
+# Models that rejected thinking_config in this process (avoid a failed extra call).
+_THINKING_UNSUPPORTED_MODELS: set[str] = set()
+
+
+def model_uses_thinking_level(model_id: str) -> bool:
+    """Gemini 3+ uses thinking_level; 2.5 and earlier use thinking_budget."""
+    name = model_id.lower().removeprefix("models/")
+    return name.startswith("gemini-3") or name.startswith("gemini-4")
+
+
+def is_thinking_config_rejected(exc: Exception) -> bool:
+    """Return True when the model or SDK rejects the thinking_config we sent."""
+    message = str(exc).lower()
+    mentions_thinking = "thinking" in message or "thoughts" in message
+    if "validationerror" in type(exc).__name__.lower() and mentions_thinking:
+        return True
+    looks_invalid = any(
+        token in message
+        for token in (
+            "invalid_argument",
+            "invalid argument",
+            "not supported",
+            "unsupported",
+            "unknown field",
+            "is not allowed",
+            "cannot be set",
+            "400",
+        )
+    )
+    return mentions_thinking and looks_invalid
+
+
+def build_thinking_config(model_id: str) -> types.ThinkingConfig | None:
+    """Disable or minimize hidden thinking so readings stay fast and complete.
+
+    thinking_budget=0 turns thinking off on Gemini 2.5. Gemini 3+ should use
+    thinking_level=MINIMAL (thinking_budget can return 400 on those models).
+    Older google-genai builds may lack these fields, so this is best-effort.
+    """
+    thinking_cls = getattr(types, "ThinkingConfig", None)
+    if thinking_cls is None:
+        return None
+    try:
+        if model_uses_thinking_level(model_id):
+            level = getattr(types, "ThinkingLevel", None)
+            if level is not None and hasattr(level, "MINIMAL"):
+                return thinking_cls(thinking_level=level.MINIMAL)
+        return thinking_cls(thinking_budget=0)
+    except Exception:
+        try:
+            return thinking_cls(thinking_budget=0)
+        except Exception:
+            return None
+
+
+def build_generate_config(
+    system_instruction: str,
+    thinking_config: types.ThinkingConfig | None = None,
+) -> types.GenerateContentConfig:
+    """Build the Gemini request config, omitting thinking_config when unavailable."""
+    kwargs: dict = {
+        "system_instruction": system_instruction,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
+        "temperature": 0.8,
+        "safety_settings": build_safety_settings(),
+    }
+    if thinking_config is not None:
+        kwargs["thinking_config"] = thinking_config
+    return types.GenerateContentConfig(**kwargs)
+
+
 def request_oracle_reading(
     client: genai.Client,
     model_name: str,
@@ -579,16 +650,48 @@ def request_oracle_reading(
     """Call Gemini, retrying fallback models only on transient 503/overload errors."""
 
     def _generate(model_id: str) -> str | None:
-        response = client.models.generate_content(
-            model=model_id,
-            contents=user_content,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                max_output_tokens=MAX_OUTPUT_TOKENS,
-                temperature=0.8,
-                safety_settings=build_safety_settings(),
-            ),
-        )
+        thinking = None
+        if model_id not in _THINKING_UNSUPPORTED_MODELS:
+            thinking = build_thinking_config(model_id)
+
+        def _call(thinking_config: types.ThinkingConfig | None):
+            return client.models.generate_content(
+                model=model_id,
+                contents=user_content,
+                config=build_generate_config(system_instruction, thinking_config),
+            )
+
+        try:
+            response = _call(thinking)
+        except Exception as exc:
+            if thinking is not None and is_thinking_config_rejected(exc):
+                logger.warning(
+                    "Model %s rejected thinking_config (%s: %s); retrying without it",
+                    model_id,
+                    type(exc).__name__,
+                    exc,
+                )
+                _THINKING_UNSUPPORTED_MODELS.add(model_id)
+                response = _call(None)
+            else:
+                raise
+
+        try:
+            candidates = getattr(response, "candidates", None) or []
+            finish_reason = (
+                getattr(candidates[0], "finish_reason", None) if candidates else None
+            )
+            usage = getattr(response, "usage_metadata", None)
+            logger.info(
+                "Oracle reading model=%s finish_reason=%s thoughts_tokens=%s output_tokens=%s",
+                model_id,
+                finish_reason,
+                getattr(usage, "thoughts_token_count", None) if usage else None,
+                getattr(usage, "candidates_token_count", None) if usage else None,
+            )
+        except Exception:
+            pass
+
         result = getattr(response, "text", None)
         if result and result.strip():
             return result.strip()
