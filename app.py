@@ -1970,26 +1970,6 @@ COSMIC_CSS = """
         margin: 0;
         padding: 0;
     }
-    /* Full-card hit target: iPhone Safari taps the real checkbox, not a <label>. */
-    .veil-stars-toggle {
-        position: absolute !important;
-        inset: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        opacity: 0 !important;
-        z-index: 25 !important;
-        cursor: pointer !important;
-        border: 0 !important;
-        background: transparent !important;
-        appearance: none !important;
-        -webkit-appearance: none !important;
-        -webkit-tap-highlight-color: transparent !important;
-        display: block !important;
-        clip: auto !important;
-        overflow: visible !important;
-    }
     .veil-portal {
         --portal-h: 540px;
         box-sizing: border-box;
@@ -2014,6 +1994,13 @@ COSMIC_CSS = """
         color: #ded3fd;
         font-family: Cinzel, "Palatino Linotype", Palatino, Georgia, serif;
         -webkit-tap-highlight-color: transparent;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    div[data-testid="stHtml"],
+    [data-testid="stHtml"] > * {
+        width: 100% !important;
     }
     .veil-portal img {
         width: auto;
@@ -2027,9 +2014,10 @@ COSMIC_CSS = """
         display: block;
         position: relative;
         z-index: 2;
+        transition: filter 0.45s ease;
     }
-    .veil-portal p,
-    .veil-portal .veil-awaken-hint {
+    .veil-portal .veil-awaken-hint,
+    .veil-portal p {
         position: absolute;
         bottom: 5%;
         left: 0;
@@ -2038,155 +2026,35 @@ COSMIC_CSS = """
         margin: 0;
         padding: 0 1rem;
         font-size: 0.93rem;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.1em;
         pointer-events: none;
-        z-index: 3;
+        z-index: 16;
         color: #ded3fd;
         display: block;
+        font-family: Cinzel, "Palatino Linotype", Palatino, Georgia, serif;
     }
-    .veil-portal .vp-star {
-        position: absolute;
-        pointer-events: none;
-        line-height: 0;
-        font-size: 0;
-        background: #dfd1ff;
-        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-        bottom: -12px;
-        z-index: 15;
-        animation-name: vp-rise;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-    }
-    @keyframes vp-rise {
-        0% { opacity: 0; transform: translateY(0); }
-        15%, 70% { opacity: 0.95; }
-        100% { opacity: 0; transform: translateY(-480px); }
-    }
-    @keyframes vp-rise-l {
-        0% { opacity: 0; transform: translate(0, 0); }
-        15%, 70% { opacity: 0.95; }
-        100% { opacity: 0; transform: translate(-28px, -480px); }
-    }
-    @keyframes vp-rise-r {
-        0% { opacity: 0; transform: translate(0, 0); }
-        15%, 70% { opacity: 0.95; }
-        100% { opacity: 0; transform: translate(28px, -480px); }
-    }
-    .vp-burst-a,
-    .vp-burst-b {
+    .veil-star-canvas {
         position: absolute;
         inset: 0;
-        pointer-events: none;
-        overflow: hidden;
+        width: 100%;
+        height: 100%;
         z-index: 15;
-    }
-    .vp-flare {
-        position: absolute;
-        opacity: 0;
         pointer-events: none;
-        border-radius: 50%;
-        z-index: 15;
+        display: block;
     }
-    .vp-flare.spark {
-        border-radius: 0;
-        clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%);
-        filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #67e8f9);
-    }
-    .vp-halo-ring {
-        position: absolute;
-        left: 50%;
-        top: 42%;
-        width: min(76%, 340px);
-        height: min(76%, 340px);
-        margin: 0;
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 14;
-        opacity: 0;
-        border: 2px solid rgba(103, 232, 249, 0.95);
-        box-shadow:
-            0 0 24px #67e8f9,
-            0 0 48px #d8b4fe,
-            0 0 32px #fde68a,
-            inset 0 0 28px rgba(103, 232, 249, 0.28);
-        transform: translate(-50%, -50%);
-    }
-    /* Tap 1 (checked) = burst A. Tap 2 / page load (unchecked) = burst B. No :active, no :focus. */
-    .veil-stars-toggle:checked + .veil-portal .vp-burst-a .vp-flare {
-        animation-name: vp-awaken;
-        animation-timing-function: cubic-bezier(0.22, 0.7, 0.25, 1);
-        animation-fill-mode: both;
-        animation-duration: 2.7s;
-    }
-    .veil-stars-toggle:not(:checked) + .veil-portal .vp-burst-b .vp-flare {
-        animation-name: vp-awaken-b;
-        animation-timing-function: cubic-bezier(0.22, 0.7, 0.25, 1);
-        animation-fill-mode: both;
-        animation-duration: 2.85s;
-    }
-    .veil-stars-toggle:checked + .veil-portal .vp-halo-ring-a {
-        animation: vp-bloom-a 1.85s ease-out both;
-    }
-    .veil-stars-toggle:not(:checked) + .veil-portal .vp-halo-ring-b {
-        animation: vp-bloom-b 1.85s ease-out both;
-    }
-    @keyframes vp-awaken {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(0, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(0, -480px) scale(0.55); }
-    }
-    @keyframes vp-awaken-b {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(0, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(0, -500px) scale(0.55); }
-    }
-    @keyframes vp-awaken-l {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(-10px, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(-40px, -480px) scale(0.55); }
-    }
-    @keyframes vp-awaken-r {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(10px, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(40px, -480px) scale(0.55); }
-    }
-    @keyframes vp-awaken-bl {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(-12px, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(-44px, -500px) scale(0.55); }
-    }
-    @keyframes vp-awaken-br {
-        0% { opacity: 0; transform: translate(0, 8px) scale(0.4); }
-        10% { opacity: 1; transform: translate(12px, -70px) scale(1.3); }
-        70% { opacity: 1; }
-        100% { opacity: 0; transform: translate(44px, -500px) scale(0.55); }
-    }
-    @keyframes vp-bloom-a {
-        0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.15; }
-        16% { transform: translate(-50%, -50%) scale(0.78); opacity: 1; }
-        55% { opacity: 0.8; }
-        100% { transform: translate(-50%, -50%) scale(1.52); opacity: 0; }
-    }
-    @keyframes vp-bloom-b {
-        0% { transform: translate(-50%, -50%) scale(0.42); opacity: 0.15; }
-        16% { transform: translate(-50%, -50%) scale(0.78); opacity: 1; }
-        55% { opacity: 0.8; }
-        100% { transform: translate(-50%, -50%) scale(1.52); opacity: 0; }
-    }
-    .veil-stars-toggle:checked + .veil-portal {
+    .veil-portal.is-awake {
         animation: vp-aura-a 1.7s ease-out;
         box-shadow:
             0 0 40px rgba(139, 92, 246, 0.62),
             0 0 88px rgba(34, 211, 238, 0.36),
             0 0 28px rgba(253, 230, 138, 0.28);
     }
-    .veil-stars-toggle:not(:checked) + .veil-portal {
-        animation: vp-aura-b 1.7s ease-out;
+    .veil-portal.is-awake img {
+        filter: brightness(1.22) saturate(1.18);
+    }
+    .veil-portal.is-awake .veil-awaken-hint {
+        animation: hint-shimmer-a 1.7s ease-in-out;
+        color: #ffffff;
     }
     @keyframes vp-aura-a {
         0%, 100% { }
@@ -2197,38 +2065,9 @@ COSMIC_CSS = """
                 0 0 36px rgba(253, 230, 138, 0.4);
         }
     }
-    @keyframes vp-aura-b {
-        0%, 100% { }
-        35% {
-            box-shadow:
-                0 0 48px rgba(34, 211, 238, 0.55),
-                0 0 96px rgba(139, 92, 246, 0.5),
-                0 0 36px rgba(253, 230, 138, 0.4);
-        }
-    }
-    .veil-stars-toggle:checked + .veil-portal img {
-        filter: brightness(1.22) saturate(1.18);
-    }
-    .veil-portal img { transition: filter 0.45s ease; }
-    .veil-stars-toggle:checked + .veil-portal .vp-star {
-        filter: brightness(1.55) saturate(1.25);
-    }
-    .veil-stars-toggle:checked + .veil-portal .veil-awaken-hint {
-        animation: hint-shimmer-a 1.7s ease-in-out;
-        color: #ffffff;
-    }
-    .veil-stars-toggle:not(:checked) + .veil-portal .veil-awaken-hint {
-        animation: hint-shimmer-b 1.7s ease-in-out;
-        color: #ffffff;
-    }
     @keyframes hint-shimmer-a {
         0% { text-shadow: 0 0 6px rgba(196, 181, 253, 0.4); letter-spacing: 0.08em; }
         45% { text-shadow: 0 0 14px #67e8f9, 0 0 28px #d8b4fe, 0 0 40px #fde68a; letter-spacing: 0.14em; }
-        100% { text-shadow: 0 0 12px rgba(103, 232, 249, 0.65); letter-spacing: 0.1em; }
-    }
-    @keyframes hint-shimmer-b {
-        0% { text-shadow: 0 0 6px rgba(196, 181, 253, 0.4); letter-spacing: 0.08em; }
-        45% { text-shadow: 0 0 14px #fde68a, 0 0 28px #67e8f9, 0 0 40px #d8b4fe; letter-spacing: 0.14em; }
         100% { text-shadow: 0 0 12px rgba(103, 232, 249, 0.65); letter-spacing: 0.1em; }
     }
     @media (max-width: 640px) {
@@ -2241,13 +2080,10 @@ COSMIC_CSS = """
         .veil-invite { margin: 0.4rem 0 0.8rem 0; padding: 0 0.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star,
-        .vp-flare, .vp-halo-ring, .veil-awaken-hint {
+        .veil-halo, .veil-stage, .veil-stage::after, .veil-awaken-hint {
             animation: none !important;
             transition: none !important;
         }
-        .veil-portal .vp-star { bottom: 18%; opacity: 0.6; }
-        .vp-flare { opacity: 0 !important; }
     }
 
     /* ---- Tactile press / ripple on every button ---- */
@@ -2302,47 +2138,6 @@ def _rules_for_ambient_spec(prefix: str, spec: tuple, extra_shadow: bool = True)
     return "\n".join(parts)
 
 
-def _rules_for_cover_ambient() -> str:
-    parts: list[str] = []
-    for i, st in enumerate(COVER_AMBIENT_STARS, 1):
-        try:
-            dx = float(str(st["dx"]).replace("px", ""))
-        except ValueError:
-            dx = 0.0
-        if dx < -8:
-            name = "vp-rise-l"
-        elif dx > 8:
-            name = "vp-rise-r"
-        else:
-            name = "vp-rise"
-        color = "#8ae8ff" if i % 3 == 0 else "#dfd1ff"
-        parts.append(
-            f".veil-portal .vp-s-{i}{{left:{st['x']};width:{st['size']};height:{st['size']};"
-            f"background:{color};box-shadow:0 0 6px {color},0 0 10px #67e8f9;"
-            f"animation-name:{name};animation-duration:{st['t']};animation-delay:{st['delay']};}}"
-        )
-    return "\n".join(parts)
-
-
-def _rules_for_flares(prefix: str, specs: list[dict], default_anim: str) -> str:
-    parts: list[str] = []
-    for i, sp in enumerate(specs, 1):
-        if sp["dx"] < -20:
-            anim = "vp-awaken-l" if prefix == "a" else "vp-awaken-bl"
-        elif sp["dx"] > 20:
-            anim = "vp-awaken-r" if prefix == "a" else "vp-awaken-br"
-        else:
-            anim = default_anim
-        color = sp["color"]
-        size = f"{sp['size']:.1f}"
-        parts.append(
-            f".vp-{prefix}-{i}{{left:{sp['x']}%;bottom:{sp['y0']}%;width:{size}px;height:{size}px;"
-            f"background:{color};box-shadow:0 0 12px {color},0 0 24px {color},0 0 34px #fde68a,0 0 20px #67e8f9;"
-            f"animation-name:{anim};animation-delay:{sp['delay']:.2f}s;}}"
-        )
-    return "\n".join(parts)
-
-
 def build_star_motion_css() -> str:
     """Hardcoded per-star CSS so iPhone Safari never depends on inline custom properties."""
     return (
@@ -2352,12 +2147,6 @@ def build_star_motion_css() -> str:
         + _rules_for_ambient_spec("sh", SHOWCASE_STARS)
         + "\n"
         + _rules_for_ambient_spec("st", STAGE_STARS)
-        + "\n"
-        + _rules_for_cover_ambient()
-        + "\n"
-        + _rules_for_flares("a", BURST_A_SPECS, "vp-awaken")
-        + "\n"
-        + _rules_for_flares("b", BURST_B_SPECS, "vp-awaken-b")
         + "\n"
     )
 
@@ -2380,103 +2169,238 @@ def render_language_toggle() -> str:
 
 
 
-AWAKEN_FLARE_COLORS = (
-    "#ffffff",
-    "#fde68a",
-    "#fbbf24",
-    "#fff7cc",
-    "#67e8f9",
-    "#a5f3fc",
-    "#d8b4fe",
-    "#e9d5ff",
-)
+COVER_AWAKEN_JS = r"""
+(function () {
+  var script = document.currentScript;
+  var wrap = script && script.previousElementSibling;
+  if (!wrap || !wrap.classList || !wrap.classList.contains("veil-portal-wrap")) {
+    wrap = document.querySelector(".veil-portal-wrap");
+  }
+  if (!wrap) return;
+  var portal = wrap.querySelector(".veil-portal");
+  var canvas = wrap.querySelector("canvas.veil-star-canvas");
+  if (!portal || !canvas) return;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var loopGen = (wrap._veilLoopGen || 0) + 1;
+  wrap._veilLoopGen = loopGen;
+
+  var COLORS = ["#ffffff", "#fde68a", "#fbbf24", "#fff7cc", "#67e8f9", "#a5f3fc", "#d8b4fe", "#e9d5ff"];
+  var cssW = 0, cssH = 0, lastT = 0;
+  var ambient = [], bursts = [], ripples = [];
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var handled = false;
+
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cssW = rect.width;
+    cssH = rect.height;
+  }
+
+  function spawnAmbient(randomY) {
+    ambient.push({
+      x: Math.random() * cssW,
+      y: randomY ? Math.random() * cssH : cssH + 10,
+      vy: -(10 + Math.random() * 18),
+      vx: (Math.random() - 0.5) * 8,
+      size: 1.6 + Math.random() * 2.8,
+      color: COLORS[(Math.random() * COLORS.length) | 0],
+      spark: Math.random() > 0.42,
+      phase: Math.random() * Math.PI * 2,
+      tw: 1.1 + Math.random() * 2.2,
+      alpha: 0.4 + Math.random() * 0.5
+    });
+  }
+
+  function seedAmbient() {
+    ambient = [];
+    var n = reduce ? 6 : 28;
+    for (var i = 0; i < n; i++) spawnAmbient(true);
+  }
+
+  function burstAt(x, y) {
+    var n = 35 + ((Math.random() * 11) | 0);
+    for (var i = 0; i < n; i++) {
+      var ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+      var spd = 50 + Math.random() * 170;
+      bursts.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(ang) * spd * 0.6 + (Math.random() - 0.5) * 36,
+        vy: Math.sin(ang) * spd - 40,
+        size: Math.random() > 0.3 ? 4 + Math.random() * 7.5 : 2.2 + Math.random() * 3,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        spark: Math.random() > 0.28,
+        life: 0,
+        max: 1.9 + Math.random() * 1.3,
+        spin: (Math.random() - 0.5) * 5,
+        rot: Math.random() * Math.PI
+      });
+    }
+    ripples.push({ x: x, y: y, r: 8, max: 100 + Math.random() * 40, life: 0, maxLife: 1.05 });
+    portal.classList.remove("is-awake");
+    void portal.offsetWidth;
+    portal.classList.add("is-awake");
+    if (wrap._awakeT) clearTimeout(wrap._awakeT);
+    wrap._awakeT = setTimeout(function () { portal.classList.remove("is-awake"); }, 1700);
+  }
+
+  function drawSpark(x, y, size, color, alpha, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 2.6;
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var ang = i * Math.PI / 4 - Math.PI / 2;
+      var rad = (i % 2 === 0) ? size : size * 0.32;
+      var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOrb(x, y, size, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = size * 3.2;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function frame(ts) {
+    if (!document.contains(canvas) || wrap._veilLoopGen !== loopGen) return;
+    requestAnimationFrame(frame);
+    resize();
+    var t = ts / 1000;
+    var dt = lastT ? Math.min(0.05, t - lastT) : 0.016;
+    lastT = t;
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    if (!reduce) {
+      for (var i = 0; i < ambient.length; i++) {
+        var p = ambient[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y < -14 || p.x < -24 || p.x > cssW + 24) {
+          p.x = Math.random() * cssW;
+          p.y = cssH + 10;
+        }
+        var tw = 0.45 + 0.55 * Math.abs(Math.sin(t * p.tw + p.phase));
+        if (p.spark) drawSpark(p.x, p.y, p.size * 1.9, p.color, p.alpha * tw, t * 0.5 + p.phase);
+        else drawOrb(p.x, p.y, p.size, p.color, p.alpha * tw);
+      }
+    }
+
+    for (var j = bursts.length - 1; j >= 0; j--) {
+      var b = bursts[j];
+      b.life += dt;
+      if (b.life >= b.max || b.y < -40) { bursts.splice(j, 1); continue; }
+      b.vy -= 28 * dt;
+      b.vx *= 0.986;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot += b.spin * dt;
+      var k = b.life / b.max;
+      var alpha = k < 0.1 ? k / 0.1 : (k > 0.62 ? 1 - (k - 0.62) / 0.38 : 1);
+      alpha = Math.max(0, alpha);
+      if (b.spark) drawSpark(b.x, b.y, b.size, b.color, alpha, b.rot);
+      else drawOrb(b.x, b.y, b.size * 0.72, b.color, alpha);
+    }
+
+    for (var r = ripples.length - 1; r >= 0; r--) {
+      var rp = ripples[r];
+      rp.life += dt;
+      if (rp.life >= rp.maxLife) { ripples.splice(r, 1); continue; }
+      var k2 = rp.life / rp.maxLife;
+      var rad = rp.r + (rp.max - rp.r) * k2;
+      ctx.save();
+      ctx.globalAlpha = (1 - k2) * 0.9;
+      ctx.strokeStyle = k2 < 0.5 ? "#67e8f9" : "#d8b4fe";
+      ctx.shadowColor = "#fde68a";
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function evXY(e) {
+    var src = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]) || e;
+    var rect = canvas.getBoundingClientRect();
+    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+  }
+
+  function awaken(e) {
+    if (!cssW) resize();
+    var pt = evXY(e);
+    if (pt.x < -8 || pt.y < -8 || pt.x > cssW + 8 || pt.y > cssH + 8) return;
+    burstAt(pt.x, pt.y);
+  }
+
+  function markAwaken(e) {
+    handled = true;
+    awaken(e);
+    setTimeout(function () { handled = false; }, 320);
+  }
+  function maybeAwaken(e) {
+    if (handled) return;
+    markAwaken(e);
+  }
+
+  portal.addEventListener("pointerdown", markAwaken, { passive: true });
+  portal.addEventListener("touchstart", maybeAwaken, { passive: true });
+  portal.addEventListener("click", maybeAwaken, { passive: true });
+
+  resize();
+  seedAmbient();
+  requestAnimationFrame(frame);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(function () { resize(); }).observe(wrap);
+  } else {
+    window.addEventListener("resize", resize, { passive: true });
+  }
+})();
+"""
 
 
-def _flare_specs(count: int, seed: int) -> list[dict]:
-    """Deterministic burst positions — consumed by both HTML and hardcoded CSS."""
-    specs: list[dict] = []
-    for i in range(count):
-        n = (seed * 17 + i * 53) % 997
-        x = 2 + (n * 7) % 96
-        is_spark = n % 5 != 2
-        size = (11.0 + (n % 8) * 0.75) if is_spark else (4.0 + (n % 8) * 0.4)
-        dx = ((n % 81) - 40) * 1.25
-        delay = (n % 16) * 0.018
-        y0 = 6 + (n % 42)
-        color = AWAKEN_FLARE_COLORS[(n + seed) % len(AWAKEN_FLARE_COLORS)]
-        specs.append({
-            "x": x, "y0": y0, "size": size, "dx": dx,
-            "delay": delay, "color": color, "spark": is_spark,
-        })
-    return specs
-
-
-def _build_awaken_flares(specs: list[dict], prefix: str) -> str:
-    """Burst star markup with unique classes (no inline CSS variables)."""
-    parts: list[str] = []
-    for i, sp in enumerate(specs, 1):
-        kind = " spark" if sp["spark"] else ""
-        parts.append(
-            f'<span class="vp-flare{kind} vp-{prefix}-{i}" aria-hidden="true"></span>'
-        )
-    return "".join(parts)
-
-
-_COVER_STAR_RE = re.compile(
-    r'<i aria-hidden="true" style="([^"]+)"></i>'
-)
-_COVER_STAR_PROP_RE = re.compile(r"--([a-z0-9]+):([^;]+)")
-
-
-def _parse_cover_ambient_stars() -> list[dict]:
-    """Read the original cover-star template into plain values (no CSS vars)."""
-    stars: list[dict] = []
-    for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE):
-        props = {k: v.strip() for k, v in _COVER_STAR_PROP_RE.findall(style)}
-        stars.append({
-            "x": props.get("x", "50%"),
-            "size": props.get("size", "3px"),
-            "t": props.get("t", "14s"),
-            "delay": props.get("delay", "0s"),
-            "dx": props.get("dx", "0px"),
-        })
-    return stars
-
-
-COVER_AMBIENT_STARS = _parse_cover_ambient_stars()
-BURST_A_SPECS = _flare_specs(44, seed=29)
-BURST_B_SPECS = _flare_specs(44, seed=47)
-
-COSMIC_CSS = COSMIC_CSS.replace("</style>", build_star_motion_css() + "</style>", 1)
-
-
-def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
-    """Scoped inline portal cover with a CSS-only tap-to-awaken star burst."""
+def build_cover_inline_html(logo_data_uri: str, lang: str, with_script: bool = True) -> str:
+    """Inline portal cover (no iframe) with optional canvas JavaScript."""
     safe_lang = lang if lang in TRANSLATIONS else "pt"
     t = TRANSLATIONS[safe_lang]
-    stars = "".join(
-        f'<span class="vp-star vp-s-{i}" aria-hidden="true"></span>'
-        for i in range(1, len(COVER_AMBIENT_STARS) + 1)
-    )
-    burst_a = _build_awaken_flares(BURST_A_SPECS, "a")
-    burst_b = _build_awaken_flares(BURST_B_SPECS, "b")
     hint = html_lib.escape(t["cover_hint"])
     alt = html_lib.escape(t["cover_alt"])
-    aria = html_lib.escape(t["cover_hint"])
-    return (
+    markup = (
         f'<div class="veil-portal-wrap">'
-        f'<input type="checkbox" id="awaken-stars-toggle" class="veil-stars-toggle" '
-        f'autocomplete="off" aria-label="{aria}">'
-        f'<span class="veil-portal" role="img" aria-label="{alt}">'
+        f'<div class="veil-portal" role="img" aria-label="{alt}">'
         f'<img alt="{alt}" src="{logo_data_uri}" decoding="async">'
-        f"{stars}"
-        f'<span class="vp-halo-ring vp-halo-ring-a" aria-hidden="true"></span>'
-        f'<span class="vp-halo-ring vp-halo-ring-b" aria-hidden="true"></span>'
-        f'<span class="vp-burst-a">{burst_a}</span>'
-        f'<span class="vp-burst-b">{burst_b}</span>'
+        f'<canvas class="veil-star-canvas" aria-hidden="true"></canvas>'
         f'<span class="veil-awaken-hint">{hint}</span>'
-        "</span></div>"
+        "</div></div>"
     )
+    if with_script:
+        markup += f"<script type=\"text/javascript\">{COVER_AWAKEN_JS}</script>"
+    return markup
 
 
 def render_portal_cover(lang: str) -> None:
@@ -2489,10 +2413,12 @@ def render_portal_cover(lang: str) -> None:
         )
         return
     logo_data_uri = get_logo_data_uri(str(logo_path))
-    st.markdown(
-        build_cover_inline_html(logo_data_uri, lang),
-        unsafe_allow_html=True,
-    )
+    html_js = build_cover_inline_html(logo_data_uri, lang, with_script=True)
+    html_fallback = build_cover_inline_html(logo_data_uri, lang, with_script=False)
+    try:
+        st.html(html_js, unsafe_allow_javascript=True)
+    except TypeError:
+        st.markdown(html_fallback, unsafe_allow_html=True)
 
 
 def render_footer(t: dict) -> None:
