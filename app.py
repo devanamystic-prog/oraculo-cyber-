@@ -12,7 +12,6 @@ import unicodedata
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -1118,25 +1117,39 @@ CATEGORY_GLYPHS = {
 }
 
 
-def mystic_icon(name: str, size: int = 22) -> str:
+def mystic_icon(name: str, size: int = 26) -> str:
     """Return a crisp luminous inline SVG sigil (lilac line art + cyan accent)."""
     stroke_d, accent_d = ICON_SHAPES.get(name, ICON_SHAPES["star"])
     return (
         f'<svg class="vi" viewBox="0 0 24 24" width="{size}" height="{size}" '
         f'aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
-        f'<path d="{stroke_d}" fill="none" stroke="#c4b5fd" stroke-width="1.5" '
+        f'<path d="{stroke_d}" fill="none" stroke="#e9d5ff" stroke-width="1.7" '
         f'stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<path d="{accent_d}" fill="#67e8f9" stroke="#67e8f9" stroke-width=".6" '
+        f'<path d="{accent_d}" fill="#67e8f9" stroke="#a5f3fc" stroke-width=".7" '
         f'stroke-linejoin="round"/></svg>'
     )
 
 
-def icon_heading(icon_name: str, text: str, css_class: str = "veil-section", tag: str = "div") -> str:
+def icon_heading(
+    icon_name: str,
+    text: str,
+    css_class: str = "veil-section",
+    tag: str = "div",
+    size: int = 26,
+) -> str:
     """HTML heading with a mystical sigil, flattened so Markdown never splits it."""
     return (
-        f'<{tag} class="{css_class}">{mystic_icon(icon_name)}'
+        f'<{tag} class="{css_class}">{mystic_icon(icon_name, size)}'
         f"<span>{html_lib.escape(text)}</span></{tag}>"
     )
+
+
+_LEADING_GLYPH_RE = re.compile(r"^[\s♡☽◈✦✧◇↺]+\s*")
+
+
+def visible_label(text: str) -> str:
+    """Strip decorative unicode glyphs from labels shown next to SVG icons."""
+    return _LEADING_GLYPH_RE.sub("", text).strip()
 
 
 # ==================== CRISTAIS LUMINOSOS / LUMINOUS CRYSTALS ====================
@@ -1160,62 +1173,21 @@ CRYSTAL_ESSENCES = {
         "jade": "Balance, luck and lasting harmony.",
     },
 }
-CRYSTAL_SHOWCASE_HEIGHT_PX = 330
-
-SHOWCASE_CSS = """
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:radial-gradient(ellipse at 50% 38%,#2a1b5a 0%,#120e26 52%,#050412 100%);
-color:#ede7ff;font-family:Georgia,'Times New Roman',serif;display:flex;flex-direction:column;
-align-items:center;justify-content:center;gap:6px;text-align:center;overflow:hidden;
--webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.stage{position:relative;width:196px;height:210px;display:grid;place-items:center;cursor:pointer;
-outline:none;border-radius:50%;touch-action:manipulation}
-.stage:focus-visible{box-shadow:0 0 0 2px #67e8f9}
-.stage .vc{position:relative;z-index:2;transition:filter .3s}
-.halo{position:absolute;inset:14px;border-radius:50%;z-index:1;pointer-events:none;
-border:1px solid rgba(196,181,253,.28);box-shadow:0 0 26px var(--c1),inset 0 0 26px rgba(103,232,249,.12);
-animation:halo 5s ease-in-out infinite}
-.halo.two{inset:-2px;border-color:rgba(103,232,249,.22);box-shadow:0 0 34px rgba(139,92,246,.25);animation-delay:-2.4s}
-@keyframes halo{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.04);opacity:1}}
-.ring{position:absolute;inset:26px;border-radius:50%;border:2px solid #67e8f9;z-index:3;pointer-events:none;
-animation:ring .9s ease-out forwards;box-shadow:0 0 18px #c4b5fd}
-@keyframes ring{from{transform:scale(.55);opacity:.95}to{transform:scale(1.55);opacity:0}}
-.stage.resonate .vc{animation:resonate .5s cubic-bezier(.3,1.6,.5,1) both;filter:brightness(1.25) saturate(1.2)}
-@keyframes resonate{0%{transform:scale(1)}18%{transform:scale(1.1) translateX(-1.5px)}34%{transform:scale(1.07) translateX(1.5px)}
-50%{transform:scale(1.1) translateX(-1px)}70%{transform:scale(1.03) translateX(1px)}100%{transform:scale(1)}}
-.name{font-size:1.45rem;letter-spacing:.06em;color:#f5f0ff;text-shadow:0 0 14px var(--c1),0 0 28px rgba(103,232,249,.35)}
-.essence{font-size:.92rem;line-height:1.45;color:#cdbffa;max-width:30ch;padding:0 12px}
-.hint{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#67e8f9;opacity:.85}
-@media (max-width:420px){.name{font-size:1.3rem}.essence{font-size:.86rem}}
-@media (prefers-reduced-motion:reduce){.halo,.stage .vc *{animation:none!important}}
-"""
-
-
 def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, hint: str) -> str:
-    """Self-contained luminous crystal altar: tap/click to resonate (ripple + haptic)."""
+    """Inline luminous crystal altar (no iframe) with a CSS :active touch pulse."""
     safe_lang = lang if lang in CRYSTAL_ESSENCES else "pt"
     c1, _c2 = CRYSTAL_AURA[crystal_key]
     essence = CRYSTAL_ESSENCES[safe_lang][crystal_key]
     svg = crystal_svg(crystal_key, "sc", size=158, active=True)
     return (
-        f'<!doctype html><html lang="{safe_lang}"><meta charset="utf-8">'
-        f'<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<style>{CRYSTAL_CSS}{SHOWCASE_CSS}</style>"
-        f'<body style="--c1:{c1}66">'
-        f'<div class="stage" id="stage" role="button" tabindex="0" aria-label="{html_lib.escape(crystal_name)}">'
-        f'<span class="halo"></span><span class="halo two"></span>{svg}</div>'
-        f'<div class="name">{html_lib.escape(crystal_name)}</div>'
-        f'<div class="essence">{html_lib.escape(essence)}</div>'
-        f'<div class="hint">&#10023; {html_lib.escape(hint)}</div>'
-        "<script>(function(){var s=document.getElementById('stage');"
-        "function ring(){var r=document.createElement('span');r.className='ring';s.appendChild(r);"
-        "setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},950)}"
-        "function resonate(v){s.classList.remove('resonate');void s.offsetWidth;s.classList.add('resonate');ring();"
-        "if(v){try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}}"
-        "setTimeout(function(){s.classList.remove('resonate')},560)}"
-        "s.addEventListener('click',function(){resonate(true)});"
-        "s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();resonate(true)}});"
-        "setTimeout(function(){resonate(false)},120);})();</script></body></html>"
+        f'<div class="veil-showcase" style="--c1:{c1}">'
+        f'<button type="button" class="veil-stage" aria-label="{html_lib.escape(crystal_name)}">'
+        f'<span class="veil-halo"></span><span class="veil-halo two"></span>{svg}'
+        f"</button>"
+        f'<div class="veil-showcase-name">{html_lib.escape(crystal_name)}</div>'
+        f'<div class="veil-showcase-essence">{html_lib.escape(essence)}</div>'
+        f'<div class="veil-showcase-hint">&#10023; {html_lib.escape(hint)}</div>'
+        "</div>"
     )
 
 
@@ -1233,12 +1205,11 @@ def render_crystal_picker(t: dict, lang: str) -> str:
         active_key = CRYSTAL_KEYS[0]
         st.session_state["crystal_key"] = active_key
 
-    components.html(
+    st.markdown(
         build_crystal_showcase_html(
             active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"]
         ),
-        height=CRYSTAL_SHOWCASE_HEIGHT_PX,
-        scrolling=False,
+        unsafe_allow_html=True,
     )
 
     with st.container(key="crystal_grid"):
@@ -1261,20 +1232,6 @@ def render_crystal_picker(t: dict, lang: str) -> str:
     return active_key
 
 
-# ==================== TOQUE E VIBRAÇÃO / TOUCH & HAPTICS ====================
-HAPTICS_HOOK_HTML = """<script>(function(){try{var P=window.parent;if(!P||P.__veilHaptics)return;P.__veilHaptics=true;
-var D=P.document;D.addEventListener('touchstart',function(){},{passive:true});
-D.addEventListener('pointerdown',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
-try{if(P.navigator&&P.navigator.vibrate)P.navigator.vibrate(18)}catch(_){}
-b.classList.remove('veil-tap');void b.offsetWidth;b.classList.add('veil-tap');
-setTimeout(function(){b.classList.remove('veil-tap')},560)},true);}catch(e){}})();</script>"""
-
-
-def render_haptics_hook() -> None:
-    """Best-effort tap pulse + light vibration (Android); silently no-op on iPhone."""
-    components.html(HAPTICS_HOOK_HTML, height=0)
-
-
 # ==================== TEMA CÓSMICO / COSMIC THEME ====================
 COSMIC_CSS = """
 <style>
@@ -1283,10 +1240,15 @@ COSMIC_CSS = """
         padding-bottom: 2.4rem;
         max-width: 740px;
     }
-    @media (max-width: 480px) {
+    @media (max-width: 640px) {
         .block-container {
-            padding-left: 0.85rem;
-            padding-right: 0.85rem;
+            padding-top: 1.25rem !important;
+            padding-left: 1.35rem !important;
+            padding-right: 1.35rem !important;
+            padding-bottom: 2.6rem !important;
+        }
+        [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+            margin-bottom: 0.35rem;
         }
     }
 
@@ -1368,12 +1330,39 @@ COSMIC_CSS = """
         color: #ffffff !important;
     }
 
+    /* Crystal animations (shared by the showcase and the 7-card grid) */
+
+    .vc{overflow:visible;display:block;margin:0 auto}
+    .vc *{transform-box:fill-box}
+    .vc-edge{stroke:rgba(255,255,255,.4);stroke-width:.7;stroke-linejoin:round}
+    .vc-aura{transform-origin:center;opacity:.55}
+    .vc-spark{transform-origin:center;opacity:0;animation:vc-twinkle 3.6s ease-in-out infinite}
+    .vc-glint{opacity:0}
+    .vc-on .vc-aura{opacity:1;animation:vc-breathe 4.2s ease-in-out infinite}
+    .vc-on .vc-float{animation:vc-levitate 5s ease-in-out infinite}
+    .vc-on .vc-shadow{transform-origin:center;animation:vc-shadow 5s ease-in-out infinite}
+    .vc-on .vc-glint{animation:vc-glint 5.5s ease-in-out infinite}
+    .vc-flash{animation:vc-flash 6s ease-in-out infinite}
+    @keyframes vc-twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+    @keyframes vc-breathe{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+    @keyframes vc-levitate{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+    @keyframes vc-shadow{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.55}}
+    @keyframes vc-glint{0%,55%{transform:translateX(0);opacity:0}62%{opacity:1}85%,100%{transform:translateX(190px);opacity:0}}
+    @keyframes vc-flash{0%,100%{opacity:.45}50%{opacity:1}}
+    @media (prefers-reduced-motion:reduce){.vc *{animation:none!important}.vc-spark{opacity:.8}}
+
+
     /* ---- Mystical sigils & headings ---- */
     .vi {
         flex: 0 0 auto;
-        filter: drop-shadow(0 0 4px rgba(196, 181, 253, 0.75))
-                drop-shadow(0 0 9px rgba(103, 232, 249, 0.35));
+        filter: drop-shadow(0 0 5px rgba(233, 213, 255, 1))
+                drop-shadow(0 0 8px rgba(139, 92, 246, 0.85))
+                drop-shadow(0 0 14px rgba(103, 232, 249, 0.55));
         vertical-align: middle;
+    }
+    label, [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] {
+        color: #f5f3ff !important;
+        font-weight: 600 !important;
     }
     .veil-title {
         display: flex;
@@ -1392,19 +1381,33 @@ COSMIC_CSS = """
         display: flex;
         align-items: flex-start;
         gap: 0.6rem;
-        margin: 0.2rem 0 1rem 0;
-        line-height: 1.6;
+        margin: 0.35rem 0 1.15rem 0;
+        line-height: 1.65;
+        color: #f0eaff;
     }
-    .veil-intro strong { color: #f5f0ff; }
+    .veil-intro strong { color: #ffffff; }
     .veil-section {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
-        margin: 0.6rem 0 0.35rem 0;
-        font-size: 1rem;
+        gap: 0.6rem;
+        margin: 0.95rem 0 0.5rem 0;
+        font-size: 1.06rem;
         font-weight: 600;
-        color: #e4dcff;
+        color: #f5f3ff;
+        text-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
     }
+    .veil-question {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        margin: 0.95rem 0 0.4rem 0;
+        font-size: 1.03rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: #f5f3ff;
+        text-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
+    }
+    .veil-question span, .veil-section span { color: #f5f3ff; }
     .veil-success {
         display: flex;
         align-items: center;
@@ -1435,25 +1438,28 @@ COSMIC_CSS = """
         flex-direction: row !important;
         flex-wrap: wrap !important;
         justify-content: center !important;
-        gap: 0.65rem !important;
-        margin: 0.5rem 0 0.6rem 0;
+        gap: 0.8rem !important;
+        margin: 0.7rem 0 1rem 0;
     }
     .st-key-crystal_grid > * {
-        flex: 0 0 calc(33.333% - 0.45rem) !important;
-        width: calc(33.333% - 0.45rem) !important;
+        flex: 0 0 calc((100% - 1.6rem) / 3) !important;
+        width: calc((100% - 1.6rem) / 3) !important;
         min-width: 0 !important;
     }
     @media (min-width: 640px) {
+        .st-key-crystal_grid {
+            gap: 0.7rem !important;
+        }
         .st-key-crystal_grid > * {
-            flex-basis: calc(25% - 0.5rem) !important;
-            width: calc(25% - 0.5rem) !important;
+            flex-basis: calc((100% - 2.1rem) / 4) !important;
+            width: calc((100% - 2.1rem) / 4) !important;
         }
     }
     [class*="st-key-crystal_on_"], [class*="st-key-crystal_off_"] {
         width: 100% !important;
         height: 100%;
         gap: 0.2rem !important;
-        padding: 0.55rem 0.35rem 0.45rem 0.35rem;
+        padding: 0.7rem 0.45rem 0.55rem 0.45rem;
         border-radius: 16px;
         border: 1px solid rgba(139, 92, 246, 0.28);
         background: linear-gradient(180deg, rgba(30, 22, 64, 0.7), rgba(10, 8, 26, 0.85));
@@ -1481,6 +1487,226 @@ COSMIC_CSS = """
         line-height: 1.2 !important;
         white-space: normal;
         text-align: center;
+    }
+
+
+    /* ---- Inline crystal showcase (no iframe) ---- */
+    .veil-showcase {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        text-align: center;
+        margin: 0.25rem 0 0.85rem 0;
+        padding: 1.15rem 1rem 1.2rem;
+        border-radius: 20px;
+        border: 1px solid rgba(139, 92, 246, 0.4);
+        background:
+            radial-gradient(ellipse at 50% 38%, #2a1b5a 0%, #120e26 52%, #050412 100%);
+        box-shadow:
+            0 0 28px rgba(139, 92, 246, 0.28),
+            0 0 64px rgba(34, 211, 238, 0.14);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        color: #ede7ff;
+        font-family: Georgia, "Times New Roman", serif;
+    }
+    .veil-stage {
+        position: relative;
+        width: 196px;
+        height: 210px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0;
+        background: transparent !important;
+        box-shadow: none !important;
+        border-radius: 50% !important;
+        touch-action: manipulation;
+        appearance: none;
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+    }
+    .veil-stage:focus-visible { box-shadow: 0 0 0 2px #67e8f9 !important; }
+    .veil-stage .vc { position: relative; z-index: 2; pointer-events: none; }
+    .veil-halo {
+        position: absolute;
+        inset: 14px;
+        border-radius: 50%;
+        z-index: 1;
+        pointer-events: none;
+        border: 1px solid rgba(196, 181, 253, 0.28);
+        box-shadow: 0 0 26px var(--c1), inset 0 0 26px rgba(103, 232, 249, 0.12);
+        animation: veil-halo 5s ease-in-out infinite;
+    }
+    .veil-halo.two {
+        inset: -2px;
+        border-color: rgba(103, 232, 249, 0.22);
+        box-shadow: 0 0 34px rgba(139, 92, 246, 0.25);
+        animation-delay: -2.4s;
+    }
+    @keyframes veil-halo {
+        0%, 100% { transform: scale(0.94); opacity: 0.55; }
+        50% { transform: scale(1.04); opacity: 1; }
+    }
+    .veil-stage::after {
+        content: "";
+        position: absolute;
+        inset: 26px;
+        border-radius: 50%;
+        border: 2px solid #67e8f9;
+        box-shadow: 0 0 18px #c4b5fd, 0 0 36px rgba(103, 232, 249, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 3;
+        transform: scale(0.55);
+    }
+    .veil-stage:hover { filter: brightness(1.08); }
+    .veil-stage:active {
+        animation: veil-stage-pulse 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+        filter: brightness(1.3) saturate(1.25);
+    }
+    .veil-stage:active::after { animation: veil-stage-ring 0.85s ease-out; }
+    @keyframes veil-stage-pulse {
+        0% { transform: scale(1) rotate(0deg); }
+        22% { transform: scale(1.08) rotate(-1.5deg) translateX(-2px); }
+        48% { transform: scale(1.05) rotate(1.3deg) translateX(2px); }
+        72% { transform: scale(1.03) rotate(-0.6deg); }
+        100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes veil-stage-ring {
+        from { transform: scale(0.55); opacity: 0.95; }
+        to { transform: scale(1.55); opacity: 0; }
+    }
+    .veil-showcase-name {
+        font-size: 1.45rem;
+        letter-spacing: 0.06em;
+        color: #f5f0ff;
+        text-shadow: 0 0 14px var(--c1), 0 0 28px rgba(103, 232, 249, 0.35);
+    }
+    .veil-showcase-essence {
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: #e4dcff;
+        max-width: 30ch;
+        padding: 0 12px;
+    }
+    .veil-showcase-hint {
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #67e8f9;
+        opacity: 0.95;
+        text-shadow: 0 0 10px rgba(103, 232, 249, 0.45);
+    }
+    @media (max-width: 420px) {
+        .veil-showcase-name { font-size: 1.3rem; }
+        .veil-showcase-essence { font-size: 0.88rem; }
+        .veil-stage { width: 180px; height: 196px; }
+    }
+
+    /* ---- Inline portal cover (no iframe; original logo.PNG) ---- */
+    .veil-portal {
+        --portal-h: 540px;
+        box-sizing: border-box;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        height: var(--portal-h);
+        min-height: 320px;
+        margin: 0.35rem 0 0.85rem 0;
+        border-radius: 20px;
+        border: 1px solid rgba(139, 92, 246, 0.38);
+        box-shadow:
+            0 0 28px rgba(139, 92, 246, 0.28),
+            0 0 64px rgba(34, 211, 238, 0.14);
+        background:
+            radial-gradient(ellipse at 26% 85%, #28124188, transparent 48%),
+            radial-gradient(ellipse at 79% 35%, #092536aa, transparent 43%),
+            #050412;
+        display: grid;
+        place-items: center;
+        color: #ded3fd;
+        font-family: Georgia, serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .veil-portal img {
+        width: min(82%, 420px);
+        max-height: 78%;
+        object-fit: contain;
+        mix-blend-mode: screen;
+        pointer-events: none;
+        display: block;
+        position: relative;
+        z-index: 2;
+    }
+    .veil-portal p {
+        position: absolute;
+        bottom: 5%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        margin: 0;
+        padding: 0 1rem;
+        font-size: 0.93rem;
+        letter-spacing: 0.04em;
+        pointer-events: none;
+        z-index: 3;
+        color: #ded3fd;
+    }
+    .veil-portal .vp-star {
+        position: absolute;
+        pointer-events: none;
+        width: var(--size, 5px);
+        height: var(--size, 5px);
+        line-height: 0;
+        font-size: 0;
+        overflow: hidden;
+        background: #dfd1ff;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        left: var(--x);
+        bottom: -12px;
+        z-index: 1;
+        animation: vp-rise var(--t) var(--delay) linear infinite;
+    }
+    .veil-portal .vp-star:nth-child(3n) { background: #8ae8ff; }
+    @keyframes vp-rise {
+        0% { opacity: 0; }
+        15%, 70% { opacity: 0.9; }
+        100% { transform: translate(var(--dx), calc(-1 * var(--portal-h) - 16px)); opacity: 0; }
+    }
+    .veil-portal:active::after {
+        content: "";
+        position: absolute;
+        inset: 18%;
+        border-radius: 50%;
+        border: 1px solid rgba(177, 244, 255, 0.7);
+        box-shadow: 0 0 24px rgba(177, 244, 255, 0.4);
+        animation: vp-bloom 1.1s ease-out forwards;
+        pointer-events: none;
+        z-index: 4;
+    }
+    @keyframes vp-bloom {
+        from { transform: scale(0.4); opacity: 0.85; }
+        to { transform: scale(1.4); opacity: 0; }
+    }
+    @media (max-width: 640px) {
+        .veil-portal {
+            --portal-h: min(480px, 132vw);
+            height: var(--portal-h);
+        }
+        .veil-invite { margin: 0.7rem 0 1.2rem 0; padding: 0 0.15rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star, .veil-portal:active::after {
+            animation: none !important;
+        }
+        .veil-portal .vp-star { bottom: 18%; opacity: 0.6; left: var(--x); }
     }
 
     /* ---- Tactile press / ripple on every button ---- */
@@ -1513,18 +1739,6 @@ COSMIC_CSS = """
         button[data-testid^="stBaseButton"].veil-tap, button[data-testid^="stBaseButton"]::after { animation: none !important; }
     }
 
-    /* zero-height helper iframe (haptics hook) must stay invisible */
-    iframe[height="0"] {
-        position: absolute !important;
-        width: 0 !important;
-        height: 0 !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        opacity: 0;
-        pointer-events: none;
-    }
-    div[data-testid="stElementContainer"]:has(> iframe[height="0"]),
-    div[data-testid="stElementContainer"]:has(iframe[height="0"]) { display: none; }
 </style>
 """
 
@@ -1546,14 +1760,43 @@ def render_language_toggle() -> str:
     )
 
 
+_COVER_STAR_RE = re.compile(
+    r'<i aria-hidden="true" style="([^"]+)"></i>'
+)
+
+
+def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
+    """Scoped inline portal cover using the original logo and COVER_HTML_TEMPLATE stars."""
+    safe_lang = lang if lang in TRANSLATIONS else "pt"
+    t = TRANSLATIONS[safe_lang]
+    stars = "".join(
+        f'<span class="vp-star" aria-hidden="true" style="{style}">&#160;</span>'
+        for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE)
+    )
+    return (
+        f'<div class="veil-portal" role="img" aria-label="{html_lib.escape(t["cover_alt"])}">'
+        f'<img alt="{html_lib.escape(t["cover_alt"])}" src="{logo_data_uri}" '
+        f'decoding="async">'
+        f"{stars}"
+        f'<p>{html_lib.escape(t["cover_hint"])}</p>'
+        "</div>"
+    )
+
+
 def render_portal_cover(lang: str) -> None:
-    """Show the animated Astra cover as a grand entrance portal."""
+    """Show the animated Astra cover inline so iPhone Safari never paints a blank iframe."""
     logo_path = get_logo_path()
     if logo_path is None:
+        st.markdown(
+            '<div class="veil-portal"><p>Oráculo do Véu</p></div>',
+            unsafe_allow_html=True,
+        )
         return
     logo_data_uri = get_logo_data_uri(str(logo_path))
-    cover_html = build_cover_html(logo_data_uri, lang)
-    components.html(cover_html, height=PORTAL_COVER_HEIGHT_PX, scrolling=False)
+    st.markdown(
+        build_cover_inline_html(logo_data_uri, lang),
+        unsafe_allow_html=True,
+    )
 
 
 def render_footer(t: dict) -> None:
@@ -1576,7 +1819,6 @@ def main() -> None:
     )
     inject_cosmic_css()
     init_session_state()
-    render_haptics_hook()
 
     # ==================== PORTAL DE ENTRADA / LANDING COVER ====================
     if not st.session_state["entered_veil"]:
@@ -1644,27 +1886,42 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
+    st.markdown(
+        icon_heading("moon", visible_label(t["style_label"])),
+        unsafe_allow_html=True,
+    )
     style_key = st.selectbox(
         t["style_label"],
         options=list(STYLE_KEYS),
         format_func=lambda k: t["styles"][k],
         key="style_key",
+        label_visibility="collapsed",
     )
 
     crystal_key = render_crystal_picker(t, lang)
 
+    st.markdown(
+        icon_heading("compass", visible_label(t["category_label"])),
+        unsafe_allow_html=True,
+    )
     category_key = st.selectbox(
         t["category_label"],
         options=list(CATEGORY_KEYS),
-        format_func=lambda k: t["categories"][k],
+        format_func=lambda k: visible_label(t["categories"][k]),
         key="category_key",
+        label_visibility="collapsed",
     )
 
+    st.markdown(
+        icon_heading("star", visible_label(t["name_label"])),
+        unsafe_allow_html=True,
+    )
     st.text_input(
         t["name_label"],
         max_chars=MAX_NAME_CHARS,
         placeholder=t["name_placeholder"],
         key="user_name",
+        label_visibility="collapsed",
     )
 
     st.markdown("---")
@@ -1674,9 +1931,19 @@ def main() -> None:
     )
 
     questions = t["questions"][category_key]
-    st.text_area(questions[0], height=100, max_chars=MAX_ANSWER_CHARS, key="answer_1")
-    st.text_area(questions[1], height=100, max_chars=MAX_ANSWER_CHARS, key="answer_2")
-    st.text_area(questions[2], height=100, max_chars=MAX_ANSWER_CHARS, key="answer_3")
+    question_icon = CATEGORY_ICONS[category_key]
+    for index, question in enumerate(questions, start=1):
+        st.markdown(
+            icon_heading(question_icon, visible_label(question), "veil-question", size=24),
+            unsafe_allow_html=True,
+        )
+        st.text_area(
+            question,
+            height=100,
+            max_chars=MAX_ANSWER_CHARS,
+            key=f"answer_{index}",
+            label_visibility="collapsed",
+        )
 
     col_consult, col_clear = st.columns([2, 1])
     consult_clicked = col_consult.button(
