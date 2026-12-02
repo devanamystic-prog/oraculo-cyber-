@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import html as html_lib
 import logging
+import math
 import os
 import re
 import time
@@ -1117,17 +1118,75 @@ CATEGORY_GLYPHS = {
 }
 
 
+def _icon_star_path(
+    cx: float, cy: float, points: int, r_long: float, r_short: float, start_deg: float = -90.0
+) -> str:
+    """Return an SVG path for a sharp, symmetrical n-point star."""
+    verts = points * 2
+    step = 360.0 / verts
+    coords: list[str] = []
+    for i in range(verts):
+        angle = math.radians(start_deg + i * step)
+        radius = r_long if i % 2 == 0 else r_short
+        coords.append(f"{cx + radius * math.cos(angle):.2f},{cy + radius * math.sin(angle):.2f}")
+    return "M" + " L".join(coords) + "Z"
+
+
 def mystic_icon(name: str, size: int = 26) -> str:
-    """Return a crisp luminous inline SVG sigil (lilac line art + cyan accent)."""
-    stroke_d, accent_d = ICON_SHAPES.get(name, ICON_SHAPES["star"])
+    """Return a crisp luminous inline SVG sigil (filled artwork for moon, compass and star)."""
+    mystic_icon._n = getattr(mystic_icon, "_n", 0) + 1
+    uid = f"vi{mystic_icon._n}"
+    if name == "moon":
+        inner = (
+            f'<defs><linearGradient id="{uid}-g" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#fffaf6"/><stop offset=".42" stop-color="#e9d5ff"/>'
+            f'<stop offset="1" stop-color="#67e8f9"/></linearGradient>'
+            f'<radialGradient id="{uid}-a" cx=".38" cy=".32" r=".8">'
+            f'<stop offset="0" stop-color="#ffffff" stop-opacity=".7"/>'
+            f'<stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient></defs>'
+            f'<circle cx="12" cy="12" r="11" fill="url(#{uid}-a)"/>'
+            f'<path fill="url(#{uid}-g)" '
+            f'd="M14.8 3.15A9.1 9.1 0 1 0 14.8 20.85 7 7 0 0 1 14.8 3.15Z"/>'
+            f'<path fill="#67e8f9" d="M18.3 4.1 18.85 5.6 20.35 6.15 18.85 6.7 18.3 8.2 17.75 6.7 16.25 6.15 17.75 5.6Z"/>'
+            f'<path fill="#ffffff" d="M20.55 8.55 20.9 9.55 21.9 9.9 20.9 10.25 20.55 11.25 20.2 10.25 19.2 9.9 20.2 9.55Z"/>'
+        )
+    elif name == "compass":
+        rose = _icon_star_path(12, 12, 8, 9.4, 4.2)
+        inner = (
+            f'<defs><linearGradient id="{uid}-g" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#f5f3ff"/><stop offset=".5" stop-color="#c4b5fd"/>'
+            f'<stop offset="1" stop-color="#67e8f9"/></linearGradient>'
+            f'<radialGradient id="{uid}-o" cx=".5" cy=".5" r=".5">'
+            f'<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c4b5fd"/>'
+            f'<stop offset="1" stop-color="#22d3ee"/></radialGradient></defs>'
+            f'<circle cx="12" cy="12" r="10.6" fill="rgba(103,232,249,.12)" stroke="#c4b5fd" stroke-width="1.05"/>'
+            f'<path fill="url(#{uid}-g)" d="{rose}"/>'
+            f'<circle cx="12" cy="12" r="3.05" fill="url(#{uid}-o)" stroke="#e9d5ff" stroke-width=".6"/>'
+        )
+    elif name == "star":
+        spark = _icon_star_path(12, 12, 4, 10.2, 2.15)
+        tiny = _icon_star_path(19.2, 5.2, 4, 2.3, 0.55)
+        inner = (
+            f'<defs><linearGradient id="{uid}-g" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9d5ff"/>'
+            f'<stop offset="1" stop-color="#67e8f9"/></linearGradient></defs>'
+            f'<path fill="url(#{uid}-g)" d="{spark}"/>'
+            f'<path fill="#67e8f9" d="{tiny}"/>'
+        )
+    else:
+        stroke_d, accent_d = ICON_SHAPES.get(name, ICON_SHAPES["star"])
+        inner = (
+            f'<path d="{stroke_d}" fill="none" stroke="#e9d5ff" stroke-width="1.7" '
+            f'stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{accent_d}" fill="#67e8f9" stroke="#a5f3fc" stroke-width=".7" '
+            f'stroke-linejoin="round"/>'
+        )
     return (
         f'<svg class="vi" viewBox="0 0 24 24" width="{size}" height="{size}" '
         f'aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
-        f'<path d="{stroke_d}" fill="none" stroke="#e9d5ff" stroke-width="1.7" '
-        f'stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<path d="{accent_d}" fill="#67e8f9" stroke="#a5f3fc" stroke-width=".7" '
-        f'stroke-linejoin="round"/></svg>'
+        f"{inner}</svg>"
     )
+
 
 
 def icon_heading(
@@ -1150,6 +1209,71 @@ _LEADING_GLYPH_RE = re.compile(r"^[\s♡☽◈✦✧◇↺]+\s*")
 def visible_label(text: str) -> str:
     """Strip decorative unicode glyphs from labels shown next to SVG icons."""
     return _LEADING_GLYPH_RE.sub("", text).strip()
+
+
+
+# Rising stardust on the consultation view (pure CSS, no iframe).
+PAGE_STARS: tuple[tuple[float, float, float, float, str, str], ...] = (
+    (5, 2.0, 18, 1.2, "#c4b5fd", "dot"),
+    (11, 3.2, 22, 4.5, "#ffffff", "spark"),
+    (17, 1.6, 16, 8.0, "#67e8f9", "dot"),
+    (23, 2.6, 20, 2.8, "#c4b5fd", "spark"),
+    (29, 1.8, 17, 11.4, "#ffffff", "dot"),
+    (36, 3.4, 24, 6.1, "#67e8f9", "spark"),
+    (42, 2.2, 15, 0.7, "#c4b5fd", "dot"),
+    (48, 1.5, 19, 13.2, "#ffffff", "dot"),
+    (54, 2.8, 21, 3.9, "#67e8f9", "spark"),
+    (61, 2.0, 16.5, 9.5, "#c4b5fd", "dot"),
+    (67, 3.0, 23, 5.4, "#ffffff", "spark"),
+    (73, 1.7, 14.5, 12.0, "#67e8f9", "dot"),
+    (79, 2.4, 19.5, 1.8, "#c4b5fd", "spark"),
+    (85, 1.6, 17.8, 7.6, "#ffffff", "dot"),
+    (91, 3.5, 25, 10.8, "#67e8f9", "spark"),
+    (8, 2.2, 21.5, 15.1, "#c4b5fd", "dot"),
+    (33, 1.9, 18.4, 14.0, "#ffffff", "spark"),
+    (58, 2.5, 20.2, 16.6, "#67e8f9", "dot"),
+    (70, 1.5, 15.8, 4.2, "#c4b5fd", "dot"),
+    (96, 2.8, 22.6, 8.8, "#ffffff", "spark"),
+    (14, 2.0, 19.2, 17.5, "#67e8f9", "dot"),
+    (46, 3.1, 23.4, 18.9, "#c4b5fd", "spark"),
+    (88, 1.8, 16.2, 2.2, "#ffffff", "dot"),
+    (26, 2.3, 20.8, 19.4, "#67e8f9", "spark"),
+)
+SHOWCASE_STARS: tuple[tuple[float, float, float, float, str, str], ...] = (
+    (12, 2.2, 9.5, 0.8, "#ffffff", "spark"),
+    (28, 1.6, 8.2, 2.4, "#c4b5fd", "dot"),
+    (47, 2.8, 11.0, 1.5, "#67e8f9", "spark"),
+    (63, 1.8, 7.8, 3.6, "#ffffff", "dot"),
+    (78, 2.4, 10.4, 0.4, "#c4b5fd", "spark"),
+    (90, 1.5, 8.8, 4.8, "#67e8f9", "dot"),
+    (38, 2.0, 9.0, 5.5, "#ffffff", "spark"),
+    (70, 1.7, 7.4, 6.2, "#c4b5fd", "dot"),
+)
+STAGE_STARS: tuple[tuple[float, float, float, float, str, str], ...] = (
+    (18, 2.0, 7.6, 0.6, "#ffffff", "spark"),
+    (52, 1.6, 6.8, 2.1, "#67e8f9", "dot"),
+    (76, 2.4, 8.4, 3.3, "#c4b5fd", "spark"),
+    (34, 1.5, 7.2, 4.4, "#ffffff", "dot"),
+)
+
+
+def _star_spans(
+    spec: tuple[tuple[float, float, float, float, str, str], ...], extra_class: str = ""
+) -> str:
+    """Build lightweight CSS-animated star particles."""
+    parts: list[str] = []
+    suffix = f" {extra_class}" if extra_class else ""
+    for x, size, duration, delay, color, kind in spec:
+        parts.append(
+            f'<span class="vs vs-{kind}{suffix}" aria-hidden="true" '
+            f'style="--x:{x}%;--size:{size}px;--t:{duration}s;--delay:-{delay}s;--c:{color}"></span>'
+        )
+    return "".join(parts)
+
+
+def build_page_starfield_html() -> str:
+    """Fixed, non-interactive rising starfield for the consultation page."""
+    return f'<div class="veil-starfield" aria-hidden="true">{_star_spans(PAGE_STARS)}</div>'
 
 
 # ==================== CRISTAIS LUMINOSOS / LUMINOUS CRYSTALS ====================
@@ -1179,10 +1303,14 @@ def build_crystal_showcase_html(crystal_key: str, lang: str, crystal_name: str, 
     c1, _c2 = CRYSTAL_AURA[crystal_key]
     essence = CRYSTAL_ESSENCES[safe_lang][crystal_key]
     svg = crystal_svg(crystal_key, "sc", size=158, active=True)
+    card_stars = _star_spans(SHOWCASE_STARS, "vs-card")
+    stage_stars = _star_spans(STAGE_STARS, "vs-card")
     return (
         f'<div class="veil-showcase" style="--c1:{c1}">'
+        f'<div class="veil-showcase-stars">{card_stars}</div>'
         f'<button type="button" class="veil-stage" aria-label="{html_lib.escape(crystal_name)}">'
-        f'<span class="veil-halo"></span><span class="veil-halo two"></span>{svg}'
+        f'<span class="veil-halo"></span><span class="veil-halo two"></span>'
+        f'<span class="veil-stage-stars">{stage_stars}</span>{svg}'
         f"</button>"
         f'<div class="veil-showcase-name">{html_lib.escape(crystal_name)}</div>'
         f'<div class="veil-showcase-essence">{html_lib.escape(essence)}</div>'
@@ -1256,6 +1384,68 @@ COSMIC_CSS = """
         background:
             radial-gradient(ellipse at top, rgba(36, 24, 84, 0.9) 0%, rgba(5, 4, 18, 1) 58%),
             #050412;
+    }
+
+    /* Rising consultation starfield sits above the page background, below all UI. */
+    .veil-starfield {
+        pointer-events: none !important;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+    }
+    .block-container,
+    [data-testid="stHeader"],
+    header[data-testid="stHeader"] {
+        position: relative;
+        z-index: 2;
+    }
+    div[data-baseweb="popover"],
+    [data-testid="stSelectboxVirtualDropdown"] {
+        z-index: 30 !important;
+    }
+    .vs {
+        position: absolute;
+        left: var(--x);
+        bottom: -10px;
+        width: var(--size);
+        height: var(--size);
+        background: var(--c);
+        opacity: 0;
+        animation: vs-rise var(--t) linear var(--delay) infinite;
+    }
+    .vs-dot {
+        border-radius: 50%;
+        box-shadow: 0 0 5px var(--c), 0 0 9px rgba(196, 181, 253, 0.35);
+    }
+    .vs-spark {
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        box-shadow: 0 0 6px var(--c);
+        animation: vs-rise var(--t) linear var(--delay) infinite, vs-twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes vs-rise {
+        0% { opacity: 0; transform: translate3d(0, 0, 0); }
+        12% { opacity: 0.65; }
+        78% { opacity: 0.45; }
+        100% { opacity: 0; transform: translate3d(0, calc(-100vh - 20px), 0); }
+    }
+    @keyframes vs-twinkle {
+        0%, 100% { box-shadow: 0 0 3px var(--c); }
+        50% { box-shadow: 0 0 8px var(--c), 0 0 12px #67e8f9; }
+    }
+    @keyframes vs-rise-card {
+        0% { opacity: 0; transform: translate3d(0, 0, 0); }
+        14% { opacity: 0.7; }
+        80% { opacity: 0.4; }
+        100% { opacity: 0; transform: translate3d(0, -340px, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .veil-starfield .vs, .vs-card {
+            animation: none !important;
+            opacity: 0.4;
+            bottom: auto;
+            top: calc(var(--x) * 0.8);
+        }
     }
 
     iframe {
@@ -1355,6 +1545,7 @@ COSMIC_CSS = """
     /* ---- Mystical sigils & headings ---- */
     .vi {
         flex: 0 0 auto;
+        overflow: visible;
         filter: drop-shadow(0 0 5px rgba(233, 213, 255, 1))
                 drop-shadow(0 0 8px rgba(139, 92, 246, 0.85))
                 drop-shadow(0 0 14px rgba(103, 232, 249, 0.55));
@@ -1492,6 +1683,7 @@ COSMIC_CSS = """
 
     /* ---- Inline crystal showcase (no iframe) ---- */
     .veil-showcase {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1501,6 +1693,7 @@ COSMIC_CSS = """
         margin: 0.25rem 0 0.85rem 0;
         padding: 1.15rem 1rem 1.2rem;
         border-radius: 20px;
+        isolation: isolate;
         border: 1px solid rgba(139, 92, 246, 0.4);
         background:
             radial-gradient(ellipse at 50% 38%, #2a1b5a 0%, #120e26 52%, #050412 100%);
@@ -1513,8 +1706,28 @@ COSMIC_CSS = """
         color: #ede7ff;
         font-family: Georgia, "Times New Roman", serif;
     }
+    .veil-showcase-stars,
+    .veil-stage-stars {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+        border-radius: inherit;
+    }
+    .veil-showcase-stars .vs,
+    .veil-stage-stars .vs {
+        animation-name: vs-rise-card;
+    }
+    .veil-showcase-name,
+    .veil-showcase-essence,
+    .veil-showcase-hint {
+        position: relative;
+        z-index: 2;
+    }
     .veil-stage {
         position: relative;
+        z-index: 2;
         width: 196px;
         height: 210px;
         display: grid;
@@ -1618,8 +1831,9 @@ COSMIC_CSS = """
         isolation: isolate;
         overflow: hidden;
         height: var(--portal-h);
-        min-height: 320px;
+        min-height: 280px;
         margin: 0.35rem 0 0.85rem 0;
+        padding: 1.35rem 1rem 2.85rem;
         border-radius: 20px;
         border: 1px solid rgba(139, 92, 246, 0.38);
         box-shadow:
@@ -1636,9 +1850,12 @@ COSMIC_CSS = """
         -webkit-tap-highlight-color: transparent;
     }
     .veil-portal img {
-        width: min(82%, 420px);
-        max-height: 78%;
+        width: auto;
+        height: auto;
+        max-width: min(92%, 420px);
+        max-height: 100%;
         object-fit: contain;
+        object-position: center center;
         mix-blend-mode: screen;
         pointer-events: none;
         display: block;
@@ -1697,10 +1914,12 @@ COSMIC_CSS = """
     }
     @media (max-width: 640px) {
         .veil-portal {
-            --portal-h: min(480px, 132vw);
+            --portal-h: min(400px, 58svh, calc(100svh - 270px));
             height: var(--portal-h);
+            padding: 1.2rem 0.85rem 2.55rem;
+            margin: 0.2rem 0 0.5rem 0;
         }
-        .veil-invite { margin: 0.7rem 0 1.2rem 0; padding: 0 0.15rem; }
+        .veil-invite { margin: 0.4rem 0 0.8rem 0; padding: 0 0.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
         .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star, .veil-portal:active::after {
@@ -1800,7 +2019,7 @@ def render_portal_cover(lang: str) -> None:
 
 
 def render_footer(t: dict) -> None:
-    """Subtle legal footer shown on portal and consultation screens."""
+    """Subtle legal footer shown only after a finished reading."""
     st.markdown("---")
     st.markdown(
         f'<div class="veil-footer">{mystic_icon("moon", 24)}<div>'
@@ -1848,10 +2067,10 @@ def main() -> None:
             st.session_state["entered_veil"] = True
             st.rerun()
 
-        render_footer(t)
         return
 
     # ==================== CONSULTA / READING FORM ====================
+    st.markdown(build_page_starfield_html(), unsafe_allow_html=True)
     top_lang, top_back = st.columns([2, 1])
     with top_lang:
         lang = render_language_toggle()
@@ -2027,9 +2246,7 @@ def main() -> None:
             unsafe_allow_html=True,
         )
         st.markdown(st.session_state["last_reading"])
-
-    # ==================== RODAPÉ FINAL / FOOTER ====================
-    render_footer(t)
+        render_footer(t)
 
 
 if __name__ == "__main__":
