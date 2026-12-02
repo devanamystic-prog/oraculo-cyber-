@@ -1363,11 +1363,126 @@ def render_crystal_picker(t: dict, lang: str) -> str:
 # ==================== TEMA CÓSMICO / COSMIC THEME ====================
 COSMIC_CSS = """
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
     .block-container {
         padding-top: 1.15rem;
         padding-bottom: 2.4rem;
         max-width: 740px;
     }
+
+    /* ---- Mystical typography (Cinzel + Cormorant Garamond) ---- */
+    .block-container {
+        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
+        font-size: 1.12rem;
+        line-height: 1.65;
+    }
+    .veil-title,
+    .veil-section,
+    .veil-intro strong,
+    .veil-success,
+    .veil-showcase-name,
+    .veil-awaken-hint,
+    .veil-portal p,
+    .veil-showcase-hint,
+    button[data-testid^="stBaseButton"],
+    button[data-testid^="stBaseButton"] p,
+    [class*="st-key-crystal_"] button,
+    [class*="st-key-crystal_"] button p {
+        font-family: Cinzel, "Palatino Linotype", Palatino, "Times New Roman", serif !important;
+        letter-spacing: 0.05em;
+    }
+    .veil-title {
+        font-weight: 700 !important;
+        letter-spacing: 0.06em;
+    }
+    .veil-section,
+    .veil-intro strong,
+    .veil-success {
+        font-weight: 600 !important;
+    }
+    .veil-intro,
+    .veil-intro div,
+    .veil-invite,
+    .veil-invite p,
+    .veil-showcase-essence,
+    .veil-question,
+    .veil-question span,
+    .veil-footer,
+    .st-key-oracle_reading,
+    .st-key-oracle_reading p,
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"],
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"] p {
+        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif !important;
+        line-height: 1.65;
+    }
+    .veil-invite,
+    .veil-invite p {
+        font-size: 1.22rem !important;
+        font-weight: 500;
+        line-height: 1.7 !important;
+        font-style: italic;
+    }
+    .veil-intro,
+    .veil-intro div {
+        font-size: 1.18rem;
+    }
+    .veil-question,
+    .veil-question span {
+        font-size: 1.16rem;
+        font-weight: 500 !important;
+        letter-spacing: 0.01em;
+    }
+    .veil-showcase-essence {
+        font-size: 1.08rem !important;
+        font-style: italic;
+        line-height: 1.65 !important;
+    }
+    .veil-showcase-name {
+        font-weight: 600 !important;
+        letter-spacing: 0.08em !important;
+    }
+    .veil-awaken-hint,
+    .veil-portal p {
+        font-weight: 500 !important;
+        letter-spacing: 0.1em !important;
+        font-size: 0.98rem !important;
+    }
+    button[data-testid^="stBaseButton"],
+    button[data-testid^="stBaseButton"] p {
+        font-weight: 600 !important;
+        letter-spacing: 0.08em !important;
+    }
+    .st-key-oracle_reading,
+    .st-key-oracle_reading p,
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"],
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"] p {
+        font-size: 1.22rem !important;
+        font-weight: 500;
+        line-height: 1.75 !important;
+        color: #f3eaff;
+        text-shadow: 0 0 18px rgba(139, 92, 246, 0.18);
+    }
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"] em,
+    .st-key-oracle_reading [data-testid="stMarkdownContainer"] i {
+        font-style: italic;
+        color: #ede4ff;
+    }
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stSelectbox"] input,
+    [data-testid="stSelectbox"] p,
+    div[data-baseweb="select"] * {
+        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif !important;
+        font-size: 1.12rem !important;
+        letter-spacing: 0.01em;
+    }
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stTextInput"] input {
+        font-size: 1.15rem !important;
+        line-height: 1.55 !important;
+    }
+
     @media (max-width: 640px) {
         .block-container {
             padding-top: 1.25rem !important;
@@ -1567,7 +1682,17 @@ COSMIC_CSS = """
         text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
     }
     .veil-title .vi { width: 1.25em; height: 1.25em; }
-    @media (max-width: 480px) { .veil-title { font-size: 1.65rem; } }
+    @media (max-width: 480px) {
+        .veil-title {
+            flex-direction: column;
+            align-items: flex-start;
+            font-size: 1.72rem;
+            letter-spacing: 0.055em;
+            gap: 0.3rem;
+        }
+        .veil-title .vi { width: 1.15em; height: 1.15em; }
+        .veil-awaken-hint, .veil-portal p { letter-spacing: 0.06em !important; font-size: 0.88rem !important; }
+    }
     .veil-intro {
         display: flex;
         align-items: flex-start;
@@ -1704,7 +1829,7 @@ COSMIC_CSS = """
         user-select: none;
         -webkit-user-select: none;
         color: #ede7ff;
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
     }
     .veil-showcase-stars,
     .veil-stage-stars {
@@ -1824,6 +1949,40 @@ COSMIC_CSS = """
     }
 
     /* ---- Inline portal cover (no iframe; original logo.PNG) ---- */
+    .veil-stars-toggle {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        opacity: 0 !important;
+    }
+    .veil-portal-wrap {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    label.veil-portal-card {
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-weight: inherit;
+        color: inherit;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+    }
     .veil-portal {
         --portal-h: 540px;
         box-sizing: border-box;
@@ -1846,7 +2005,7 @@ COSMIC_CSS = """
         display: grid;
         place-items: center;
         color: #ded3fd;
-        font-family: Georgia, serif;
+        font-family: Cinzel, "Palatino Linotype", Palatino, Georgia, serif;
         -webkit-tap-highlight-color: transparent;
     }
     .veil-portal img {
@@ -1862,7 +2021,8 @@ COSMIC_CSS = """
         position: relative;
         z-index: 2;
     }
-    .veil-portal p {
+    .veil-portal p,
+    .veil-portal .veil-awaken-hint {
         position: absolute;
         bottom: 5%;
         left: 0;
@@ -1875,6 +2035,7 @@ COSMIC_CSS = """
         pointer-events: none;
         z-index: 3;
         color: #ded3fd;
+        display: block;
     }
     .veil-portal .vp-star {
         position: absolute;
@@ -1897,13 +2058,14 @@ COSMIC_CSS = """
         15%, 70% { opacity: 0.9; }
         100% { transform: translate(var(--dx), calc(-1 * var(--portal-h) - 16px)); opacity: 0; }
     }
+    .veil-portal-card:active .veil-portal::after,
     .veil-portal:active::after {
         content: "";
         position: absolute;
         inset: 18%;
         border-radius: 50%;
         border: 1px solid rgba(177, 244, 255, 0.7);
-        box-shadow: 0 0 24px rgba(177, 244, 255, 0.4);
+        box-shadow: 0 0 24px rgba(177, 244, 255, 0.4), 0 0 48px rgba(196, 181, 253, 0.35);
         animation: vp-bloom 1.1s ease-out forwards;
         pointer-events: none;
         z-index: 4;
@@ -1911,6 +2073,75 @@ COSMIC_CSS = """
     @keyframes vp-bloom {
         from { transform: scale(0.4); opacity: 0.85; }
         to { transform: scale(1.4); opacity: 0; }
+    }
+    .vp-press,
+    .vp-burst-a,
+    .vp-burst-b {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 3;
+    }
+    .vp-flare {
+        position: absolute;
+        left: var(--x);
+        bottom: -10px;
+        width: var(--size, 5px);
+        height: var(--size, 5px);
+        background: var(--c, #fff);
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: 0 0 8px var(--c, #fff), 0 0 16px rgba(253, 230, 138, 0.7);
+        transform: translate3d(var(--dx, 0px), calc(-1 * var(--portal-h) - 24px), 0) scale(0.35);
+        transition: transform 2.45s cubic-bezier(0.2, 0.7, 0.22, 1), opacity 2.45s ease-out;
+    }
+    .vp-flare.spark {
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        box-shadow: 0 0 10px var(--c, #fff), 0 0 18px #67e8f9, 0 0 26px rgba(196, 181, 253, 0.7);
+    }
+    /* Every tap: stars jump to the base on press, then rise and fade on release. */
+    .veil-portal-card:active .vp-press .vp-flare {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: none;
+    }
+    /* Burst A when the cover is awakened (checkbox checked). */
+    .veil-stars-toggle:checked + .veil-portal-card .vp-burst-a .vp-flare {
+        animation: vp-awaken 2.55s ease-out var(--delay, 0s) both;
+    }
+    /* Burst B on the following tap (unchecked, after the input has been focused). */
+    .veil-stars-toggle:not(:checked):focus + .veil-portal-card .vp-burst-b .vp-flare {
+        animation: vp-awaken 2.55s ease-out var(--delay, 0s) both;
+    }
+    @keyframes vp-awaken {
+        0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.4); }
+        12% { opacity: 1; transform: translate3d(calc(var(--dx) * 0.15), -8%, 0) scale(1.15); }
+        70% { opacity: 0.9; }
+        100% { opacity: 0; transform: translate3d(var(--dx), calc(-1 * var(--portal-h) - 24px), 0) scale(0.45); }
+    }
+    .veil-stars-toggle:checked + .veil-portal-card .veil-portal {
+        box-shadow:
+            0 0 36px rgba(139, 92, 246, 0.5),
+            0 0 80px rgba(34, 211, 238, 0.28),
+            0 0 24px rgba(253, 230, 138, 0.18);
+    }
+    .veil-stars-toggle:checked + .veil-portal-card .veil-portal img {
+        filter: brightness(1.16) saturate(1.14);
+    }
+    .veil-portal img { transition: filter 0.55s ease; }
+    .veil-stars-toggle:checked + .veil-portal-card .vp-star {
+        filter: brightness(1.45) saturate(1.2);
+    }
+    .veil-portal-card:active .veil-awaken-hint,
+    .veil-stars-toggle:checked + .veil-portal-card .veil-awaken-hint {
+        animation: hint-shimmer 1.6s ease-in-out;
+        color: #ffffff;
+    }
+    @keyframes hint-shimmer {
+        0% { text-shadow: 0 0 6px rgba(196, 181, 253, 0.4); letter-spacing: 0.08em; }
+        45% { text-shadow: 0 0 12px #67e8f9, 0 0 24px #c4b5fd, 0 0 36px #fde68a; letter-spacing: 0.14em; }
+        100% { text-shadow: 0 0 10px rgba(103, 232, 249, 0.55); letter-spacing: 0.1em; }
     }
     @media (max-width: 640px) {
         .veil-portal {
@@ -1922,10 +2153,14 @@ COSMIC_CSS = """
         .veil-invite { margin: 0.4rem 0 0.8rem 0; padding: 0 0.15rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star, .veil-portal:active::after {
+        .veil-halo, .veil-stage, .veil-stage::after, .veil-portal .vp-star,
+        .veil-portal:active::after, .veil-portal-card:active .veil-portal::after,
+        .vp-flare, .veil-awaken-hint {
             animation: none !important;
+            transition: none !important;
         }
         .veil-portal .vp-star { bottom: 18%; opacity: 0.6; left: var(--x); }
+        .vp-flare { opacity: 0 !important; }
     }
 
     /* ---- Tactile press / ripple on every button ---- */
@@ -1979,26 +2214,69 @@ def render_language_toggle() -> str:
     )
 
 
+
+AWAKEN_FLARE_COLORS = (
+    "#ffffff",
+    "#fde68a",
+    "#fbbf24",
+    "#fff7cc",
+    "#67e8f9",
+    "#a5f3fc",
+    "#c4b5fd",
+    "#e9d5ff",
+)
+
+
+def _build_awaken_flares(count: int, seed: int) -> str:
+    """Deterministic burst of golden-cyan-lilac flares for the cover (no JS)."""
+    parts: list[str] = []
+    for i in range(count):
+        n = (seed * 17 + i * 53) % 997
+        x = 3 + (n * 7) % 94
+        size = 2.0 + (n % 11) * 0.45
+        dx = ((n % 71) - 35) * 1.15
+        delay = (n % 28) * 0.018
+        color = AWAKEN_FLARE_COLORS[(n + seed) % len(AWAKEN_FLARE_COLORS)]
+        kind = " spark" if n % 3 != 1 else ""
+        parts.append(
+            f'<span class="vp-flare{kind}" aria-hidden="true" '
+            f'style="--x:{x}%;--size:{size:.1f}px;--dx:{dx:.0f}px;'
+            f'--delay:{delay:.2f}s;--c:{color}"></span>'
+        )
+    return "".join(parts)
+
+
 _COVER_STAR_RE = re.compile(
     r'<i aria-hidden="true" style="([^"]+)"></i>'
 )
 
 
 def build_cover_inline_html(logo_data_uri: str, lang: str) -> str:
-    """Scoped inline portal cover using the original logo and COVER_HTML_TEMPLATE stars."""
+    """Scoped inline portal cover with a CSS-only tap-to-awaken star burst."""
     safe_lang = lang if lang in TRANSLATIONS else "pt"
     t = TRANSLATIONS[safe_lang]
     stars = "".join(
         f'<span class="vp-star" aria-hidden="true" style="{style}">&#160;</span>'
         for style in _COVER_STAR_RE.findall(COVER_HTML_TEMPLATE)
     )
+    press = _build_awaken_flares(48, seed=11)
+    burst_a = _build_awaken_flares(24, seed=29)
+    burst_b = _build_awaken_flares(24, seed=47)
+    hint = html_lib.escape(t["cover_hint"])
+    alt = html_lib.escape(t["cover_alt"])
     return (
-        f'<div class="veil-portal" role="img" aria-label="{html_lib.escape(t["cover_alt"])}">'
-        f'<img alt="{html_lib.escape(t["cover_alt"])}" src="{logo_data_uri}" '
-        f'decoding="async">'
+        f'<div class="veil-portal-wrap">'
+        f'<input type="checkbox" id="awaken-stars-toggle" class="veil-stars-toggle" '
+        f'autocomplete="off">'
+        f'<label class="veil-portal-card" for="awaken-stars-toggle">'
+        f'<span class="veil-portal" role="img" aria-label="{alt}">'
+        f'<img alt="{alt}" src="{logo_data_uri}" decoding="async">'
         f"{stars}"
-        f'<p>{html_lib.escape(t["cover_hint"])}</p>'
-        "</div>"
+        f'<span class="vp-press">{press}</span>'
+        f'<span class="vp-burst-a">{burst_a}</span>'
+        f'<span class="vp-burst-b">{burst_b}</span>'
+        f'<span class="veil-awaken-hint">{hint}</span>'
+        "</span></label></div>"
     )
 
 
@@ -2245,7 +2523,8 @@ def main() -> None:
             icon_heading("star", t["success"], "veil-success"),
             unsafe_allow_html=True,
         )
-        st.markdown(st.session_state["last_reading"])
+        with st.container(key="oracle_reading"):
+            st.markdown(st.session_state["last_reading"])
         render_footer(t)
 
 
