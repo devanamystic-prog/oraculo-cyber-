@@ -1553,6 +1553,10 @@ CRYSTAL_RESONATE_JS = r"""
   }
 
   function pulse() {
+    var stage = card.querySelector(".veil-stage");
+    if (stage && stage.classList) {
+      stage.classList.toggle("spray-bank-open");
+    }
     card.classList.remove("is-resonating");
     void card.offsetWidth;
     card.classList.add("is-resonating");
@@ -1851,13 +1855,18 @@ def build_crystal_showcase_html(
     markup = (
         f'<div class="veil-showcase vc-tone-{safe_key} vc-seq-{safe_seq}" style="--c1:{c1}">'
         f'<div class="veil-showcase-stars">{card_stars}</div>'
-        f'<details class="veil-resonator"><summary class="veil-stage" '
+        # Keep the gem inside a <button>, as in the working 59ef295 markup.
+        # PR #2's <details>/<summary> made st.html's DOMPurify drop the <svg>,
+        # leaving an empty halo. Spray banks now alternate via a class so a
+        # tap or a new selection can replay the CSS glitter.
+        f'<button type="button" class="veil-stage veil-resonator'
+        f'{" spray-bank-open" if first_bank == "open" else ""}" '
         f'aria-label="{html_lib.escape(crystal_name)}. {html_lib.escape(hint)}">'
         f'<span class="veil-halo"></span><span class="veil-halo two"></span>'
         f'<span class="veil-stage-stars">{stage_stars}</span>{svg}'
-        f'<span class="veil-spray spray-{first_bank}" aria-hidden="true">{spray}</span>'
-        f'<span class="veil-spray spray-{second_bank}" aria-hidden="true">{spray}</span>'
-        "</summary></details>"
+        f'<span class="veil-spray spray-open" aria-hidden="true">{spray}</span>'
+        f'<span class="veil-spray spray-closed" aria-hidden="true">{spray}</span>'
+        "</button>"
         f'<div class="veil-showcase-name">{html_lib.escape(crystal_name)}</div>'
         f'<div class="veil-showcase-essence">{html_lib.escape(essence)}</div>'
         f'<div class="veil-showcase-hint">&#10023; {html_lib.escape(hint)}</div>'
@@ -1888,16 +1897,21 @@ def render_crystal_picker(t: dict, lang: str) -> str:
         st.session_state["crystal_key"] = active_key
 
     seq = int(st.session_state.get("crystal_select_seq", 0))
-    html_js = build_crystal_showcase_html(
-        active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"], seq, True
-    )
-    html_fallback = build_crystal_showcase_html(
+    # st.html uses DOMPurify, which drops the inline <svg> gem (empty halo).
+    # st.markdown keeps the SVG, same as the crystal grid below. Inject only
+    # the resonance script through st.html so glitter still runs without an iframe.
+    visual = build_crystal_showcase_html(
         active_key, lang, t["crystals"][active_key], t["crystal_tap_hint"], seq, False
     )
+    st.markdown(visual, unsafe_allow_html=True)
     try:
-        st.html(html_js, unsafe_allow_javascript=True)
+        js = CRYSTAL_RESONATE_JS.replace("__PALETTES__", _glitter_palettes_js())
+        st.html(
+            f'<script type="text/javascript">{js}</script>',
+            unsafe_allow_javascript=True,
+        )
     except TypeError:
-        st.markdown(html_fallback, unsafe_allow_html=True)
+        pass
 
     with st.container(key="crystal_grid"):
         for key in CRYSTAL_KEYS:
@@ -2441,10 +2455,8 @@ COSMIC_CSS = """
         font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
         cursor: pointer;
     }
-    .veil-resonator { border: 0; padding: 0; }
-    .veil-stage::-webkit-details-marker { display: none; }
-    .veil-resonator[open] .spray-closed,
-    .veil-resonator:not([open]) .spray-open { display: none; }
+    .veil-stage.spray-bank-open .spray-closed,
+    .veil-stage:not(.spray-bank-open) .spray-open { display: none; }
     .veil-spray {
         position: absolute;
         left: 50%;
@@ -2469,7 +2481,7 @@ COSMIC_CSS = """
     }
     @media (prefers-reduced-motion: reduce) {
         .veil-spray i { animation: none; }
-        .veil-resonator[open] .veil-halo { box-shadow: 0 0 34px var(--c1); }
+        .veil-stage.spray-bank-open .veil-halo { box-shadow: 0 0 34px var(--c1); }
     }
     .veil-crystal-canvas {
         position: absolute;
