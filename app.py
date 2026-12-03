@@ -9,7 +9,9 @@ import logging
 import math
 import os
 import re
+import threading
 import time
+from datetime import date
 import unicodedata
 from pathlib import Path
 
@@ -29,7 +31,8 @@ MAX_NAME_CHARS = 60
 MAX_ANSWER_CHARS = 450
 MAX_OUTPUT_TOKENS = 4096
 COOLDOWN_SECONDS = 15
-MAX_CONSULTATIONS_PER_SESSION = 10
+MAX_CONSULTATIONS_PER_SESSION = 5
+DEFAULT_DAILY_API_CALL_LIMIT = 100
 
 STYLE_KEYS = ("wise", "enigmatic", "direct")
 CRYSTAL_KEYS = (
@@ -119,16 +122,24 @@ TRANSLATIONS: dict[str, dict] = {
                 "◇ O que você precisa ouvir hoje?",
             ],
         },
-        "name_label": "✦ Como devo te chamar?",
-        "name_placeholder": "Seu nome ou apelido",
+        "name_label": "✦ Como devo te chamar? (opcional)",
+        "name_placeholder": "Seu nome ou apelido (opcional)",
         "questions_heading": "Responda às perguntas do Véu",
         "consult_button": "◇ Consultar o Oráculo",
         "clear_button": "↺ Limpar tudo",
         "spinner": "☽ O Véu está se abrindo...",
         "success": "O Oráculo respondeu",
         "missing_fields": (
-            "☽ O Véu precisa do seu nome e das três respostas "
-            "para revelar os sinais ✦"
+            "☽ O Véu precisa das três respostas para revelar os sinais ✦"
+        ),
+        "privacy_notice": (
+            "☽ Suas respostas são enviadas ao Google Gemini para gerar a "
+            "leitura. Evite incluir dados pessoais sensíveis (como CPF, "
+            "endereço, telefone ou informações de saúde). O nome é opcional."
+        ),
+        "daily_limit_warning": (
+            "☽ O Véu já atendeu todas as consultas de hoje — o limite diário "
+            "foi atingido. Volte amanhã para uma nova leitura ✦"
         ),
         "config_error": (
             "☽ O Véu não conseguiu despertar... Tente novamente mais tarde."
@@ -247,16 +258,24 @@ TRANSLATIONS: dict[str, dict] = {
                 "◇ What do you need to hear today?",
             ],
         },
-        "name_label": "✦ What should I call you?",
-        "name_placeholder": "Your name or nickname",
+        "name_label": "✦ What should I call you? (optional)",
+        "name_placeholder": "Your name or nickname (optional)",
         "questions_heading": "Answer the questions of the Veil",
         "consult_button": "◇ Consult the Oracle",
         "clear_button": "↺ Clear all",
         "spinner": "☽ The Veil is parting...",
         "success": "The Oracle has spoken",
         "missing_fields": (
-            "☽ The Veil needs your name and all three answers "
-            "to reveal the signs ✦"
+            "☽ The Veil needs all three answers to reveal the signs ✦"
+        ),
+        "privacy_notice": (
+            "☽ Your answers will be sent to Google Gemini to generate your "
+            "reading. Avoid including sensitive personal data (such as ID "
+            "numbers, address, phone, or health details). Your name is optional."
+        ),
+        "daily_limit_warning": (
+            "☽ The Veil has answered all of today's readings — the daily "
+            "reading limit has been reached. Please return tomorrow ✦"
         ),
         "config_error": (
             "☽ The Veil could not awaken right now... Please try again later."
@@ -488,7 +507,12 @@ def build_user_content(
 ) -> str:
     """Wrap sanitized user answers inside clear delimiters."""
     # Quote each free-text field so newlines and quotes stay inside its value.
-    safe_name = json.dumps(sanitize_user_text(name, MAX_NAME_CHARS), ensure_ascii=False)
+    # The name is optional: an empty value becomes a plain, fixed fallback.
+    cleaned_name = sanitize_user_text(name or "", MAX_NAME_CHARS)
+    if cleaned_name:
+        safe_name = json.dumps(cleaned_name, ensure_ascii=False)
+    else:
+        safe_name = "not provided" if lang == "en" else "não informado"
     safe_answers = [
         json.dumps(sanitize_user_text(answer, MAX_ANSWER_CHARS), ensure_ascii=False)
         for answer in answers
@@ -516,6 +540,107 @@ def build_user_content(
         f"Pergunta 3 ({questions[2]}): {safe_answers[2]}\n"
         "</user_input>"
     )
+
+
+class DailyQuotaExceededError(Exception):
+    """Raised when the shared daily Gemini API call cap has been reached."""
+
+
+def parse_positive_int(value, default: int) -> int:
+    """Parse a positive integer, returning default for anything invalid."""
+    try:
+        if isinstance(value, bool):
+            return default
+        parsed = int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    return parsed if parsed > 0 else default
+
+
+def get_daily_api_call_limit() -> int:
+    """Resolve the optional DAILY_API_CALL_LIMIT override (secrets or env)."""
+    try:
+        if "DAILY_API_CALL_LIMIT" in st.secrets:
+            return parse_positive_int(
+                st.secrets["DAILY_API_CALL_LIMIT"], DEFAULT_DAILY_API_CALL_LIMIT
+            )
+    except Exception:
+        pass
+    return parse_positive_int(
+        os.environ.get("DAILY_API_CALL_LIMIT"), DEFAULT_DAILY_API_CALL_LIMIT
+    )
+
+
+class DailyQuotaTracker:
+    """Thread-safe counter of API calls shared by every visitor, per calendar day."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._day: date | None = None
+        self._count = 0
+
+    def _roll(self, today: date) -> None:
+        if self._day != today:
+            self._day = today
+            self._count = 0
+
+    def try_consume(self, limit: int, today: date | None = None) -> bool:
+        """Reserve one API call. Returns False (without counting) when capped."""
+        current = today or date.today()
+        with self._lock:
+            self._roll(current)
+            if self._count >= limit:
+                return False
+            self._count += 1
+            return True
+
+    def has_remaining(self, limit: int, today: date | None = None) -> bool:
+        """Return True if at least one API call is still available today."""
+        current = today or date.today()
+        with self._lock:
+            self._roll(current)
+            return self._count < limit
+
+
+@st.cache_resource
+def get_daily_quota_tracker() -> DailyQuotaTracker:
+    """One tracker shared across all sessions of this Streamlit server process."""
+    return DailyQuotaTracker()
+
+
+def describe_api_error(exc: BaseException) -> dict:
+    """Reduce an exception to safe metadata (never the provider message)."""
+    status = None
+    for attr in ("code", "status_code", "status"):
+        value = getattr(exc, attr, None)
+        if isinstance(value, int) and not isinstance(value, bool):
+            status = value
+            break
+    if isinstance(exc, DailyQuotaExceededError):
+        category = "daily_quota"
+    else:
+        message = str(exc).lower()
+        if status == 429 or any(
+            token in message for token in ("quota", "429", "resource_exhausted")
+        ):
+            category = "quota"
+        elif status == 503 or is_transient_unavailable_error(exc):
+            category = "transient"
+        elif status in (401, 403) or any(
+            token in message for token in ("api key", "api_key", "permission", "unauthenticated")
+        ):
+            category = "auth"
+        elif is_thinking_config_rejected(exc):
+            category = "thinking_config"
+        elif status == 400:
+            category = "bad_request"
+        else:
+            category = "other"
+    return {
+        "category": category,
+        "status": status if status is not None else "n/a",
+        "exception": type(exc).__name__,
+    }
 
 
 def get_api_key() -> str | None:
@@ -654,8 +779,17 @@ def request_oracle_reading(
     model_name: str,
     system_instruction: str,
     user_content: str,
+    quota_tracker: DailyQuotaTracker | None = None,
+    daily_limit: int | None = None,
 ) -> str | None:
-    """Call Gemini, retrying fallback models only on transient 503/overload errors."""
+    """Call Gemini, retrying fallback models only on transient 503/overload errors.
+
+    Every real API call (first try, thinking-config retry and fallback models)
+    first reserves one slot of the shared daily quota; once it is exhausted
+    DailyQuotaExceededError is raised without touching the API again.
+    """
+    tracker = quota_tracker if quota_tracker is not None else get_daily_quota_tracker()
+    limit = daily_limit if daily_limit is not None else get_daily_api_call_limit()
 
     def _generate(model_id: str) -> str | None:
         thinking = None
@@ -663,6 +797,8 @@ def request_oracle_reading(
             thinking = build_thinking_config(model_id)
 
         def _call(thinking_config: types.ThinkingConfig | None):
+            if not tracker.try_consume(limit):
+                raise DailyQuotaExceededError("daily API call limit reached")
             return client.models.generate_content(
                 model=model_id,
                 contents=user_content,
@@ -671,13 +807,18 @@ def request_oracle_reading(
 
         try:
             response = _call(thinking)
+        except DailyQuotaExceededError:
+            raise
         except Exception as exc:
             if thinking is not None and is_thinking_config_rejected(exc):
+                info = describe_api_error(exc)
                 logger.warning(
-                    "Model %s rejected thinking_config (%s: %s); retrying without it",
+                    "Model %s rejected thinking_config (category=%s status=%s "
+                    "exception=%s); retrying without it",
                     model_id,
-                    type(exc).__name__,
-                    exc,
+                    info["category"],
+                    info["status"],
+                    info["exception"],
                 )
                 _THINKING_UNSUPPORTED_MODELS.add(model_id)
                 response = _call(None)
@@ -714,16 +855,21 @@ def request_oracle_reading(
     for index, candidate in enumerate(models_to_try):
         try:
             return _generate(candidate)
+        except DailyQuotaExceededError:
+            raise
         except Exception as exc:
             last_error = exc
             has_fallback = index < len(models_to_try) - 1
             if has_fallback and is_transient_unavailable_error(exc):
                 next_model = models_to_try[index + 1]
+                info = describe_api_error(exc)
                 logger.warning(
-                    "Model %s failed with a transient error (%s: %s); trying fallback %s",
+                    "Model %s failed with a transient error (category=%s status=%s "
+                    "exception=%s); trying fallback %s",
                     candidate,
-                    type(exc).__name__,
-                    exc,
+                    info["category"],
+                    info["status"],
+                    info["exception"],
                     next_model,
                 )
                 continue
@@ -3027,8 +3173,11 @@ def main() -> None:
 
     try:
         client = get_genai_client(api_key)
-    except Exception:
-        logger.exception("Failed to initialize Google GenAI client")
+    except Exception as exc:
+        logger.error(
+            "Failed to initialize Google GenAI client (exception=%s)",
+            type(exc).__name__,
+        )
         st.error(t["config_error"])
         st.stop()
 
@@ -3099,6 +3248,8 @@ def main() -> None:
             label_visibility="collapsed",
         )
 
+    st.caption(t["privacy_notice"])
+
     col_consult, col_clear = st.columns([2, 1])
     consult_clicked = col_consult.button(
         t["consult_button"], type="primary", use_container_width=True
@@ -3113,7 +3264,7 @@ def main() -> None:
         r2 = st.session_state["answer_2"].strip()
         r3 = st.session_state["answer_3"].strip()
 
-        if not (nome and r1 and r2 and r3):
+        if not (r1 and r2 and r3):
             st.warning(t["missing_fields"])
         elif detect_crisis(nome, r1, r2, r3):
             st.session_state["last_reading"] = None
@@ -3129,6 +3280,10 @@ def main() -> None:
                     st.warning(t["cooldown_warning"].format(seconds=wait_seconds))
                 else:
                     st.warning(t["session_limit_warning"])
+            elif not get_daily_quota_tracker().has_remaining(
+                get_daily_api_call_limit()
+            ):
+                st.warning(t["daily_limit_warning"])
             else:
                 with st.spinner(t["spinner"]):
                     model_name = get_model_name()
@@ -3156,12 +3311,28 @@ def main() -> None:
                         else:
                             st.session_state["last_reading"] = None
                             st.warning(t["blocked_error"])
-                    except Exception as exc:
-                        logger.exception(
-                            "Gemini API call failed (model=%s, lang=%s): %s",
+                    except DailyQuotaExceededError:
+                        logger.warning(
+                            "Daily API call cap reached (category=daily_quota model=%s lang=%s)",
                             model_name,
                             lang,
-                            type(exc).__name__,
+                        )
+                        st.session_state["last_reading"] = None
+                        # This attempt never reached the API: give it back.
+                        st.session_state["consultation_count"] = max(
+                            0, st.session_state["consultation_count"] - 1
+                        )
+                        st.warning(t["daily_limit_warning"])
+                    except Exception as exc:
+                        info = describe_api_error(exc)
+                        logger.error(
+                            "Gemini API call failed (category=%s status=%s model=%s "
+                            "lang=%s exception=%s)",
+                            info["category"],
+                            info["status"],
+                            model_name,
+                            lang,
+                            info["exception"],
                         )
                         st.session_state["last_reading"] = None
                         err_msg = str(exc).lower()
