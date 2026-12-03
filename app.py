@@ -52,6 +52,11 @@ CATEGORY_KEYS = (
     "destiny",
     "daily",
 )
+ADDRESSING_KEYS = (
+    "neutral",
+    "feminine",
+    "masculine",
+)
 
 # ==================== TRADUÇÕES / TRANSLATIONS ====================
 TRANSLATIONS: dict[str, dict] = {
@@ -124,6 +129,12 @@ TRANSLATIONS: dict[str, dict] = {
         },
         "name_label": "✦ Como devo te chamar? (opcional)",
         "name_placeholder": "Seu nome ou apelido (opcional)",
+        "addressing_label": "♡ Como o Oráculo deve se dirigir a você?",
+        "addressings": {
+            "neutral": "Neutro",
+            "feminine": "Feminino",
+            "masculine": "Masculino",
+        },
         "questions_heading": "Responda às perguntas do Véu",
         "consult_button": "◇ Consultar o Oráculo",
         "clear_button": "↺ Limpar tudo",
@@ -260,6 +271,12 @@ TRANSLATIONS: dict[str, dict] = {
         },
         "name_label": "✦ What should I call you? (optional)",
         "name_placeholder": "Your name or nickname (optional)",
+        "addressing_label": "♡ How should the Oracle address you?",
+        "addressings": {
+            "neutral": "Neutral",
+            "feminine": "Feminine",
+            "masculine": "Masculine",
+        },
         "questions_heading": "Answer the questions of the Veil",
         "consult_button": "◇ Consult the Oracle",
         "clear_button": "↺ Clear all",
@@ -451,11 +468,51 @@ TONE_INSTRUCTIONS: dict[str, dict[str, str]] = {
 }
 
 
-def build_system_instruction(lang: str, style_key: str) -> str:
+ADDRESSING_INSTRUCTIONS: dict[str, dict[str, str]] = {
+    "pt": {
+        "feminine": (
+            "Tratamento escolhido (Feminino): faça toda a concordância no "
+            "feminino de forma natural e acolhedora (ex.: 'querida', "
+            "'bem-vinda', 'guiada', 'fortalecida', 'seu coração, querida [Nome]')."
+        ),
+        "masculine": (
+            "Tratamento escolhido (Masculino): faça toda a concordância no "
+            "masculino de forma natural e acolhedora (ex.: 'querido', "
+            "'bem-vindo', 'guiado', 'fortalecido', 'seu coração, querido [Nome]')."
+        ),
+        "neutral": (
+            "Tratamento escolhido (Neutro): mantenha a leitura fluente, "
+            "poética e íntima sem marcar gênero masculino ou feminino "
+            "(prefira 'você', 'seu coração', 'sua alma', 'sua jornada', "
+            "'pessoa querida', evitando 'querido/querida' ou 'x'/'@')."
+        ),
+    },
+    "en": {
+        "feminine": (
+            "Addressing preference (Feminine): if any gendered imagery or "
+            "endearment arises naturally, align it warmly with feminine expression."
+        ),
+        "masculine": (
+            "Addressing preference (Masculine): if any gendered imagery or "
+            "endearment arises naturally, align it warmly with masculine expression."
+        ),
+        "neutral": (
+            "Addressing preference (Neutral): keep all phrasing warmly "
+            "gender-neutral (e.g., 'you', 'your heart', 'dear soul', 'dear seeker')."
+        ),
+    },
+}
+
+
+def build_system_instruction(
+    lang: str, style_key: str, addressing_key: str = "neutral"
+) -> str:
     """Build hardened system instructions separated from user input."""
     safe_lang = lang if lang in TRANSLATIONS else "pt"
     safe_style = style_key if style_key in STYLE_KEYS else "wise"
+    safe_addressing = addressing_key if addressing_key in ADDRESSING_KEYS else "neutral"
     tone_rule = TONE_INSTRUCTIONS[safe_lang][safe_style]
+    addressing_rule = ADDRESSING_INSTRUCTIONS[safe_lang][safe_addressing]
 
     if safe_lang == "en":
         return (
@@ -463,6 +520,14 @@ def build_system_instruction(lang: str, style_key: str) -> str:
             "Core essence: ALWAYS respond in a poetic, comforting, symbolic, "
             "and mystical voice — never sound cold, dry, or overly literal.\n"
             f"{tone_rule}\n"
+            "Voice & intimacy: ALWAYS speak directly to the seeker in warm "
+            "second person ('you', 'your') — NEVER talk about them in the "
+            "third person (avoid 'Sil's heart'; write 'your heart, Sil' or "
+            "'your heart, dear Sil'). When a name is provided, weave it "
+            "naturally into direct address; when no name is provided, speak "
+            "directly with warmth ('you', 'your heart', 'dear soul') without "
+            "inventing a name.\n"
+            f"{addressing_rule}\n"
             "Language requirement: Respond strictly in natural English.\n"
             "Length & structure: Write 3 to 4 concise paragraphs weaving the "
             "chosen crystal and category into the seeker's reflections. Use plain text paragraphs.\n"
@@ -482,6 +547,14 @@ def build_system_instruction(lang: str, style_key: str) -> str:
         "Essência fixa: Responda SEMPRE de forma poética, acolhedora, "
         "simbólica e mística — jamais soe frio, seco ou técnico.\n"
         f"{tone_rule}\n"
+        "Voz íntima e direta: Fale SEMPRE diretamente com a pessoa em 2ª pessoa "
+        "('você', 'seu', 'sua', 'te') com proximidade e carinho — NUNCA fale "
+        "sobre a pessoa em 3ª pessoa (evite 'o coração de [Nome]'; prefira "
+        "'o seu coração, [Nome]' ou 'seu coração, querida [Nome]'). Quando "
+        "houver nome, use-o de forma carinhosa e natural como vocativo; quando "
+        "não houver nome, fale diretamente com calor ('você', 'seu coração', "
+        "'sua alma') sem inventar um nome.\n"
+        f"{addressing_rule}\n"
         "Idioma obrigatório: Responda estritamente em português natural do Brasil.\n"
         "Tamanho e estrutura: Escreva de 3 a 4 parágrafos concisos conectando "
         "o cristal escolhido, a área consultada e as reflexões da pessoa. Use texto simples.\n"
@@ -945,6 +1018,7 @@ def init_session_state() -> None:
         "style_key": STYLE_KEYS[0],
         "crystal_key": CRYSTAL_KEYS[0],
         "category_key": CATEGORY_KEYS[0],
+        "addressing_key": ADDRESSING_KEYS[0],
         "user_name": "",
         "answer_1": "",
         "answer_2": "",
@@ -966,6 +1040,7 @@ def clear_form() -> None:
     st.session_state["style_key"] = STYLE_KEYS[0]
     st.session_state["crystal_key"] = CRYSTAL_KEYS[0]
     st.session_state["category_key"] = CATEGORY_KEYS[0]
+    st.session_state["addressing_key"] = ADDRESSING_KEYS[0]
     st.session_state["user_name"] = ""
     st.session_state["answer_1"] = ""
     st.session_state["answer_2"] = ""
@@ -3252,6 +3327,19 @@ def main() -> None:
         label_visibility="collapsed",
     )
 
+    st.markdown(
+        icon_heading("lotus", visible_label(t["addressing_label"])),
+        unsafe_allow_html=True,
+    )
+    addressing_key = st.radio(
+        t["addressing_label"],
+        options=list(ADDRESSING_KEYS),
+        format_func=lambda k: t["addressings"][k],
+        horizontal=True,
+        key="addressing_key",
+        label_visibility="collapsed",
+    )
+
     st.markdown("---")
     st.markdown(
         icon_heading(CATEGORY_ICONS[category_key], t["questions_heading"]),
@@ -3313,7 +3401,9 @@ def main() -> None:
                 with st.spinner(t["spinner"]):
                     model_name = get_model_name()
                     try:
-                        system_instruction = build_system_instruction(lang, style_key)
+                        system_instruction = build_system_instruction(
+                            lang, style_key, addressing_key
+                        )
                         user_content = build_user_content(
                             lang=lang,
                             crystal_label=t["crystals"][crystal_key],
