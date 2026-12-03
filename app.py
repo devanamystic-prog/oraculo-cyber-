@@ -8,6 +8,7 @@ import json
 import logging
 import math
 import os
+import random
 import re
 import threading
 import time
@@ -16,6 +17,7 @@ import unicodedata
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 
@@ -190,7 +192,15 @@ TRANSLATIONS: dict[str, dict] = {
             "e de três luas"
         ),
         "enter_button": "✦ Entrar no Véu",
-        "back_to_cover": "← Voltar à capa",
+        "back_to_cover": "← Voltar ao Portal",
+        "pouch_title": "As Bolsinhas do Véu",
+        "pouch_hint": "Toque uma bolsinha de veludo e receba o recado de hoje ✧",
+        "pouch_again": "Toque de novo para outra mensagem",
+        "pouches": {
+            "love": "Amor",
+            "prosperity": "Prosperidade",
+            "daily": "Conselho do Dia",
+        },
         "portal_invitation": (
             "A porta do Véu se abre diante de você.\n\n"
             "Respire fundo, desperte as estrelas e entre quando o coração estiver pronto."
@@ -332,7 +342,15 @@ TRANSLATIONS: dict[str, dict] = {
             "and three moons"
         ),
         "enter_button": "✦ Enter the Veil",
-        "back_to_cover": "← Back to cover",
+        "back_to_cover": "← Return to the Portal",
+        "pouch_title": "The Veil's Velvet Pouches",
+        "pouch_hint": "Touch a velvet pouch and receive today's message ✧",
+        "pouch_again": "Touch again for another message",
+        "pouches": {
+            "love": "Love",
+            "prosperity": "Prosperity",
+            "daily": "Daily Guidance",
+        },
         "portal_invitation": (
             "The door of the Veil stands open before you.\n\n"
             "Take a breath, awaken the stars, and enter when your heart is ready."
@@ -345,6 +363,598 @@ TRANSLATIONS: dict[str, dict] = {
         ),
     },
 }
+
+# ==================== BOLSINHAS DE VELUDO / VELVET POUCHES ====================
+POUCH_KEYS = ("love", "prosperity", "daily")
+VELVET_POUCHES_HEIGHT_PX = 428
+
+# Short poetic messages of the day (1–2 sentences). Stones match each theme.
+# Counts stay equal across PT/EN so language switching keeps the same pool size.
+POUCH_MESSAGES: dict[str, dict[str, list[dict[str, str]]]] = {
+    "pt": {
+        "love": [
+            {"stone": "Quartzo Rosa", "text": "Hoje o coração pede suavidade. Deixa o afeto chegar na mesma medida em que você também se acolhe."},
+            {"stone": "Pedra da Lua", "text": "Há um ritmo novo na sua forma de amar. Não force a maré: ela já conhece o caminho de volta."},
+            {"stone": "Quartzo Rosa", "text": "O que você oferece com verdade encontra eco. Cuide do que já pulsa, em vez de caçar o que parece faltar."},
+            {"stone": "Pedra da Lua", "text": "Um gesto pequeno pode reabrir uma porta. A coragem de hoje cabe numa palavra dita com calma."},
+            {"stone": "Quartzo Rosa", "text": "Seu coração não precisa se provar. Permita-se receber o mesmo cuidado que você tanto sabe dar."},
+            {"stone": "Rodocrosita", "text": "Há doçura possível mesmo onde ainda existe receio. Dê um passo honesto, sem entregar o que ainda não está pronto."},
+            {"stone": "Quartzo Rosa", "text": "Amar também é escolher presença. Hoje, ofereça atenção plena ao encontro que já está diante de você."},
+            {"stone": "Pedra da Lua", "text": "Se algo pede silêncio, honre esse recuo. O amor maduro também sabe esperar o momento certo."},
+            {"stone": "Quartzo Rosa", "text": "A ternura que você procura já vive em gestos simples. Repare em quem se aproxima sem exigência."},
+            {"stone": "Rodocrosita", "text": "Hoje é dia de soltar a cobrança. O vínculo cresce melhor quando respira, não quando é medido."},
+            {"stone": "Pedra da Lua", "text": "Uma conversa sincera pode desfazer um nó antigo. Fale o que é verdade, e ouça o que vier com a mesma abertura."},
+            {"stone": "Quartzo Rosa", "text": "Você merece um afeto que não diminui a sua luz. Não encolha o coração para caber em espaços estreitos."},
+            {"stone": "Rodocrosita", "text": "Reconcilie-se primeiro com o próprio peito. De lá, o amor encontra um caminho mais claro para o outro."},
+            {"stone": "Pedra da Lua", "text": "Ciclos de aproximação e distância fazem parte. Confie no movimento, sem transformar a espera em medo."},
+            {"stone": "Quartzo Rosa", "text": "Deixe que a delicadeza seja a sua força hoje. Um toque de honestidade vale mais do que mil promessas."},
+            {"stone": "Quartzo Rosa", "text": "O coração reconhece o que é verdadeiro antes da mente explicar. Confie nesse reconhecimento silencioso."},
+            {"stone": "Pedra da Lua", "text": "Se houver saudade, trate-a com respeito. Ela aponta o que importa, não o que precisa ser forçado."},
+            {"stone": "Rodocrosita", "text": "Abra um pouco mais a porta do cuidado. O amor que permanece começa no jeito como você se trata."},
+            {"stone": "Quartzo Rosa", "text": "Hoje, escolha palavras que aquecem. O que é dito com doçura também tem o poder de curar."},
+            {"stone": "Pedra da Lua", "text": "Nem todo encontro precisa de pressa. Há beleza em deixar o sentimento se revelar no seu próprio tempo."},
+        ],
+        "prosperity": [
+            {"stone": "Citrino", "text": "Há um fio de clareza no que você constrói. Siga o trabalho que te devolve energia, não só resultado."},
+            {"stone": "Olho de Tigre", "text": "A coragem de hoje é prática: um passo firme, uma escolha nítida, sem se perder em comparações."},
+            {"stone": "Jade", "text": "A prosperidade prefere consistência. Cuide do que já está crescendo antes de abrir mil frentes novas."},
+            {"stone": "Citrino", "text": "Uma ideia ou um convite pode abrir caminho. Esteja presente o bastante para reconhecer a oportunidade quando ela chegar."},
+            {"stone": "Olho de Tigre", "text": "Não subestime o valor do seu esforço silencioso. O que você tem feito com constância já prepara o próximo capítulo."},
+            {"stone": "Jade", "text": "Hoje, organize o terreno. Ordem e calma também são formas de atrair o que você deseja colher."},
+            {"stone": "Citrino", "text": "Peça o que é justo, e ofereça o que é excelente. A troca equilibrada é o ouro deste dia."},
+            {"stone": "Olho de Tigre", "text": "Se um receio travar o avanço, encare-o de frente. A confiança se constrói depois do primeiro movimento."},
+            {"stone": "Citrino", "text": "Há luz suficiente para decidir. Escolha o caminho que honra o seu tempo e o seu talento."},
+            {"stone": "Jade", "text": "Proteja suas reservas — de energia, de atenção, de dinheiro. O que é bem guardado depois se multiplica."},
+            {"stone": "Olho de Tigre", "text": "Um obstáculo visível já é metade do mapa. Nomeie o que trava, e o próximo passo aparece."},
+            {"stone": "Citrino", "text": "Sua competência não precisa gritar. Deixe o trabalho bem feito falar por você hoje."},
+            {"stone": "Jade", "text": "Plante com paciência o que você quer colher daqui a meses. O futuro respeita o que é cultivado agora."},
+            {"stone": "Citrino", "text": "Há espaço para expandir sem se apressar. Cresça na medida da sua verdade, não da pressa alheia."},
+            {"stone": "Olho de Tigre", "text": "Mantenha o foco no essencial. A dispersão custa caro; a presença constrói riqueza."},
+            {"stone": "Jade", "text": "Agradeça o que já circula na sua vida. O reconhecimento abre espaço para o que ainda está a caminho."},
+            {"stone": "Citrino", "text": "Uma porta prática pode se abrir por meio de uma conversa. Ofereça clareza e receba o retorno com a mesma objetividade."},
+            {"stone": "Olho de Tigre", "text": "Hoje não é dia de recuar por hábito. Avance com os pés no chão e o olhar firme no que importa."},
+            {"stone": "Citrino", "text": "O valor que você gera merece ser visto. Não esconda o que já está maduro o bastante para ser oferecido."},
+            {"stone": "Jade", "text": "Equilíbrio é prosperidade também. Trabalhe com intensidade, e reserve um tempo para respirar o que conquistou."},
+        ],
+        "daily": [
+            {"stone": "Ametista", "text": "Respire antes de responder ao dia. A clareza chega quando a mente deixa de correr na frente da alma."},
+            {"stone": "Labradorita", "text": "Há um brilho quieto sob a superfície. Confie no sinal sutil que você já percebeu, mesmo sem nomeá-lo."},
+            {"stone": "Obsidiana", "text": "Olhe com honestidade para o que pesa. Nomear o que é difícil já é um ato de libertação."},
+            {"stone": "Pedra da Lua", "text": "Honre o seu ritmo. Nem todo progresso precisa ser visível para ser real."},
+            {"stone": "Ametista", "text": "Um silêncio breve pode reordenar o dia. Afaste o ruído e ouça o que realmente precisa da sua atenção."},
+            {"stone": "Labradorita", "text": "Nem tudo pede uma decisão imediata. Deixe a intuição trabalhar enquanto você cuida do próximo passo simples."},
+            {"stone": "Obsidiana", "text": "Solte o que já cumpriu o seu papel. Fazer espaço também é um conselho de coragem."},
+            {"stone": "Ametista", "text": "Hoje, escolha a serenidade como bússola. O que é essencial permanece quando o resto se acalma."},
+            {"stone": "Pedra da Lua", "text": "Seja gentil com os seus próprios ciclos. Há dias de semear e dias de apenas guardar a semente."},
+            {"stone": "Labradorita", "text": "Um detalhe esquecido pode ser o recado. Preste atenção ao que se repete com suavidade."},
+            {"stone": "Ametista", "text": "Proteja a sua paz como quem protege uma chama. Nem todo convite merece a sua energia hoje."},
+            {"stone": "Obsidiana", "text": "A verdade simples é suficiente. Não complique o que já está claro no fundo de você."},
+            {"stone": "Pedra da Lua", "text": "Permita-se uma pausa sem culpa. O descanso também é parte do caminho que você está trilhando."},
+            {"stone": "Labradorita", "text": "Há mais apoio ao seu redor do que os olhos cansados conseguem ver. Peça, e deixe-se ajudar."},
+            {"stone": "Ametista", "text": "Traga o pensamento de volta ao agora. O presente é o único lugar onde a sua força está inteira."},
+            {"stone": "Obsidiana", "text": "Corte com delicadeza o que drena. Um limite claro é um gesto de respeito consigo."},
+            {"stone": "Pedra da Lua", "text": "Confie no tempo entre a pergunta e a resposta. Nem todo conselho precisa chegar apressado."},
+            {"stone": "Ametista", "text": "A calma não é ausência de movimento; é a forma mais lúcida de seguir. Comece por ela."},
+            {"stone": "Labradorita", "text": "Hoje, um insight pode chegar de lado. Deixe-se surpreender pelo que aparece fora do plano."},
+            {"stone": "Ametista", "text": "Leve consigo uma só intenção clara. O dia se organiza melhor quando o coração escolhe um norte."},
+        ],
+    },
+    "en": {
+        "love": [
+            {"stone": "Rose Quartz", "text": "Your heart asks for gentleness today. Let affection arrive in the same measure that you also tend to yourself."},
+            {"stone": "Moonstone", "text": "There is a new rhythm in the way you love. Do not force the tide; it already knows the way back."},
+            {"stone": "Rose Quartz", "text": "What you offer with truth finds an echo. Tend what already pulses, rather than chasing what seems missing."},
+            {"stone": "Moonstone", "text": "A small gesture can reopen a door. Today's courage fits inside one calmly spoken word."},
+            {"stone": "Rose Quartz", "text": "Your heart does not need to prove itself. Allow yourself to receive the same care you so readily give."},
+            {"stone": "Rhodochrosite", "text": "Sweetness is possible even where caution remains. Take an honest step, without giving away what is not yet ready."},
+            {"stone": "Rose Quartz", "text": "To love is also to choose presence. Offer your full attention to the encounter already before you."},
+            {"stone": "Moonstone", "text": "If something asks for silence, honor that retreat. Mature love also knows how to wait for the right moment."},
+            {"stone": "Rose Quartz", "text": "The tenderness you seek already lives in simple gestures. Notice who approaches without making demands."},
+            {"stone": "Rhodochrosite", "text": "Today is a day to release the tally. A bond grows better when it can breathe, not when it is measured."},
+            {"stone": "Moonstone", "text": "A sincere conversation can loosen an old knot. Speak what is true, and listen with the same openness."},
+            {"stone": "Rose Quartz", "text": "You deserve an affection that does not dim your light. Do not shrink your heart to fit a narrow space."},
+            {"stone": "Rhodochrosite", "text": "Reconcile first with your own chest. From there, love finds a clearer path toward the other."},
+            {"stone": "Moonstone", "text": "Cycles of closeness and distance belong to love. Trust the movement, without turning waiting into fear."},
+            {"stone": "Rose Quartz", "text": "Let softness be your strength today. A touch of honesty is worth more than a thousand promises."},
+            {"stone": "Rose Quartz", "text": "The heart recognizes what is true before the mind can explain it. Trust that quiet recognition."},
+            {"stone": "Moonstone", "text": "If longing appears, treat it with respect. It points to what matters, not to what must be forced."},
+            {"stone": "Rhodochrosite", "text": "Open the door of care a little wider. The love that stays begins in the way you treat yourself."},
+            {"stone": "Rose Quartz", "text": "Choose words that warm today. What is spoken with kindness also has the power to heal."},
+            {"stone": "Moonstone", "text": "Not every meeting needs haste. There is beauty in letting a feeling reveal itself in its own time."},
+        ],
+        "prosperity": [
+            {"stone": "Citrine", "text": "There is a thread of clarity in what you are building. Follow the work that returns energy to you, not only results."},
+            {"stone": "Tiger's Eye", "text": "Today's courage is practical: one steady step, one clear choice, without losing yourself in comparison."},
+            {"stone": "Jade", "text": "Prosperity prefers consistency. Tend what is already growing before opening a thousand new fronts."},
+            {"stone": "Citrine", "text": "An idea or an invitation may open a path. Be present enough to recognize the opportunity when it arrives."},
+            {"stone": "Tiger's Eye", "text": "Do not underestimate your quiet effort. What you have done with constancy is already preparing the next chapter."},
+            {"stone": "Jade", "text": "Clear the ground today. Order and calm are also ways of inviting what you wish to harvest."},
+            {"stone": "Citrine", "text": "Ask for what is fair, and offer what is excellent. Balanced exchange is the gold of this day."},
+            {"stone": "Tiger's Eye", "text": "If fear stalls your advance, meet it directly. Confidence is built after the first movement."},
+            {"stone": "Citrine", "text": "There is light enough to decide. Choose the path that honors your time and your talent."},
+            {"stone": "Jade", "text": "Protect your reserves — of energy, attention, and money. What is well kept later multiplies."},
+            {"stone": "Tiger's Eye", "text": "A visible obstacle is already half the map. Name what is blocking you, and the next step appears."},
+            {"stone": "Citrine", "text": "Your competence does not need to shout. Let work well done speak for you today."},
+            {"stone": "Jade", "text": "Plant with patience what you hope to harvest in the months ahead. The future respects what is cultivated now."},
+            {"stone": "Citrine", "text": "There is room to expand without rushing. Grow in the measure of your truth, not of someone else's haste."},
+            {"stone": "Tiger's Eye", "text": "Keep your focus on what is essential. Scatter costs dearly; presence builds wealth."},
+            {"stone": "Jade", "text": "Give thanks for what already circulates in your life. Recognition makes room for what is still on its way."},
+            {"stone": "Citrine", "text": "A practical door may open through a conversation. Offer clarity, and receive the reply with the same poise."},
+            {"stone": "Tiger's Eye", "text": "Today is not a day to retreat out of habit. Move forward with both feet on the ground and a steady eye on what matters."},
+            {"stone": "Citrine", "text": "The value you create deserves to be seen. Do not hide what is already ripe enough to be offered."},
+            {"stone": "Jade", "text": "Balance is prosperity too. Work with intensity, and keep time to breathe in what you have already won."},
+        ],
+        "daily": [
+            {"stone": "Amethyst", "text": "Breathe before you answer the day. Clarity arrives when the mind stops running ahead of the soul."},
+            {"stone": "Labradorite", "text": "There is a quiet shimmer beneath the surface. Trust the subtle sign you have already noticed, even if it has no name yet."},
+            {"stone": "Obsidian", "text": "Look honestly at what feels heavy. Naming what is difficult is already an act of release."},
+            {"stone": "Moonstone", "text": "Honor your own pace. Not all progress needs to be visible in order to be real."},
+            {"stone": "Amethyst", "text": "A brief silence can rearrange the day. Step back from the noise and listen for what truly needs your attention."},
+            {"stone": "Labradorite", "text": "Not everything asks for an immediate decision. Let intuition work while you tend the next simple step."},
+            {"stone": "Obsidian", "text": "Release what has already fulfilled its role. Making space is also a counsel of courage."},
+            {"stone": "Amethyst", "text": "Choose serenity as your compass today. What is essential remains when everything else grows still."},
+            {"stone": "Moonstone", "text": "Be gentle with your own cycles. There are days for sowing, and days for simply keeping the seed."},
+            {"stone": "Labradorite", "text": "A forgotten detail may be the message. Notice what returns with softness."},
+            {"stone": "Amethyst", "text": "Protect your peace as you would protect a flame. Not every invitation deserves your energy today."},
+            {"stone": "Obsidian", "text": "A simple truth is enough. Do not complicate what is already clear in the depths of you."},
+            {"stone": "Moonstone", "text": "Allow yourself a pause without guilt. Rest is also part of the path you are walking."},
+            {"stone": "Labradorite", "text": "There is more support around you than tired eyes can see. Ask, and allow yourself to be helped."},
+            {"stone": "Amethyst", "text": "Bring your thoughts back to now. The present is the only place where your strength is whole."},
+            {"stone": "Obsidian", "text": "Cut away, with care, what drains you. A clear boundary is a gesture of respect toward yourself."},
+            {"stone": "Moonstone", "text": "Trust the time between the question and the answer. Not every guidance needs to arrive in a hurry."},
+            {"stone": "Amethyst", "text": "Calm is not the absence of movement; it is the clearest way to go on. Begin there."},
+            {"stone": "Labradorite", "text": "Today an insight may arrive from the side. Let yourself be surprised by what appears off the plan."},
+            {"stone": "Amethyst", "text": "Carry one clear intention with you. The day arranges itself more kindly when the heart chooses a north."},
+        ],
+    },
+}
+
+
+def get_pouch_messages(lang: str, category: str) -> list[dict[str, str]]:
+    """Return the curated message pool for a language and velvet-pouch theme."""
+    safe_lang = lang if lang in POUCH_MESSAGES else "pt"
+    if category not in POUCH_MESSAGES[safe_lang]:
+        raise KeyError(f"Unknown pouch category: {category}")
+    return POUCH_MESSAGES[safe_lang][category]
+
+
+def choose_pouch_message(
+    lang: str,
+    category: str,
+    previous_index: int | None = None,
+    rng: random.Random | None = None,
+) -> tuple[int, dict[str, str]]:
+    """Pick a message, avoiding the immediately previous index when the pool allows."""
+    pool = get_pouch_messages(lang, category)
+    indices = list(range(len(pool)))
+    if previous_index is not None and previous_index in indices and len(indices) > 1:
+        indices.remove(previous_index)
+    picker = rng if rng is not None else random.Random()
+    chosen = picker.choice(indices)
+    return chosen, pool[chosen]
+
+
+def _pouch_svg(kind: str) -> str:
+    """Inline SVG of a velvet pouch with a golden drawstring and a crystal accent."""
+    palettes = {
+        "love": {
+            "g": "vlvL",
+            "c0": "#f6c6d6",
+            "c1": "#d07a9a",
+            "c2": "#8a3a5c",
+            "c3": "#4a1c36",
+            "neck": "#5a2440",
+            "shine": "rgba(255, 230, 238, 0.5)",
+            "gem1": "#f4c4d4",
+            "gem2": "#e8a0b8",
+            "gem3": "#c56b8c",
+        },
+        "prosperity": {
+            "g": "vlvP",
+            "c0": "#f0d48a",
+            "c1": "#b8844a",
+            "c2": "#6a3050",
+            "c3": "#3a1830",
+            "neck": "#4a2040",
+            "shine": "rgba(255, 232, 180, 0.45)",
+            "gem1": "#ffe7a0",
+            "gem2": "#f0c24a",
+            "gem3": "#d4a017",
+        },
+        "daily": {
+            "g": "vlvD",
+            "c0": "#d4c0f8",
+            "c1": "#8b5cf6",
+            "c2": "#4c2a7a",
+            "c3": "#261448",
+            "neck": "#32185a",
+            "shine": "rgba(230, 220, 255, 0.48)",
+            "gem1": "#e9d5ff",
+            "gem2": "#c4b5fd",
+            "gem3": "#7c3aed",
+        },
+    }
+    p = palettes[kind]
+    g = p["g"]
+    return f"""<svg class="pouch-svg" viewBox="0 0 120 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="{g}Vel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{p["c0"]}"/>
+      <stop offset="28%" stop-color="{p["c1"]}"/>
+      <stop offset="68%" stop-color="{p["c2"]}"/>
+      <stop offset="100%" stop-color="{p["c3"]}"/>
+    </linearGradient>
+    <linearGradient id="{g}Side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.28)"/>
+      <stop offset="35%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="70%" stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.32)"/>
+    </linearGradient>
+    <radialGradient id="{g}Shine" cx="34%" cy="32%" r="58%">
+      <stop offset="0%" stop-color="{p["shine"]}"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+    <linearGradient id="{g}Gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{p["gem1"]}"/>
+      <stop offset="45%" stop-color="{p["gem2"]}"/>
+      <stop offset="100%" stop-color="{p["gem3"]}"/>
+    </linearGradient>
+    <linearGradient id="{g}Cord" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8e7a8"/>
+      <stop offset="50%" stop-color="#d4a84b"/>
+      <stop offset="100%" stop-color="#a67c2e"/>
+    </linearGradient>
+    <filter id="{g}Soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.25"/>
+    </filter>
+  </defs>
+  <ellipse cx="60" cy="139" rx="30" ry="5.5" fill="rgba(0,0,0,0.38)"/>
+  <path d="M30 50 C27 56, 20 74, 23 104 C25 126, 40 134, 60 134 C80 134, 95 126, 97 104 C100 74, 93 56, 90 50 Z" fill="url(#{g}Vel)"/>
+  <path d="M30 50 C27 56, 20 74, 23 104 C25 126, 40 134, 60 134 C80 134, 95 126, 97 104 C100 74, 93 56, 90 50 Z" fill="url(#{g}Side)"/>
+  <path d="M38 62 C40 78, 42 100, 48 120 C44 110, 36 88, 38 62 Z" fill="url(#{g}Shine)"/>
+  <path class="pouch-shimmer" d="M34 58 C44 80, 50 108, 56 128 C48 108, 40 80, 34 58 Z" fill="rgba(255,255,255,0.18)"/>
+  <ellipse cx="60" cy="50" rx="33" ry="11" fill="{p["neck"]}"/>
+  <ellipse cx="60" cy="47.5" rx="31" ry="7.5" fill="{p["c3"]}"/>
+  <path d="M32 49 Q60 41 88 49" fill="none" stroke="url(#{g}Cord)" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M36 52 Q60 46 84 52" fill="none" stroke="url(#{g}Cord)" stroke-width="1.15" stroke-linecap="round" opacity="0.85"/>
+  <path d="M88 49 Q102 62 94 86" fill="none" stroke="url(#{g}Cord)" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="93.5" cy="88" r="2.6" fill="url(#{g}Cord)"/>
+  <path d="M93.5 90.5 L91.5 99 L93.5 97.2 L95.5 99 Z" fill="#d4a84b"/>
+  <g transform="translate(60,112)">
+    <polygon points="0,-11 8,-2 0,11 -8,-2" fill="url(#{g}Gem)" stroke="rgba(255,255,255,0.45)" stroke-width="0.5"/>
+    <polygon points="0,-11 8,-2 0,-1" fill="rgba(255,255,255,0.28)"/>
+  </g>
+</svg>"""
+
+
+def build_velvet_pouches_html(lang: str) -> str:
+    """Self-contained HTML/CSS/JS widget for the three velvet pouches on the cover."""
+    safe_lang = lang if lang in TRANSLATIONS and lang in POUCH_MESSAGES else "pt"
+    t = TRANSLATIONS[safe_lang]
+    payload = {
+        "hint_again": t["pouch_again"],
+        "messages": POUCH_MESSAGES[safe_lang],
+        "labels": {key: t["pouches"][key] for key in POUCH_KEYS},
+    }
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
+    pouches_markup = []
+    for key in POUCH_KEYS:
+        label = html_lib.escape(t["pouches"][key])
+        pouches_markup.append(
+            f'<button type="button" class="pouch-btn pouch-{key}" data-pouch="{key}" '
+            f'aria-label="{label}">'
+            f'<span class="pouch-art">{_pouch_svg(key)}'
+            f'<span class="sparks" aria-hidden="true"></span></span>'
+            f'<span class="pouch-name">{label}</span>'
+            f"</button>"
+        )
+    title = html_lib.escape(t["pouch_title"])
+    hint = html_lib.escape(t["pouch_hint"])
+    html_lang = "pt-BR" if safe_lang == "pt" else "en"
+    return f"""<!doctype html>
+<html lang="{html_lang}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+  :root {{ color-scheme: dark; }}
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+    color: #ede7ff;
+    -webkit-tap-highlight-color: transparent;
+  }}
+  .pouches-wrap {{
+    padding: 0.15rem 0.1rem 0.2rem;
+  }}
+  .pouches-title {{
+    margin: 0 0 0.15rem 0;
+    text-align: center;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f3e6c4;
+    text-shadow: 0 0 12px rgba(212, 175, 116, 0.35);
+  }}
+  .pouches-hint {{
+    margin: 0 0 0.55rem 0;
+    text-align: center;
+    font-size: 0.98rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: #d8d0f5;
+  }}
+  .pouch-row {{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }}
+  .pouch-btn {{
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0.15rem 0.1rem 0.2rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    touch-action: manipulation;
+  }}
+  .pouch-art {{
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 118px;
+    margin: 0 auto;
+  }}
+  .pouch-svg {{
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.28));
+    transition: transform 0.28s ease, filter 0.28s ease;
+    animation: pouch-idle 4.6s ease-in-out infinite;
+  }}
+  .pouch-love .pouch-svg {{ animation-delay: 0s; }}
+  .pouch-prosperity .pouch-svg {{ animation-delay: 0.4s; }}
+  .pouch-daily .pouch-svg {{ animation-delay: 0.8s; }}
+  .pouch-shimmer {{
+    opacity: 0.2;
+    animation: velvet-gleam 3.8s ease-in-out infinite;
+  }}
+  .pouch-btn:hover .pouch-svg,
+  .pouch-btn:focus-visible .pouch-svg {{
+    transform: translateY(-3px) scale(1.04);
+    filter: drop-shadow(0 0 12px rgba(248, 231, 168, 0.45));
+  }}
+  .pouch-btn:focus-visible {{
+    outline: 1px solid rgba(212, 175, 116, 0.65);
+    outline-offset: 3px;
+    border-radius: 16px;
+  }}
+  .pouch-btn.is-drawing .pouch-svg {{
+    animation: pouch-press 0.55s ease;
+  }}
+  .pouch-name {{
+    display: block;
+    margin-top: 0.12rem;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: clamp(0.62rem, 3.1vw, 0.78rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-align: center;
+    color: #f0e7ff;
+  }}
+  .sparks {{
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }}
+  .spark {{
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 5px;
+    height: 5px;
+    margin: -2px;
+    border-radius: 50%;
+    background: #fff8dc;
+    box-shadow: 0 0 6px #fde68a, 0 0 10px #d8b4fe;
+    opacity: 0;
+  }}
+  .pouch-btn.is-drawing .spark {{
+    animation: spark-fly 0.72s ease-out forwards;
+  }}
+  .spark:nth-child(1) {{ --dx: -28px; --dy: -36px; animation-delay: 0s; }}
+  .spark:nth-child(2) {{ --dx: 8px; --dy: -42px; background: #e9d5ff; animation-delay: 0.04s; }}
+  .spark:nth-child(3) {{ --dx: 32px; --dy: -30px; background: #fde68a; animation-delay: 0.08s; }}
+  .spark:nth-child(4) {{ --dx: -36px; --dy: -8px; background: #f9a8d4; animation-delay: 0.05s; }}
+  .spark:nth-child(5) {{ --dx: 38px; --dy: -6px; animation-delay: 0.1s; }}
+  .spark:nth-child(6) {{ --dx: -18px; --dy: 22px; background: #c4b5fd; animation-delay: 0.07s; }}
+  .spark:nth-child(7) {{ --dx: 22px; --dy: 20px; background: #fde68a; animation-delay: 0.12s; }}
+  .spark:nth-child(8) {{ --dx: 0px; --dy: -50px; animation-delay: 0.02s; }}
+  .spark:nth-child(9) {{ --dx: -42px; --dy: 8px; background: #67e8f9; animation-delay: 0.11s; }}
+  .spark:nth-child(10) {{ --dx: 40px; --dy: 12px; background: #f9a8d4; animation-delay: 0.09s; }}
+  .pouch-card {{
+    min-height: 7.4rem;
+    margin-top: 0.7rem;
+    padding: 0.85rem 0.95rem 0.8rem;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 175, 116, 0.28);
+    background:
+      linear-gradient(180deg, rgba(36, 24, 72, 0.55), rgba(12, 8, 28, 0.35));
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.12);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }}
+  .pouch-card.is-open {{
+    opacity: 1;
+    transform: translateY(0);
+  }}
+  .pouch-card.is-love {{
+    border-color: rgba(244, 180, 200, 0.45);
+    box-shadow: 0 0 20px rgba(196, 107, 138, 0.22);
+  }}
+  .pouch-card.is-prosperity {{
+    border-color: rgba(240, 212, 138, 0.42);
+    box-shadow: 0 0 20px rgba(212, 168, 75, 0.2);
+  }}
+  .pouch-card.is-daily {{
+    border-color: rgba(196, 181, 253, 0.48);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+  }}
+  .pouch-card .card-kicker {{
+    margin: 0 0 0.28rem 0;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e8c96a;
+  }}
+  .pouch-card .card-text {{
+    margin: 0;
+    font-size: 1.05rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #f4efff;
+  }}
+  .pouch-card .card-again {{
+    margin: 0.45rem 0 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: rgba(216, 208, 245, 0.72);
+  }}
+  @keyframes pouch-idle {{
+    0%, 100% {{ transform: translateY(0); }}
+    50% {{ transform: translateY(-3px); }}
+  }}
+  @keyframes velvet-gleam {{
+    0%, 100% {{ opacity: 0.12; }}
+    50% {{ opacity: 0.42; }}
+  }}
+  @keyframes pouch-press {{
+    0% {{ transform: scale(1); }}
+    35% {{ transform: scale(0.94) translateY(2px); }}
+    100% {{ transform: scale(1) translateY(0); }}
+  }}
+  @keyframes spark-fly {{
+    0% {{ opacity: 1; transform: translate(0, 0) scale(1); }}
+    100% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.15); }}
+  }}
+  @media (max-width: 360px) {{
+    .pouches-title {{ font-size: 0.76rem; letter-spacing: 0.08em; }}
+    .pouches-hint {{ font-size: 0.9rem; }}
+    .pouch-card .card-text {{ font-size: 0.98rem; }}
+    .pouch-card {{ min-height: 7.8rem; padding: 0.75rem 0.8rem; }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .pouch-svg, .pouch-shimmer, .pouch-btn.is-drawing .pouch-svg, .pouch-btn.is-drawing .spark {{
+      animation: none !important;
+    }}
+    .pouch-card {{ transition: none; }}
+    .spark {{ display: none; }}
+  }}
+</style>
+<body>
+  <div class="pouches-wrap">
+    <h2 class="pouches-title">{title}</h2>
+    <p class="pouches-hint">{hint}</p>
+    <div class="pouch-row">
+      {"".join(pouches_markup)}
+    </div>
+    <div class="pouch-card" id="pouch-card" hidden>
+      <p class="card-kicker" id="pouch-stone"></p>
+      <p class="card-text" id="pouch-text"></p>
+      <p class="card-again" id="pouch-again"></p>
+    </div>
+  </div>
+  <script>
+  (function () {{
+    var DATA = {payload_json};
+    var lastIndex = {{ love: null, prosperity: null, daily: null }};
+    var card = document.getElementById("pouch-card");
+    var stoneEl = document.getElementById("pouch-stone");
+    var textEl = document.getElementById("pouch-text");
+    var againEl = document.getElementById("pouch-again");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function pick(category) {{
+      var pool = DATA.messages[category] || [];
+      if (!pool.length) return null;
+      var options = [];
+      for (var i = 0; i < pool.length; i++) {{
+        if (i !== lastIndex[category] || pool.length === 1) options.push(i);
+      }}
+      var chosen = options[Math.floor(Math.random() * options.length)];
+      lastIndex[category] = chosen;
+      return pool[chosen];
+    }}
+
+    function burst(btn) {{
+      var sparks = btn.querySelector(".sparks");
+      if (!sparks) return;
+      sparks.innerHTML = "";
+      if (reduce) return;
+      for (var i = 0; i < 10; i++) {{
+        var s = document.createElement("span");
+        s.className = "spark";
+        sparks.appendChild(s);
+      }}
+    }}
+
+    function reveal(btn, category) {{
+      var msg = pick(category);
+      if (!msg) return;
+      document.querySelectorAll(".pouch-btn").forEach(function (el) {{
+        el.classList.remove("is-drawing");
+      }});
+      void btn.offsetWidth;
+      burst(btn);
+      btn.classList.add("is-drawing");
+      card.hidden = false;
+      card.classList.remove("is-open", "is-love", "is-prosperity", "is-daily");
+      void card.offsetWidth;
+      card.classList.add("is-open", "is-" + category);
+      stoneEl.textContent = msg.stone || "";
+      textEl.textContent = msg.text || "";
+      againEl.textContent = DATA.hint_again || "";
+    }}
+
+    document.querySelectorAll(".pouch-btn").forEach(function (btn) {{
+      btn.addEventListener("click", function () {{
+        reveal(btn, btn.getAttribute("data-pouch"));
+      }});
+    }});
+  }})();
+  </script>
+</body>
+</html>"""
+
+
+def render_velvet_pouches(lang: str) -> None:
+    """Render the interactive velvet pouches on the landing cover (iframe, no rerun)."""
+    html = build_velvet_pouches_html(lang)
+    with st.container(key="velvet_pouches"):
+        # st.iframe is the Streamlit 1.68+ replacement for st.components.v1.html.
+        if hasattr(st, "iframe"):
+            st.iframe(html, height=VELVET_POUCHES_HEIGHT_PX, width="stretch")
+        else:
+            components.html(html, height=VELVET_POUCHES_HEIGHT_PX, scrolling=False)
 
 # ==================== SEGURANÇA / SECURITY ====================
 CRISIS_PATTERNS = (
@@ -2861,6 +3471,81 @@ COSMIC_CSS = """
         }
     }
 
+    /* Velvet pouches widget: blend the components.html iframe into the cover. */
+    .st-key-velvet_pouches {
+        margin: 0.15rem 0 0.35rem 0;
+    }
+    .st-key-velvet_pouches iframe,
+    .st-key-velvet_pouches [data-testid="stIFrame"],
+    .st-key-velvet_pouches [data-testid="stCustomComponentV1"] {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Discreet "Return to the Portal" control — easy to tap, not loud. */
+    .st-key-back_to_cover_btn {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+    }
+    .st-key-back_to_cover_btn button,
+    .st-key-back_to_cover_btn button[data-testid^="stBaseButton"],
+    .st-key-back_to_cover_btn button[kind="secondary"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: 1px solid rgba(212, 175, 116, 0.28) !important;
+        color: rgba(236, 226, 255, 0.78) !important;
+        border-radius: 999px !important;
+        box-shadow: none !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.045em !important;
+        font-size: 0.78rem !important;
+        min-height: 44px !important;
+        padding: 0.4rem 0.85rem !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+        white-space: normal !important;
+    }
+    .st-key-back_to_cover_btn button p,
+    .st-key-back_to_cover_btn button[data-testid^="stBaseButton"] p {
+        font-weight: 500 !important;
+        letter-spacing: 0.045em !important;
+        font-size: 0.78rem !important;
+        line-height: 1.25 !important;
+        color: inherit !important;
+        white-space: normal !important;
+    }
+    .st-key-back_to_cover_btn button:hover,
+    .st-key-back_to_cover_btn button[data-testid^="stBaseButton"]:hover,
+    .st-key-back_to_cover_btn button[kind="secondary"]:hover {
+        filter: none !important;
+        background: rgba(212, 175, 116, 0.08) !important;
+        border-color: rgba(232, 201, 106, 0.5) !important;
+        color: #f6e7c0 !important;
+        transform: none !important;
+    }
+    .st-key-back_to_cover_btn button:active,
+    .st-key-back_to_cover_btn button[data-testid^="stBaseButton"]:active {
+        transform: scale(0.98) !important;
+        filter: none !important;
+    }
+    .st-key-back_to_cover_btn button:focus-visible {
+        outline: 1px solid rgba(212, 175, 116, 0.7) !important;
+        outline-offset: 2px !important;
+    }
+    @media (max-width: 480px) {
+        .st-key-back_to_cover_btn button,
+        .st-key-back_to_cover_btn button[data-testid^="stBaseButton"],
+        .st-key-back_to_cover_btn button p {
+            font-size: 0.7rem !important;
+            letter-spacing: 0.03em !important;
+            padding: 0.38rem 0.65rem !important;
+        }
+    }
+
     /* ---- Tactile press / ripple on every button ---- */
     button[data-testid^="stBaseButton"] { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
     button[data-testid^="stBaseButton"]:active {
@@ -3236,6 +3921,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
+        render_velvet_pouches(lang)
+
         _left, enter_col, _right = st.columns([0.2, 0.6, 0.2])
         with enter_col:
             entered = st.button(
@@ -3252,7 +3939,7 @@ def main() -> None:
 
     # ==================== CONSULTA / READING FORM ====================
     st.markdown(build_page_starfield_html(), unsafe_allow_html=True)
-    top_lang, top_back = st.columns([2, 1])
+    top_lang, top_back = st.columns([1.15, 1])
     with top_lang:
         lang = render_language_toggle()
     t = TRANSLATIONS[lang]
