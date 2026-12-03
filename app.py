@@ -1699,6 +1699,9 @@ def build_crystal_showcase_html(
         )
     spray = "".join(sparks)
     safe_seq = max(0, int(seq))
+    # Markdown can reuse the same DOM nodes on selection. Swap which bank is
+    # visible on each selection so its CSS animation starts again.
+    first_bank, second_bank = ("open", "closed") if safe_seq % 2 else ("closed", "open")
     markup = (
         f'<div class="veil-showcase vc-tone-{safe_key} vc-seq-{safe_seq}" style="--c1:{c1}">'
         f'<div class="veil-showcase-stars">{card_stars}</div>'
@@ -1706,8 +1709,8 @@ def build_crystal_showcase_html(
         f'aria-label="{html_lib.escape(crystal_name)}. {html_lib.escape(hint)}">'
         f'<span class="veil-halo"></span><span class="veil-halo two"></span>'
         f'<span class="veil-stage-stars">{stage_stars}</span>{svg}'
-        f'<span class="veil-spray spray-open" aria-hidden="true">{spray}</span>'
-        f'<span class="veil-spray spray-closed" aria-hidden="true">{spray}</span>'
+        f'<span class="veil-spray spray-{first_bank}" aria-hidden="true">{spray}</span>'
+        f'<span class="veil-spray spray-{second_bank}" aria-hidden="true">{spray}</span>'
         "</summary></details>"
         f'<div class="veil-showcase-name">{html_lib.escape(crystal_name)}</div>'
         f'<div class="veil-showcase-essence">{html_lib.escape(essence)}</div>'
