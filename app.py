@@ -366,7 +366,7 @@ TRANSLATIONS: dict[str, dict] = {
 
 # ==================== BOLSINHAS DE VELUDO / VELVET POUCHES ====================
 POUCH_KEYS = ("love", "prosperity", "daily")
-VELVET_POUCHES_HEIGHT_PX = 428
+VELVET_POUCHES_HEIGHT_PX = 448
 
 # Short poetic messages of the day (1–2 sentences). Stones match each theme.
 # Counts stay equal across PT/EN so language switching keeps the same pool size.
@@ -534,96 +534,258 @@ def choose_pouch_message(
     return chosen, pool[chosen]
 
 
+def _pouch_star(x: float, y: float, size: float, fill: str) -> str:
+    """Tiny four-point embroidered star."""
+    s = size
+    return (
+        f'<path d="M{x:.2f},{y - s:.2f} L{x + s * 0.26:.2f},{y - s * 0.14:.2f} '
+        f'L{x + s:.2f},{y:.2f} L{x + s * 0.26:.2f},{y + s * 0.14:.2f} '
+        f'L{x:.2f},{y + s:.2f} L{x - s * 0.26:.2f},{y + s * 0.14:.2f} '
+        f'L{x - s:.2f},{y:.2f} L{x - s * 0.26:.2f},{y - s * 0.14:.2f} Z" fill="{fill}"/>'
+    )
+
+
+def _pouch_dot(x: float, y: float, radius: float, fill: str) -> str:
+    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius:.2f}" fill="{fill}"/>'
+
+
+def _love_embroidery(stroke: str, soft: str) -> str:
+    """Crescent moon cradling a cluster of faceted quartz points, plus stars."""
+    return f"""
+    <g class="pouch-emb" fill="none" stroke="{stroke}" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-6.5,-18.5 C-22,-16.5 -26.5,-2 -22,12.5 C-18.5,24.5 -6,28 4,22.5
+               C-6,24 -14.5,14 -14,1 C-13.5,-10.5 -8.5,-16.5 -6.5,-18.5 Z"
+            fill="{soft}" stroke="{stroke}" stroke-width="1.15"/>
+      <path d="M-2,8 L6,-22 L13,9 Z" stroke-width="1.05"/>
+      <path d="M6,-22 L6,9" stroke-width="0.55" opacity="0.85"/>
+      <path d="M6,-22 L1,8" stroke-width="0.4" opacity="0.55"/>
+      <path d="M-6,9 L-0.5,-12 L7,10 Z" stroke-width="0.95"/>
+      <path d="M-0.5,-12 L-0.5,10" stroke-width="0.45" opacity="0.8"/>
+      <path d="M5,9 L12,-16 L18,10 Z" stroke-width="0.95"/>
+      <path d="M12,-16 L12,10" stroke-width="0.45" opacity="0.8"/>
+      <path d="M10,10 L16.5,-8 L22,10.5 Z" stroke-width="0.85"/>
+      <path d="M1,11 L5,-4 L10,11 Z" stroke-width="0.75"/>
+    </g>
+    {_pouch_star(-18, -22, 2.3, stroke)}
+    {_pouch_star(16, -24, 1.8, stroke)}
+    {_pouch_star(22, -8, 1.6, stroke)}
+    {_pouch_star(-20, 8, 1.5, stroke)}
+    {_pouch_dot(-14, -20, 0.7, stroke)}
+    {_pouch_dot(20, -16, 0.65, stroke)}
+    {_pouch_dot(10, -26, 0.55, stroke)}
+    {_pouch_dot(-8, 22, 0.6, stroke)}
+    {_pouch_dot(20, 6, 0.5, stroke)}
+    """
+
+
+def _prosperity_embroidery(stroke: str, soft: str) -> str:
+    """Mystical sun with alternating straight triangular and wavy rays."""
+    r = 7.4
+    parts = [
+        '<g class="pouch-emb" fill="none" stroke="' + stroke
+        + '" stroke-linecap="round" stroke-linejoin="round">',
+        f'<circle cx="0" cy="0" r="{r}" fill="{soft}" stroke="{stroke}" stroke-width="1.2"/>',
+        f'<circle cx="0" cy="0" r="{r * 0.58}" stroke="{stroke}" stroke-width="0.7"/>',
+        f'<circle cx="0" cy="0" r="1.15" fill="{stroke}" stroke="none"/>',
+    ]
+    for i in range(8):
+        ang = math.radians(-90 + i * 45)
+        x1, y1 = (r * 0.22) * math.cos(ang), (r * 0.22) * math.sin(ang)
+        x2, y2 = (r * 0.48) * math.cos(ang), (r * 0.48) * math.sin(ang)
+        parts.append(
+            f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke-width="0.55"/>'
+        )
+    for i in range(16):
+        ang = math.radians(-90 + i * 22.5)
+        ca, sa = math.cos(ang), math.sin(ang)
+        px, py = -sa, ca
+        if i % 2 == 0:
+            r0, r1, width = r + 1.6, r + 13.8, 1.55
+            x0, y0 = r0 * ca, r0 * sa
+            x1, y1 = r1 * ca, r1 * sa
+            xa, ya = x0 + px * width, y0 + py * width
+            xb, yb = x0 - px * width, y0 - py * width
+            parts.append(
+                f'<path d="M{xa:.2f},{ya:.2f} L{x1:.2f},{y1:.2f} L{xb:.2f},{yb:.2f}" stroke-width="1.05"/>'
+            )
+        else:
+            r0, r1 = r + 1.8, r + 12.2
+            mid = (r0 + r1) / 2
+            wave = 2.3
+            x0, y0 = r0 * ca, r0 * sa
+            xm, ym = mid * ca + px * wave, mid * sa + py * wave
+            x1, y1 = r1 * ca, r1 * sa
+            parts.append(
+                f'<path d="M{x0:.2f},{y0:.2f} Q{xm:.2f},{ym:.2f} {x1:.2f},{y1:.2f}" stroke-width="1.05"/>'
+            )
+    parts.append("</g>")
+    return "\n".join(parts)
+
+
+def _daily_embroidery(stroke: str, soft: str) -> str:
+    """All-seeing eye with radiating lashes, flanked by two crescent moons."""
+    parts = [
+        '<g class="pouch-emb" fill="none" stroke="' + stroke
+        + '" stroke-linecap="round" stroke-linejoin="round">',
+        f'<path d="M-18,0 C-10,-9 10,-9 18,0 C10,9 -10,9 -18,0 Z" fill="{soft}" stroke="{stroke}" stroke-width="1.15"/>',
+        f'<circle cx="0" cy="0" r="5.3" fill="{soft}" stroke="{stroke}" stroke-width="0.95"/>',
+        f'<circle cx="0" cy="0" r="2.35" fill="{stroke}" stroke="none"/>',
+        '<circle cx="-1.1" cy="-1.15" r="0.7" fill="#f7eedc" stroke="none" opacity="0.85"/>',
+    ]
+    for i in range(-4, 5):
+        x0 = i * 3.15
+        length = 11.5 - abs(i) * 0.85
+        y0 = -5.6 - (0.18 * i * i)
+        x1 = x0 + i * 1.15
+        y1 = y0 - length
+        parts.append(f'<path d="M{x0:.2f},{y0:.2f} L{x1:.2f},{y1:.2f}" stroke-width="0.9"/>')
+        y0b = 5.6 + (0.18 * i * i)
+        y1b = y0b + length
+        parts.append(f'<path d="M{x0:.2f},{y0b:.2f} L{x1:.2f},{y1b:.2f}" stroke-width="0.9"/>')
+    parts.append(
+        f'<path d="M-28,-6 C-34,-2 -34,8 -27,13 C-32,6 -31,-2 -28,-6 Z" fill="{soft}" stroke="{stroke}" stroke-width="1"/>'
+    )
+    parts.append(
+        f'<path d="M28,-6 C34,-2 34,8 27,13 C32,6 31,-2 28,-6 Z" fill="{soft}" stroke="{stroke}" stroke-width="1"/>'
+    )
+    parts.append("</g>")
+    parts.append(_pouch_star(-22, -20, 1.7, stroke))
+    parts.append(_pouch_star(22, -20, 1.7, stroke))
+    parts.append(_pouch_star(0, -26, 1.4, stroke))
+    parts.append(_pouch_star(-24, 18, 1.3, stroke))
+    parts.append(_pouch_star(24, 18, 1.3, stroke))
+    parts.append(_pouch_dot(-16, -18, 0.6, stroke))
+    parts.append(_pouch_dot(16, -18, 0.6, stroke))
+    parts.append(_pouch_dot(-30, 4, 0.5, stroke))
+    parts.append(_pouch_dot(30, 4, 0.5, stroke))
+    return "\n".join(parts)
+
+
+def _ruffle_collar(g: str) -> str:
+    """Scrunched velvet collar: irregular wavy top, five soft gathered pleats."""
+    return f"""
+  <!-- prominent ruffled / scrunched velvet collar -->
+  <path d="M39 40
+           C36 32, 40 20.5, 47 17.2
+           C51 23.5, 55 15.2, 61 16.6
+           C65 23.8, 69 13.8, 75 16.2
+           C80 23.2, 85 14.8, 91 17.2
+           C97 24, 106 21, 103 40
+           C94 45, 80 47, 70 47
+           C60 47, 46 45, 39 40 Z"
+        fill="url(#{g}Ruffle)"/>
+  <path d="M47 17.2 C51 22, 55 16.2, 61 16.6" fill="none" stroke="rgba(220,190,240,0.42)" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M61 16.6 C65 22, 69 15.2, 75 16.2" fill="none" stroke="rgba(220,190,240,0.48)" stroke-width="0.95" stroke-linecap="round"/>
+  <path d="M75 16.2 C80 22, 85 15.4, 91 17.2" fill="none" stroke="rgba(220,190,240,0.42)" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M50 18.2 C49 27, 48 35, 49 42" fill="none" stroke="rgba(0,0,0,0.36)" stroke-width="1.55" stroke-linecap="round"/>
+  <path d="M62 16.8 C61 27, 61 35, 61 44" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M75 16.4 C76 27, 76 35, 75 44" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M89 17.6 C91 27, 92 35, 91 42" fill="none" stroke="rgba(0,0,0,0.36)" stroke-width="1.55" stroke-linecap="round"/>
+  <path d="M39 40
+           C36 32, 40 20.5, 47 17.2
+           C51 23.5, 55 15.2, 61 16.6
+           C65 23.8, 69 13.8, 75 16.2
+           C80 23.2, 85 14.8, 91 17.2
+           C97 24, 106 21, 103 40
+           C94 45, 80 47, 70 47
+           C60 47, 46 45, 39 40 Z"
+        fill="none" stroke="rgba(214, 186, 140, 0.22)" stroke-width="0.55"/>
+"""
+
+
 def _pouch_svg(kind: str) -> str:
-    """Inline SVG of a velvet pouch with a golden drawstring and a crystal accent."""
-    palettes = {
-        "love": {
-            "g": "vlvL",
-            "c0": "#f6c6d6",
-            "c1": "#d07a9a",
-            "c2": "#8a3a5c",
-            "c3": "#4a1c36",
-            "neck": "#5a2440",
-            "shine": "rgba(255, 230, 238, 0.5)",
-            "gem1": "#f4c4d4",
-            "gem2": "#e8a0b8",
-            "gem3": "#c56b8c",
-        },
-        "prosperity": {
-            "g": "vlvP",
-            "c0": "#f0d48a",
-            "c1": "#b8844a",
-            "c2": "#6a3050",
-            "c3": "#3a1830",
-            "neck": "#4a2040",
-            "shine": "rgba(255, 232, 180, 0.45)",
-            "gem1": "#ffe7a0",
-            "gem2": "#f0c24a",
-            "gem3": "#d4a017",
-        },
-        "daily": {
-            "g": "vlvD",
-            "c0": "#d4c0f8",
-            "c1": "#8b5cf6",
-            "c2": "#4c2a7a",
-            "c3": "#261448",
-            "neck": "#32185a",
-            "shine": "rgba(230, 220, 255, 0.48)",
-            "gem1": "#e9d5ff",
-            "gem2": "#c4b5fd",
-            "gem3": "#7c3aed",
-        },
+    """Inline SVG of a dark aubergine velvet tarot pouch with mystical embroidery."""
+    prefixes = {"love": "vlvL", "prosperity": "vlvP", "daily": "vlvD"}
+    emblems = {
+        "love": ("#f0d4bc", "rgba(240,196,180,0.22)", _love_embroidery),
+        "prosperity": ("#e8c56a", "rgba(232,197,106,0.20)", _prosperity_embroidery),
+        "daily": ("#e6c97a", "rgba(230,201,122,0.20)", _daily_embroidery),
     }
-    p = palettes[kind]
-    g = p["g"]
-    return f"""<svg class="pouch-svg" viewBox="0 0 120 148" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    sheens = {
+        "love": ("#6a2a58", "rgba(200,140,170,0.26)"),
+        "prosperity": ("#5a2858", "rgba(210,180,120,0.24)"),
+        "daily": ("#4a2470", "rgba(180,150,220,0.26)"),
+    }
+    g = prefixes[kind]
+    stroke, soft, emblem_fn = emblems[kind]
+    sheen_mid, sheen_hi = sheens[kind]
+    emblem = emblem_fn(stroke, soft)
+    ruffles = _ruffle_collar(g)
+    return f"""<svg class="pouch-svg" viewBox="0 0 140 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="{g}Vel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{p["c0"]}"/>
-      <stop offset="28%" stop-color="{p["c1"]}"/>
-      <stop offset="68%" stop-color="{p["c2"]}"/>
-      <stop offset="100%" stop-color="{p["c3"]}"/>
-    </linearGradient>
-    <linearGradient id="{g}Side" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="rgba(0,0,0,0.28)"/>
-      <stop offset="35%" stop-color="rgba(0,0,0,0)"/>
-      <stop offset="70%" stop-color="rgba(255,255,255,0.12)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,0.32)"/>
-    </linearGradient>
-    <radialGradient id="{g}Shine" cx="34%" cy="32%" r="58%">
-      <stop offset="0%" stop-color="{p["shine"]}"/>
-      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    <radialGradient id="{g}Back" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="rgba(92, 40, 130, 0.55)"/>
+      <stop offset="70%" stop-color="rgba(42, 14, 61, 0.18)"/>
+      <stop offset="100%" stop-color="rgba(42, 14, 61, 0)"/>
     </radialGradient>
-    <linearGradient id="{g}Gem" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{p["gem1"]}"/>
-      <stop offset="45%" stop-color="{p["gem2"]}"/>
-      <stop offset="100%" stop-color="{p["gem3"]}"/>
+    <linearGradient id="{g}Vel" x1="0.5" y1="0.18" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#4a1a68"/>
+      <stop offset="28%" stop-color="#3c1457"/>
+      <stop offset="62%" stop-color="#2a0e3d"/>
+      <stop offset="100%" stop-color="#1a0726"/>
+    </linearGradient>
+    <linearGradient id="{g}Fold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="rgba(0,0,0,0.48)"/>
+      <stop offset="16%" stop-color="rgba(0,0,0,0.14)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.06)"/>
+      <stop offset="84%" stop-color="rgba(0,0,0,0.16)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.5)"/>
+    </linearGradient>
+    <radialGradient id="{g}Shine" cx="48%" cy="46%" r="40%">
+      <stop offset="0%" stop-color="{sheen_hi}"/>
+      <stop offset="55%" stop-color="{sheen_mid}" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </radialGradient>
+    <linearGradient id="{g}Ruffle" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#7a4696"/>
+      <stop offset="45%" stop-color="#4a1e66"/>
+      <stop offset="100%" stop-color="#2c103f"/>
     </linearGradient>
     <linearGradient id="{g}Cord" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f8e7a8"/>
-      <stop offset="50%" stop-color="#d4a84b"/>
-      <stop offset="100%" stop-color="#a67c2e"/>
+      <stop offset="0%" stop-color="#e6d0a8"/>
+      <stop offset="35%" stop-color="#c4a0c8"/>
+      <stop offset="70%" stop-color="#8a628e"/>
+      <stop offset="100%" stop-color="#5a3060"/>
     </linearGradient>
-    <filter id="{g}Soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="0.25"/>
+    <filter id="{g}Glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <ellipse cx="60" cy="139" rx="30" ry="5.5" fill="rgba(0,0,0,0.38)"/>
-  <path d="M30 50 C27 56, 20 74, 23 104 C25 126, 40 134, 60 134 C80 134, 95 126, 97 104 C100 74, 93 56, 90 50 Z" fill="url(#{g}Vel)"/>
-  <path d="M30 50 C27 56, 20 74, 23 104 C25 126, 40 134, 60 134 C80 134, 95 126, 97 104 C100 74, 93 56, 90 50 Z" fill="url(#{g}Side)"/>
-  <path d="M38 62 C40 78, 42 100, 48 120 C44 110, 36 88, 38 62 Z" fill="url(#{g}Shine)"/>
-  <path class="pouch-shimmer" d="M34 58 C44 80, 50 108, 56 128 C48 108, 40 80, 34 58 Z" fill="rgba(255,255,255,0.18)"/>
-  <ellipse cx="60" cy="50" rx="33" ry="11" fill="{p["neck"]}"/>
-  <ellipse cx="60" cy="47.5" rx="31" ry="7.5" fill="{p["c3"]}"/>
-  <path d="M32 49 Q60 41 88 49" fill="none" stroke="url(#{g}Cord)" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M36 52 Q60 46 84 52" fill="none" stroke="url(#{g}Cord)" stroke-width="1.15" stroke-linecap="round" opacity="0.85"/>
-  <path d="M88 49 Q102 62 94 86" fill="none" stroke="url(#{g}Cord)" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="93.5" cy="88" r="2.6" fill="url(#{g}Cord)"/>
-  <path d="M93.5 90.5 L91.5 99 L93.5 97.2 L95.5 99 Z" fill="#d4a84b"/>
-  <g transform="translate(60,112)">
-    <polygon points="0,-11 8,-2 0,11 -8,-2" fill="url(#{g}Gem)" stroke="rgba(255,255,255,0.45)" stroke-width="0.5"/>
-    <polygon points="0,-11 8,-2 0,-1" fill="rgba(255,255,255,0.28)"/>
+
+  <ellipse cx="70" cy="102" rx="62" ry="66" fill="url(#{g}Back)"/>
+  <ellipse cx="70" cy="160" rx="34" ry="6" fill="rgba(0,0,0,0.45)"/>
+
+  <!-- thin satin/velvet cords looping out of the cinch and draping down both sides -->
+  <path d="M36 40 C18 48, 12 68, 14 92 C16 116, 18 136, 22 150" fill="none" stroke="url(#{g}Cord)" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M36 40 C18 48, 12 68, 14 92 C16 116, 18 136, 22 150" fill="none" stroke="rgba(230,208,168,0.35)" stroke-width="0.55" stroke-linecap="round"/>
+  <path d="M22 150 C19 156, 24 158, 26 154 C28 150, 24 148, 22 150" fill="url(#{g}Cord)" stroke="url(#{g}Cord)" stroke-width="0.6"/>
+  <path d="M104 40 C122 48, 128 68, 126 92 C124 116, 122 136, 118 150" fill="none" stroke="url(#{g}Cord)" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M104 40 C122 48, 128 68, 126 92 C124 116, 122 136, 118 150" fill="none" stroke="rgba(230,208,168,0.35)" stroke-width="0.55" stroke-linecap="round"/>
+  <path d="M118 150 C121 156, 116 158, 114 154 C112 150, 116 148, 118 150" fill="url(#{g}Cord)" stroke="url(#{g}Cord)" stroke-width="0.6"/>
+
+  <!-- slightly wide trapezoidal velvet body, gathered inward at the neck -->
+  <path d="M36 44 C22 54, 17 86, 20 122 C22 140, 38 151, 70 151 C102 151, 118 140, 120 122 C123 86, 118 54, 104 44 Z" fill="url(#{g}Vel)"/>
+  <path d="M36 44 C22 54, 17 86, 20 122 C22 140, 38 151, 70 151 C102 151, 118 140, 120 122 C123 86, 118 54, 104 44 Z" fill="url(#{g}Fold)"/>
+  <path d="M36 44 C22 54, 17 86, 20 122 C22 140, 38 151, 70 151 C102 151, 118 140, 120 122 C123 86, 118 54, 104 44 Z" fill="url(#{g}Shine)"/>
+  <!-- soft, irregular drapery shadows falling from the gathers (not hard ribs) -->
+  <path d="M46 45 C44 78, 43 108, 46 140 L50 140 C47 108, 48 78, 51 45 Z" fill="rgba(0,0,0,0.20)"/>
+  <path d="M90 45 C93 78, 94 108, 91 140 L87 140 C90 108, 89 78, 86 45 Z" fill="rgba(0,0,0,0.20)"/>
+  <path d="M58 44 C57 82, 56 112, 58 138 L61 138 C59 112, 60 82, 61 44 Z" fill="rgba(0,0,0,0.10)"/>
+  <path d="M82 44 C83 82, 84 112, 82 138 L79 138 C81 112, 80 82, 79 44 Z" fill="rgba(0,0,0,0.10)"/>
+  <path class="pouch-shimmer" d="M62 68 C66 96, 68 120, 70 140 C64 120, 58 94, 62 68 Z" fill="rgba(220,190,240,0.11)"/>
+  <path d="M36 44 C22 54, 17 86, 20 122 C22 140, 38 151, 70 151 C102 151, 118 140, 120 122 C123 86, 118 54, 104 44 Z" fill="none" stroke="rgba(214, 186, 140, 0.28)" stroke-width="0.7"/>
+
+  <g transform="translate(70 100)" filter="url(#{g}Glow)">
+    {emblem}
   </g>
+
+  <!-- cinched drawstring channel -->
+  <ellipse cx="70" cy="42.8" rx="35" ry="7.4" fill="#241034"/>
+  <path d="M36 42.5 Q70 36.2 104 42.5" fill="none" stroke="url(#{g}Cord)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M40 44.8 Q70 40 100 44.8" fill="none" stroke="url(#{g}Cord)" stroke-width="0.7" stroke-linecap="round" opacity="0.7"/>
+
+  {ruffles}
 </svg>"""
 
 
@@ -644,7 +806,11 @@ def build_velvet_pouches_html(lang: str) -> str:
             f'<button type="button" class="pouch-btn pouch-{key}" data-pouch="{key}" '
             f'aria-label="{label}">'
             f'<span class="pouch-art">{_pouch_svg(key)}'
-            f'<span class="sparks" aria-hidden="true"></span></span>'
+            f'<span class="pouch-light" aria-hidden="true">'
+            f'<span class="light-glow"></span>'
+            f'<span class="light-beam"></span>'
+            f'<span class="sparks"></span>'
+            f"</span></span>"
             f'<span class="pouch-name">{label}</span>'
             f"</button>"
         )
@@ -671,6 +837,7 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
   .pouches-wrap {{
     padding: 0.15rem 0.1rem 0.2rem;
+    overflow: visible;
   }}
   .pouches-title {{
     margin: 0 0 0.15rem 0;
@@ -684,7 +851,7 @@ def build_velvet_pouches_html(lang: str) -> str:
     text-shadow: 0 0 12px rgba(212, 175, 116, 0.35);
   }}
   .pouches-hint {{
-    margin: 0 0 0.55rem 0;
+    margin: 0 0 0.35rem 0;
     text-align: center;
     font-size: 0.98rem;
     font-style: italic;
@@ -696,6 +863,8 @@ def build_velvet_pouches_html(lang: str) -> str:
     align-items: flex-end;
     justify-content: space-between;
     gap: 0.35rem;
+    padding-top: 0.35rem;
+    overflow: visible;
   }}
   .pouch-btn {{
     flex: 1 1 0;
@@ -709,34 +878,36 @@ def build_velvet_pouches_html(lang: str) -> str:
     appearance: none;
     -webkit-appearance: none;
     touch-action: manipulation;
+    overflow: visible;
   }}
   .pouch-art {{
     position: relative;
     display: block;
     width: 100%;
-    max-width: 118px;
+    max-width: 124px;
     margin: 0 auto;
+    overflow: visible;
   }}
   .pouch-svg {{
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-    filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.28));
-    transition: transform 0.28s ease, filter 0.28s ease;
-    animation: pouch-idle 4.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(120, 70, 170, 0.35));
+    transform-origin: 50% 70%;
+    animation: pouch-idle 4.8s ease-in-out infinite;
+    will-change: transform;
   }}
   .pouch-love .pouch-svg {{ animation-delay: 0s; }}
   .pouch-prosperity .pouch-svg {{ animation-delay: 0.4s; }}
   .pouch-daily .pouch-svg {{ animation-delay: 0.8s; }}
   .pouch-shimmer {{
-    opacity: 0.2;
+    opacity: 0.7;
     animation: velvet-gleam 3.8s ease-in-out infinite;
   }}
   .pouch-btn:hover .pouch-svg,
   .pouch-btn:focus-visible .pouch-svg {{
-    transform: translateY(-3px) scale(1.04);
-    filter: drop-shadow(0 0 12px rgba(248, 231, 168, 0.45));
+    filter: drop-shadow(0 0 14px rgba(248, 231, 168, 0.45));
   }}
   .pouch-btn:focus-visible {{
     outline: 1px solid rgba(212, 175, 116, 0.65);
@@ -744,11 +915,11 @@ def build_velvet_pouches_html(lang: str) -> str:
     border-radius: 16px;
   }}
   .pouch-btn.is-drawing .pouch-svg {{
-    animation: pouch-press 0.55s ease;
+    animation: pouch-awaken 0.7s ease-out;
   }}
   .pouch-name {{
     display: block;
-    margin-top: 0.12rem;
+    margin-top: 0.08rem;
     font-family: Cinzel, "Palatino Linotype", Palatino, serif;
     font-size: clamp(0.62rem, 3.1vw, 0.78rem);
     font-weight: 600;
@@ -757,15 +928,64 @@ def build_velvet_pouches_html(lang: str) -> str:
     text-align: center;
     color: #f0e7ff;
   }}
+  .pouch-light {{
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    z-index: 4;
+  }}
+  .light-beam {{
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 26px;
+    height: 46%;
+    margin-left: -13px;
+    border-radius: 50% 50% 40% 40%;
+    background: linear-gradient(to top,
+      rgba(248, 231, 168, 0.0) 0%,
+      rgba(248, 231, 168, 0.95) 14%,
+      rgba(232, 200, 255, 0.7) 48%,
+      rgba(255, 255, 255, 0) 100%);
+    filter: blur(0.6px);
+    opacity: 0;
+    transform: scaleY(0.15) scaleX(0.7);
+    transform-origin: 50% 42%;
+    will-change: transform, opacity;
+  }}
+  .light-glow {{
+    position: absolute;
+    left: 50%;
+    top: 16%;
+    width: 58px;
+    height: 58px;
+    margin-left: -29px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      rgba(248, 231, 168, 0.95) 0%,
+      rgba(210, 170, 255, 0.45) 36%,
+      rgba(139, 92, 246, 0) 70%);
+    opacity: 0;
+    transform: scale(0.25);
+    will-change: transform, opacity;
+  }}
+  .pouch-btn.is-drawing .light-beam {{
+    animation: light-rise 0.9s ease-out forwards;
+  }}
+  .pouch-btn.is-drawing .light-glow {{
+    animation: light-bloom 0.9s ease-out forwards;
+  }}
   .sparks {{
     pointer-events: none;
     position: absolute;
     inset: 0;
+    overflow: visible;
   }}
   .spark {{
     position: absolute;
     left: 50%;
-    top: 42%;
+    top: 20%;
     width: 5px;
     height: 5px;
     margin: -2px;
@@ -773,20 +993,11 @@ def build_velvet_pouches_html(lang: str) -> str:
     background: #fff8dc;
     box-shadow: 0 0 6px #fde68a, 0 0 10px #d8b4fe;
     opacity: 0;
+    will-change: transform, opacity;
   }}
   .pouch-btn.is-drawing .spark {{
-    animation: spark-fly 0.72s ease-out forwards;
+    animation: spark-fly 0.85s ease-out forwards;
   }}
-  .spark:nth-child(1) {{ --dx: -28px; --dy: -36px; animation-delay: 0s; }}
-  .spark:nth-child(2) {{ --dx: 8px; --dy: -42px; background: #e9d5ff; animation-delay: 0.04s; }}
-  .spark:nth-child(3) {{ --dx: 32px; --dy: -30px; background: #fde68a; animation-delay: 0.08s; }}
-  .spark:nth-child(4) {{ --dx: -36px; --dy: -8px; background: #f9a8d4; animation-delay: 0.05s; }}
-  .spark:nth-child(5) {{ --dx: 38px; --dy: -6px; animation-delay: 0.1s; }}
-  .spark:nth-child(6) {{ --dx: -18px; --dy: 22px; background: #c4b5fd; animation-delay: 0.07s; }}
-  .spark:nth-child(7) {{ --dx: 22px; --dy: 20px; background: #fde68a; animation-delay: 0.12s; }}
-  .spark:nth-child(8) {{ --dx: 0px; --dy: -50px; animation-delay: 0.02s; }}
-  .spark:nth-child(9) {{ --dx: -42px; --dy: 8px; background: #67e8f9; animation-delay: 0.11s; }}
-  .spark:nth-child(10) {{ --dx: 40px; --dy: 12px; background: #f9a8d4; animation-delay: 0.09s; }}
   .pouch-card {{
     min-height: 7.4rem;
     margin-top: 0.7rem;
@@ -797,12 +1008,10 @@ def build_velvet_pouches_html(lang: str) -> str:
       linear-gradient(180deg, rgba(36, 24, 72, 0.55), rgba(12, 8, 28, 0.35));
     box-shadow: 0 0 18px rgba(139, 92, 246, 0.12);
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    transform: translateY(10px);
   }}
-  .pouch-card.is-open {{
-    opacity: 1;
-    transform: translateY(0);
+  .pouch-card.is-unveiling {{
+    animation: card-unveil 0.52s ease-out 0.36s both;
   }}
   .pouch-card.is-love {{
     border-color: rgba(244, 180, 200, 0.45);
@@ -844,17 +1053,33 @@ def build_velvet_pouches_html(lang: str) -> str:
     50% {{ transform: translateY(-3px); }}
   }}
   @keyframes velvet-gleam {{
-    0%, 100% {{ opacity: 0.12; }}
-    50% {{ opacity: 0.42; }}
+    0%, 100% {{ opacity: 0.35; }}
+    50% {{ opacity: 0.85; }}
   }}
-  @keyframes pouch-press {{
-    0% {{ transform: scale(1); }}
-    35% {{ transform: scale(0.94) translateY(2px); }}
-    100% {{ transform: scale(1) translateY(0); }}
+  @keyframes pouch-awaken {{
+    0% {{ transform: rotate(0deg) scale(1); }}
+    18% {{ transform: rotate(-2deg) scale(1.04); }}
+    38% {{ transform: rotate(1.8deg) scale(1.055); }}
+    62% {{ transform: rotate(-0.8deg) scale(1.02); }}
+    100% {{ transform: rotate(0deg) scale(1); }}
+  }}
+  @keyframes light-rise {{
+    0% {{ opacity: 0; transform: scaleY(0.18) scaleX(0.65); }}
+    28% {{ opacity: 1; transform: scaleY(1) scaleX(1); }}
+    100% {{ opacity: 0; transform: translateY(-18px) scaleY(1.35) scaleX(0.8); }}
+  }}
+  @keyframes light-bloom {{
+    0% {{ opacity: 0; transform: scale(0.25) translateY(8px); }}
+    30% {{ opacity: 1; transform: scale(1) translateY(-6px); }}
+    100% {{ opacity: 0; transform: scale(1.3) translateY(-18px); }}
   }}
   @keyframes spark-fly {{
     0% {{ opacity: 1; transform: translate(0, 0) scale(1); }}
     100% {{ opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.15); }}
+  }}
+  @keyframes card-unveil {{
+    0% {{ opacity: 0; transform: translateY(12px); }}
+    100% {{ opacity: 1; transform: translateY(0); }}
   }}
   @media (max-width: 360px) {{
     .pouches-title {{ font-size: 0.76rem; letter-spacing: 0.08em; }}
@@ -863,10 +1088,18 @@ def build_velvet_pouches_html(lang: str) -> str:
     .pouch-card {{ min-height: 7.8rem; padding: 0.75rem 0.8rem; }}
   }}
   @media (prefers-reduced-motion: reduce) {{
-    .pouch-svg, .pouch-shimmer, .pouch-btn.is-drawing .pouch-svg, .pouch-btn.is-drawing .spark {{
+    .pouch-svg, .pouch-shimmer,
+    .pouch-btn.is-drawing .pouch-svg,
+    .pouch-btn.is-drawing .light-beam,
+    .pouch-btn.is-drawing .light-glow,
+    .pouch-btn.is-drawing .spark,
+    .pouch-card.is-unveiling {{
       animation: none !important;
     }}
-    .pouch-card {{ transition: none; }}
+    .pouch-card.is-unveiling, .pouch-card.is-open {{
+      opacity: 1 !important;
+      transform: none !important;
+    }}
     .spark {{ display: none; }}
   }}
 </style>
@@ -910,29 +1143,41 @@ def build_velvet_pouches_html(lang: str) -> str:
       if (!sparks) return;
       sparks.innerHTML = "";
       if (reduce) return;
-      for (var i = 0; i < 10; i++) {{
+      for (var i = 0; i < 14; i++) {{
         var s = document.createElement("span");
         s.className = "spark";
+        var angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.5;
+        var dist = 26 + Math.random() * 40;
+        s.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(1) + "px");
+        s.style.setProperty("--dy", (Math.sin(angle) * dist).toFixed(1) + "px");
+        s.style.animationDelay = (Math.random() * 0.14) + "s";
+        var tone = ["#fff8dc", "#fde68a", "#e9d5ff", "#f9a8d4"][i % 4];
+        s.style.background = tone;
         sparks.appendChild(s);
       }}
+    }}
+
+    function restartDraw(btn) {{
+      btn.classList.remove("is-drawing");
+      void btn.offsetWidth;
+      burst(btn);
+      btn.classList.add("is-drawing");
     }}
 
     function reveal(btn, category) {{
       var msg = pick(category);
       if (!msg) return;
       document.querySelectorAll(".pouch-btn").forEach(function (el) {{
-        el.classList.remove("is-drawing");
+        if (el !== btn) el.classList.remove("is-drawing");
       }});
-      void btn.offsetWidth;
-      burst(btn);
-      btn.classList.add("is-drawing");
       card.hidden = false;
-      card.classList.remove("is-open", "is-love", "is-prosperity", "is-daily");
+      card.classList.remove("is-open", "is-unveiling", "is-love", "is-prosperity", "is-daily");
       void card.offsetWidth;
-      card.classList.add("is-open", "is-" + category);
+      restartDraw(btn);
       stoneEl.textContent = msg.stone || "";
       textEl.textContent = msg.text || "";
       againEl.textContent = DATA.hint_again || "";
+      card.classList.add("is-unveiling", "is-open", "is-" + category);
     }}
 
     document.querySelectorAll(".pouch-btn").forEach(function (btn) {{
