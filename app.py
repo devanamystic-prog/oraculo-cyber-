@@ -1771,15 +1771,28 @@ CRYSTAL_RESONATE_JS = r"""
     markResonate(e);
   }
 
+  if (card._veilCleanup) {
+    try { card._veilCleanup(); } catch (e) {}
+  }
+
   card.addEventListener("pointerdown", markResonate, { passive: true });
   card.addEventListener("touchstart", maybeResonate, { passive: true });
   card.addEventListener("click", maybeResonate, { passive: true });
 
+  var ro = null;
   if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(function () { resize(); }).observe(card);
+    ro = new ResizeObserver(function () { resize(); });
+    ro.observe(card);
   } else {
     window.addEventListener("resize", resize, { passive: true });
   }
+  card._veilCleanup = function () {
+    card.removeEventListener("pointerdown", markResonate);
+    card.removeEventListener("touchstart", maybeResonate);
+    card.removeEventListener("click", maybeResonate);
+    if (ro) ro.disconnect();
+    else window.removeEventListener("resize", resize);
+  };
 
   resize();
   var seq = parseSeq();
@@ -1907,7 +1920,7 @@ def render_crystal_picker(t: dict, lang: str) -> str:
     try:
         js = CRYSTAL_RESONATE_JS.replace("__PALETTES__", _glitter_palettes_js())
         st.html(
-            f'<script type="text/javascript">{js}</script>',
+            f'<script type="text/javascript">/* seq:{seq}:{active_key} */\n{js}</script>',
             unsafe_allow_javascript=True,
         )
     except TypeError:
