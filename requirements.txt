@@ -1,3 +1,4 @@
+# Limites inferiores (nao fixar versoes exatas: o Python do Streamlit Cloud pode ser 3.10).
 streamlit>=1.52.0
 google-genai>=1.56.0
-Pillow>=10.0.0
+Pillow>=10.2.0
