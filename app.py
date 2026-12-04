@@ -196,6 +196,20 @@ TRANSLATIONS: dict[str, dict] = {
         "pouch_title": "As Bolsinhas do Véu",
         "pouch_hint": "Toque uma bolsinha de veludo e receba o recado de hoje ✧",
         "pouch_again": "Toque de novo para outra mensagem",
+        "hub_enter_desc": "Sua leitura completa com o Oráculo, guiada pelo cristal que você escolher.",
+        "hub_litho_button": "🔮 Litomancia",
+        "hub_litho_desc": "Conheça a arte de ler pedras e lance três cristais para o seu tema.",
+        "hub_daily_button": "💜 Recado Diário do Véu",
+        "hub_daily_desc": "Escolha uma bolsinha de veludo e receba o recado de hoje.",
+        "daily_title": "Recado Diário do Véu",
+        "daily_intro": "Três bolsinhas de veludo guardam um recado para o seu dia. Toque na que mais te chama.",
+        "litho_title": "Litomancia",
+        "litho_paragraphs": [
+            "Litomancia vem do grego lithos, “pedra”, e manteia, “adivinhação”: a arte de ouvir mensagens nas pedras e nos cristais. Ela pode ser feita com uma única pedra que “responde”, com algumas sorteadas ou com um punhado lançado sobre uma superfície, e cada pedra traz o seu simbolismo para ajudar você a olhar para dentro.",
+            "A história é mais lenda do que registro. Um poema grego da Antiguidade tardia, os Lithika atribuídos a Orfeu, conta que o profeta troiano Heleno consultava uma pedra que falava e, assim, teria previsto a queda de Troia; um relato bizantino fala de um médico, Eusébio, que carregava uma pedra oracular. Há registros mais sólidos de práticas vizinhas: pedrinhas sorteadas em santuários gregos (talvez também em Delfos) e, na antiga Assíria, uma pedra branca e uma preta para respostas de sim ou não. Que impérios tenham sido guiados pela litomancia, porém, nenhuma fonte confiável confirma: é uma história bonita que o tempo foi contando.",
+            "Hoje a litomancia é uma prática simbólica e contemplativa: não prevê o futuro, convida a escutar. Escolha um tema, lance três pedras e receba cada uma como um espelho gentil para o seu momento.",
+        ],
+        "litho_reading_title": "Lance as suas três pedras",
         "pouches": {
             "love": "Amor",
             "prosperity": "Prosperidade",
@@ -346,6 +360,20 @@ TRANSLATIONS: dict[str, dict] = {
         "pouch_title": "The Veil's Velvet Pouches",
         "pouch_hint": "Touch a velvet pouch and receive today's message ✧",
         "pouch_again": "Touch again for another message",
+        "hub_enter_desc": "Your full reading with the Oracle, guided by the crystal you choose.",
+        "hub_litho_button": "🔮 Lithomancy",
+        "hub_litho_desc": "Discover the art of reading stones and cast three crystals for your theme.",
+        "hub_daily_button": "💜 Daily Message of the Veil",
+        "hub_daily_desc": "Choose a velvet pouch and receive today's message.",
+        "daily_title": "Daily Message of the Veil",
+        "daily_intro": "Three velvet pouches hold a message for your day. Touch the one that calls to you.",
+        "litho_title": "Lithomancy",
+        "litho_paragraphs": [
+            "Lithomancy comes from the Greek lithos, “stone”, and manteia, “divination”: the art of listening for messages in stones and crystals. It can be done with a single stone that “answers”, with a few drawn at random, or with a handful cast onto a surface, and each stone brings its own symbolism to help you look within.",
+            "Its history is more legend than record. A Greek poem from late antiquity, the Lithika attributed to Orpheus, tells how the Trojan seer Helenus consulted a speaking stone and thereby foresaw the fall of Troy; a Byzantine account tells of a physician, Eusebius, who carried an oracular stone. There are firmer records of neighboring practices: pebbles drawn as lots in Greek sanctuaries (perhaps at Delphi too) and, in ancient Assyria, a white and a black stone for yes-or-no answers. That empires were ever guided by lithomancy, however, no reliable source confirms: it is a beautiful story that time kept telling.",
+            "Today lithomancy is a symbolic, contemplative practice: it does not predict the future, it invites you to listen. Choose a theme, cast three stones, and receive each one as a gentle mirror for your moment.",
+        ],
+        "litho_reading_title": "Cast your three stones",
         "pouches": {
             "love": "Love",
             "prosperity": "Prosperity",
@@ -824,7 +852,6 @@ def build_velvet_pouches_html(lang: str) -> str:
 <title>{title}</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
-  :root {{ color-scheme: dark; }}
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0;
@@ -836,7 +863,8 @@ def build_velvet_pouches_html(lang: str) -> str:
     -webkit-tap-highlight-color: transparent;
   }}
   .pouches-wrap {{
-    padding: 0.15rem 0.1rem 0.2rem;
+    display: flow-root;
+    padding: 0.15rem 0.1rem 0.3rem;
     overflow: visible;
   }}
   .pouches-title {{
@@ -860,10 +888,10 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
   .pouch-row {{
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.35rem;
-    padding-top: 0.35rem;
+    padding-top: 1.1rem;
     overflow: visible;
   }}
   .pouch-btn {{
@@ -919,6 +947,7 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
   .pouch-name {{
     display: block;
+    min-height: 2.5em;
     margin-top: 0.08rem;
     font-family: Cinzel, "Palatino Linotype", Palatino, serif;
     font-size: clamp(0.62rem, 3.1vw, 0.78rem);
@@ -999,8 +1028,8 @@ def build_velvet_pouches_html(lang: str) -> str:
     animation: spark-fly 0.85s ease-out forwards;
   }}
   .pouch-card {{
-    min-height: 7.4rem;
-    margin-top: 0.7rem;
+    min-height: 0;
+    margin-top: 0.5rem;
     padding: 0.85rem 0.95rem 0.8rem;
     border-radius: 16px;
     border: 1px solid rgba(212, 175, 116, 0.28);
@@ -1104,8 +1133,7 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
 </style>
 <body>
-  <div class="pouches-wrap">
-    <h2 class="pouches-title">{title}</h2>
+  <div class="pouches-wrap fit-wrap">
     <p class="pouches-hint">{hint}</p>
     <div class="pouch-row">
       {"".join(pouches_markup)}
@@ -1187,6 +1215,7 @@ def build_velvet_pouches_html(lang: str) -> str:
     }});
   }})();
   </script>
+  <script>{AUTO_HEIGHT_JS}</script>
 </body>
 </html>"""
 
@@ -1197,9 +1226,558 @@ def render_velvet_pouches(lang: str) -> None:
     with st.container(key="velvet_pouches"):
         # st.iframe is the Streamlit 1.68+ replacement for st.components.v1.html.
         if hasattr(st, "iframe"):
-            st.iframe(html, height=VELVET_POUCHES_HEIGHT_PX, width="stretch")
+            st.iframe(html, height="content", width="stretch")
         else:
             components.html(html, height=VELVET_POUCHES_HEIGHT_PX, scrolling=False)
+
+# ==================== LITOMANCIA / LITHOMANCY ====================
+LITHO_THEME_KEYS = ("love", "prosperity", "guidance")
+LITHO_STONE_COUNT = 3
+
+# Fit the iframe to its content (same-origin iframe). Falls back silently when blocked.
+AUTO_HEIGHT_JS = r"""
+(function () {
+  var wrap = document.querySelector(".fit-wrap");
+  if (!wrap) return;
+  var last = 0;
+  function fit() {
+    var h = Math.ceil(wrap.getBoundingClientRect().height) + 2;
+    if (!h || Math.abs(h - last) < 2) return;
+    last = h;
+    try {
+      var fe = window.frameElement;
+      if (fe) { fe.style.height = h + "px"; fe.setAttribute("height", String(h)); }
+    } catch (e) {}
+  }
+  window.addEventListener("load", fit);
+  window.addEventListener("resize", fit);
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(wrap); }
+  fit();
+  setTimeout(fit, 250);
+  setTimeout(fit, 1200);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+})();
+"""
+
+# Each stone: key, (light, mid, dark) colors, and per-language
+# (name, traditional symbolism, love line, prosperity line, guidance line).
+# Symbolism is traditional crystal lore, phrased as association — never as fact.
+_LITHO_STONE_DATA = (
+    ("rose_quartz", ("#fbd5e0", "#f0a6c0", "#c26a8e"),
+     ("Quartzo Rosa", "Tradicionalmente ligada ao amor gentil, à ternura e ao acolhimento de si.",
+      "Ternura chegando devagar: deixe o afeto entrar sem pedir provas.",
+      "Trabalhe com carinho pelo que faz; o cuidado vira valor.",
+      "Seja gentil consigo antes de decidir; a doçura também orienta."),
+     ("Rose Quartz", "Traditionally linked to gentle love, tenderness, and self-compassion.",
+      "Tenderness arriving slowly: let affection in without asking for proof.",
+      "Work with care for what you do; care becomes value.",
+      "Be kind to yourself before deciding; sweetness guides too.")),
+    ("amethyst", ("#e5d0ff", "#a97be8", "#5b2f9c"),
+     ("Ametista", "Associada à calma, à intuição e à clareza interior.",
+      "Escute o que o coração sabe em silêncio antes de responder.",
+      "Acalme a pressa com o dinheiro; a clareza vem antes do próximo passo.",
+      "Um instante de quietude mostra o que realmente importa agora."),
+     ("Amethyst", "Associated with calm, intuition, and inner clarity.",
+      "Listen to what the heart knows in silence before you answer.",
+      "Soften the rush around money; clarity comes before the next step.",
+      "A moment of stillness shows what truly matters right now.")),
+    ("citrine", ("#fff0a8", "#f2c14a", "#b97a10"),
+     ("Citrino", "Ligado à abundância, à alegria e à confiança em si.",
+      "Há alegria disponível no vínculo; permita-se rir e receber.",
+      "Confie no seu valor e peça o que é justo pelo que oferece.",
+      "Deixe a confiança iluminar a escolha; você já tem luz suficiente."),
+     ("Citrine", "Linked to abundance, joy, and self-confidence.",
+      "There is joy available in the bond; allow yourself to laugh and receive.",
+      "Trust your worth and ask for what is fair for what you offer.",
+      "Let confidence light the choice; you already have enough light.")),
+    ("tigers_eye", ("#f0c878", "#b9772a", "#5a3410"),
+     ("Olho de Tigre", "Associado à coragem, ao foco e à firmeza para agir.",
+      "Coragem para dizer o que sente, com firmeza e sem dureza.",
+      "Foco no essencial: um passo firme vale mais que mil planos.",
+      "Encare o que trava com os pés no chão; a coragem é prática."),
+     ("Tiger's Eye", "Associated with courage, focus, and steadiness to act.",
+      "Courage to say what you feel, with firmness and without harshness.",
+      "Focus on the essential: one steady step is worth a thousand plans.",
+      "Face what blocks you with your feet on the ground; courage is practical.")),
+    ("moonstone", ("#f4f6ff", "#c7d2ee", "#8090b8"),
+     ("Pedra da Lua", "Ligada aos ciclos, à intuição e à sensibilidade.",
+      "Respeite o ritmo do vínculo; aproximação e distância têm seus ciclos.",
+      "Observe o ciclo: há tempo de plantar e tempo de colher.",
+      "Confie na maré do tempo; nem toda resposta chega apressada."),
+     ("Moonstone", "Linked to cycles, intuition, and sensitivity.",
+      "Respect the rhythm of the bond; closeness and distance have their cycles.",
+      "Watch the cycle: there is a time to plant and a time to harvest.",
+      "Trust the tide of time; not every answer arrives in a hurry.")),
+    ("obsidian", ("#6b6478", "#2c2838", "#0c0a14"),
+     ("Obsidiana", "Associada à proteção, à verdade e ao ato de soltar.",
+      "Olhe com honestidade o que pesa e solte o que já cumpriu seu papel.",
+      "Corte o que drena seus recursos e proteja o que sustenta você.",
+      "A verdade simples basta; nomear o difícil já liberta."),
+     ("Obsidian", "Associated with protection, truth, and letting go.",
+      "Look honestly at what feels heavy and release what has served its purpose.",
+      "Cut what drains your resources and protect what sustains you.",
+      "A simple truth is enough; naming what is hard already frees you.")),
+    ("jade", ("#b6e8c4", "#4fa877", "#1f6045"),
+     ("Jade", "Tradicionalmente ligado ao equilíbrio, à harmonia e à prosperidade serena.",
+      "Harmonia crescendo aos poucos: cultive o vínculo com constância.",
+      "Prosperidade calma: cuide do que já cresce, sem pressa nem excesso.",
+      "Procure o equilíbrio entre fazer e descansar; ambos fazem parte."),
+     ("Jade", "Traditionally linked to balance, harmony, and serene prosperity.",
+      "Harmony growing little by little: tend the bond with constancy.",
+      "Calm prosperity: care for what already grows, without haste or excess.",
+      "Seek balance between doing and resting; both are part of the way.")),
+    ("labradorite", ("#a8c4d8", "#4f6f94", "#1f2f50"),
+     ("Labradorita", "Associada à transformação, ao mistério e à percepção sutil.",
+      "Algo se transforma entre vocês; observe os sinais sutis sem forçar.",
+      "Uma mudança de rumo pode revelar caminhos que você ainda não via.",
+      "Um insight pode chegar de lado; deixe-se surpreender pelo inesperado."),
+     ("Labradorite", "Associated with transformation, mystery, and subtle perception.",
+      "Something is transforming between you; notice the subtle signs without forcing.",
+      "A change of course may reveal paths you could not yet see.",
+      "An insight may arrive from the side; let the unexpected surprise you.")),
+    ("black_tourmaline", ("#6a6a7a", "#26262e", "#08080c"),
+     ("Turmalina Negra", "Ligada à proteção e ao enraizamento.",
+      "Proteja o coração com limites claros; assim o afeto fica mais livre.",
+      "Enraíze suas bases e proteja sua energia antes de expandir.",
+      "Volte ao chão: o que te protege hoje também te sustenta."),
+     ("Black Tourmaline", "Linked to protection and grounding.",
+      "Protect your heart with clear boundaries; that is how affection grows freer.",
+      "Root your foundations and protect your energy before expanding.",
+      "Return to the ground: what protects you today also sustains you.")),
+    ("aventurine", ("#c4efc8", "#6fbf7b", "#2d7a45"),
+     ("Aventurina Verde", "Associada à sorte, às oportunidades e aos recomeços.",
+      "Um novo começo pode surgir com leveza; deixe a porta aberta para a boa surpresa.",
+      "Uma oportunidade pode estar perto; mantenha a atenção desperta.",
+      "Há sorte nos recomeços; um pequeno passo novo abre o caminho."),
+     ("Green Aventurine", "Associated with luck, opportunity, and fresh starts.",
+      "A new beginning may arrive lightly; leave the door open to a pleasant surprise.",
+      "An opportunity may be near; keep your attention awake.",
+      "There is luck in fresh starts; one small new step opens the way.")),
+    ("lapis", ("#8fa8f0", "#3a55c0", "#16246a"),
+     ("Lápis-lazúli", "Ligado à verdade, à sabedoria e à expressão autêntica.",
+      "Fale com verdade e escute com a mesma abertura; a honestidade aproxima.",
+      "Confie na sua sabedoria e expresse seu valor com clareza.",
+      "Sua voz autêntica já sabe o caminho; deixe-a falar."),
+     ("Lapis Lazuli", "Linked to truth, wisdom, and authentic expression.",
+      "Speak with truth and listen with the same openness; honesty draws closer.",
+      "Trust your wisdom and express your value clearly.",
+      "Your authentic voice already knows the way; let it speak.")),
+    ("carnelian", ("#ffc9a0", "#e8743c", "#a02e10"),
+     ("Cornalina", "Associada à vitalidade, à coragem e ao impulso de agir.",
+      "Há calor e vitalidade pedindo expressão; viva o encontro com presença.",
+      "Hora de agir: transforme a ideia em um passo concreto.",
+      "Use sua energia com intenção; a coragem de agora move o resto."),
+     ("Carnelian", "Associated with vitality, courage, and the drive to act.",
+      "Warmth and vitality are asking for expression; live the encounter with presence.",
+      "Time to act: turn the idea into one concrete step.",
+      "Use your energy with intention; today's courage moves the rest.")),
+    ("clear_quartz", ("#ffffff", "#dce8f4", "#9bb0c8"),
+     ("Quartzo Cristal", "Ligado à clareza, à amplificação de intenções e ao recomeço limpo.",
+      "Clareza sobre o que você deseja deixa o vínculo mais leve e sincero.",
+      "Defina uma intenção clara; o foco amplifica o seu esforço.",
+      "Limpe o ruído e escolha uma intenção só; o dia se organiza."),
+     ("Clear Quartz", "Linked to clarity, amplified intention, and a clean fresh start.",
+      "Clarity about what you desire makes the bond lighter and more sincere.",
+      "Set one clear intention; focus amplifies your effort.",
+      "Clear the noise and choose a single intention; the day arranges itself.")),
+    ("sodalite", ("#a8b8f0", "#4a62b8", "#1c2a70"),
+     ("Sodalita", "Associada à serenidade da razão e à comunicação honesta.",
+      "Converse com serenidade; a razão calma ajuda o coração a ser ouvido.",
+      "Organize as ideias com calma; decisões claras sustentam bons resultados.",
+      "Pense com serenidade e diga com honestidade; a clareza acalma."),
+     ("Sodalite", "Associated with the calm of reason and honest communication.",
+      "Speak with serenity; calm reason helps the heart be heard.",
+      "Organize your ideas calmly; clear decisions sustain good results.",
+      "Think with serenity and speak honestly; clarity soothes.")),
+    ("garnet", ("#f08090", "#b01830", "#5a0818"),
+     ("Granada", "Ligada à paixão, à constância e à lealdade.",
+      "Paixão com constância: o fogo dura quando é cuidado com lealdade.",
+      "Persistência e compromisso fazem seu projeto ganhar corpo.",
+      "Mantenha-se fiel ao que importa; a constância é sua força agora."),
+     ("Garnet", "Linked to passion, constancy, and loyalty.",
+      "Passion with constancy: the fire lasts when tended with loyalty.",
+      "Persistence and commitment give your project body.",
+      "Stay true to what matters; constancy is your strength now.")),
+    ("aquamarine", ("#d0f4f4", "#7cd0d8", "#2e8aa0"),
+     ("Água-marinha", "Associada à calma, à fluidez e à comunicação gentil.",
+      "Deixe a conversa fluir com leveza; a calma abre espaço para o afeto.",
+      "Fluidez ajuda: adapte-se com calma e comunique com gentileza.",
+      "Respire fundo e deixe fluir; a calma é uma forma de avançar."),
+     ("Aquamarine", "Associated with calm, flow, and gentle communication.",
+      "Let the conversation flow lightly; calm makes room for affection.",
+      "Flow helps: adapt calmly and communicate with kindness.",
+      "Breathe deeply and let it flow; calm is a way of moving forward.")),
+)
+
+
+def _build_litho_stones() -> list[dict]:
+    stones = []
+    for key, colors, pt, en in _LITHO_STONE_DATA:
+        entry = {"key": key, "colors": list(colors)}
+        for lang, row in (("pt", pt), ("en", en)):
+            entry[lang] = {
+                "name": row[0],
+                "meaning": row[1],
+                "love": row[2],
+                "prosperity": row[3],
+                "guidance": row[4],
+            }
+        stones.append(entry)
+    return stones
+
+
+LITHOMANCY_STONES: list[dict] = _build_litho_stones()
+
+LITHOMANCY_UI: dict[str, dict] = {
+    "pt": {
+        "theme_label": "Escolha o tema da sua leitura",
+        "themes": {"love": "Amor", "prosperity": "Prosperidade", "guidance": "Caminho"},
+        "positions": {
+            "love": ["Passado", "Presente", "Caminho"],
+            "prosperity": ["Passado", "Presente", "Caminho"],
+            "guidance": ["Situação", "Desafio", "Conselho"],
+        },
+        "cast": "✦ Lançar as pedras",
+        "recast": "↺ Lançar novamente",
+        "meaning_label": "Simbolismo tradicional",
+        "note": "Leitura simbólica e contemplativa: um espelho gentil, não uma previsão.",
+        "closings": {
+            "love": [
+                "Que o amor que você oferece volte a você na mesma medida de verdade.",
+                "Cuide do coração como quem cuida de uma chama: com calma e presença.",
+                "O afeto que permanece começa na forma como você se trata.",
+                "Confie no ritmo do seu coração; ele conhece o caminho.",
+            ],
+            "prosperity": [
+                "Que o seu esforço silencioso encontre portas abertas.",
+                "Cultive com paciência: o que é bem cuidado floresce no tempo certo.",
+                "Valor se constrói com constância e se reconhece com gratidão.",
+                "Dê o próximo passo com os pés no chão e o olhar firme.",
+            ],
+            "guidance": [
+                "Leve consigo uma só intenção clara e deixe o resto se ajeitar.",
+                "A resposta costuma chegar quando a mente se aquieta.",
+                "Confie no tempo entre a pergunta e a resposta.",
+                "Você já carrega mais luz do que imagina.",
+            ],
+        },
+    },
+    "en": {
+        "theme_label": "Choose the theme of your reading",
+        "themes": {"love": "Love", "prosperity": "Prosperity", "guidance": "Path"},
+        "positions": {
+            "love": ["Past", "Present", "Path"],
+            "prosperity": ["Past", "Present", "Path"],
+            "guidance": ["Situation", "Challenge", "Counsel"],
+        },
+        "cast": "✦ Cast the stones",
+        "recast": "↺ Cast again",
+        "meaning_label": "Traditional symbolism",
+        "note": "A symbolic, contemplative reading: a gentle mirror, not a prediction.",
+        "closings": {
+            "love": [
+                "May the love you offer return to you in the same measure of truth.",
+                "Tend your heart as you would a flame: with calm and presence.",
+                "The affection that stays begins in the way you treat yourself.",
+                "Trust the rhythm of your heart; it knows the way.",
+            ],
+            "prosperity": [
+                "May your quiet effort find open doors.",
+                "Cultivate with patience: what is well tended blooms in its own time.",
+                "Value is built with constancy and recognized with gratitude.",
+                "Take the next step with your feet on the ground and a steady gaze.",
+            ],
+            "guidance": [
+                "Carry one clear intention with you and let the rest settle.",
+                "The answer often arrives when the mind grows still.",
+                "Trust the time between the question and the answer.",
+                "You already carry more light than you imagine.",
+            ],
+        },
+    },
+}
+
+
+def get_litho_stones(lang: str) -> list[dict]:
+    """Return stones with the language block flattened (name, meaning, themed lines)."""
+    safe_lang = lang if lang in LITHOMANCY_UI else "pt"
+    return [
+        {"key": s["key"], "colors": s["colors"], **s[safe_lang]} for s in LITHOMANCY_STONES
+    ]
+
+
+def draw_litho_stones(
+    count: int = LITHO_STONE_COUNT,
+    previous: tuple[str, ...] | None = None,
+    rng: random.Random | None = None,
+) -> list[str]:
+    """Pick `count` distinct stone keys, avoiding an identical repeat of the last cast."""
+    keys = [s["key"] for s in LITHOMANCY_STONES]
+    picker = rng if rng is not None else random.Random()
+    for _ in range(12):
+        chosen = picker.sample(keys, count)
+        if previous is None or tuple(chosen) != tuple(previous):
+            break
+    return chosen
+
+
+LITHOMANCY_TEMPLATE = r"""<!doctype html>
+<html lang="__HTML_LANG__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: transparent; overflow: hidden;
+    font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+    color: #ede7ff; -webkit-tap-highlight-color: transparent;
+  }
+  .fit-wrap { display: flow-root; padding: 0.2rem 0.1rem 0.4rem; }
+  .lt-label {
+    margin: 0 0 0.45rem 0; text-align: center;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: #f3e6c4; text-shadow: 0 0 12px rgba(212, 175, 116, 0.35);
+  }
+  .lt-themes { display: flex; gap: 0.4rem; justify-content: center; margin-bottom: 0.7rem; }
+  .lt-theme {
+    flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.35rem 0.4rem;
+    border-radius: 999px; border: 1px solid rgba(212, 175, 116, 0.3);
+    background: rgba(18, 14, 38, 0.6); color: #e6dcff; cursor: pointer;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: clamp(0.62rem, 3vw, 0.8rem); font-weight: 600; letter-spacing: 0.04em;
+    touch-action: manipulation; appearance: none; -webkit-appearance: none;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  .lt-theme[aria-pressed="true"] {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(212, 175, 116, 0.28));
+    border-color: rgba(232, 201, 106, 0.8); color: #fff7dc;
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.35);
+  }
+  .lt-cast {
+    display: block; width: 100%; min-height: 48px; margin: 0 auto 0.5rem; padding: 0.5rem 1rem;
+    border-radius: 14px; border: 1px solid rgba(232, 201, 106, 0.55);
+    background: linear-gradient(135deg, #5b2f9c 0%, #7c4bd0 55%, #a8843c 140%);
+    color: #fff; cursor: pointer; touch-action: manipulation; appearance: none; -webkit-appearance: none;
+    font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 0.92rem; font-weight: 600; letter-spacing: 0.08em;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.4);
+  }
+  .lt-cast:active { transform: scale(0.98); }
+  .lt-stage { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.7rem; }
+  .lt-stone {
+    position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 0.7rem; align-items: center;
+    padding: 0.65rem 0.8rem; border-radius: 16px;
+    border: 1px solid rgba(212, 175, 116, 0.3);
+    background: linear-gradient(180deg, rgba(36, 24, 72, 0.6), rgba(12, 8, 28, 0.4));
+    box-shadow: 0 0 16px rgba(139, 92, 246, 0.14);
+    opacity: 0; animation: stone-drop 0.7s cubic-bezier(.2,.8,.3,1) forwards;
+    will-change: transform, opacity;
+  }
+  .lt-art { position: relative; width: 64px; height: 64px; }
+  .lt-art svg { width: 64px; height: 64px; display: block; overflow: visible;
+    filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.35)); }
+  .lt-pos {
+    margin: 0 0 0.1rem; font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 0.64rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e8c96a;
+  }
+  .lt-name {
+    margin: 0; font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+    font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: #fff;
+  }
+  .lt-meaning { margin: 0.2rem 0 0; font-size: 0.92rem; font-style: italic; line-height: 1.35; color: #cfc4f2; }
+  .lt-meaning b { font-style: normal; font-weight: 600; color: #e8c96a; }
+  .lt-line { margin: 0.3rem 0 0; font-size: 1.02rem; font-weight: 500; line-height: 1.4; color: #f4efff; }
+  .lt-closing {
+    margin: 0.7rem 0 0; padding: 0.7rem 0.9rem; text-align: center; border-radius: 14px;
+    border: 1px solid rgba(232, 201, 106, 0.35); background: rgba(120, 80, 190, 0.14);
+    font-size: 1.08rem; font-style: italic; line-height: 1.45; color: #fff7dc;
+    opacity: 0; animation: closing-in 0.6s ease-out 1.05s forwards;
+  }
+  .lt-note { margin: 0.6rem 0 0; text-align: center; font-size: 0.82rem; color: rgba(216, 208, 245, 0.7); }
+  .spark {
+    position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%;
+    pointer-events: none; opacity: 0; box-shadow: 0 0 6px #fde68a, 0 0 10px #d8b4fe;
+    animation: spark-fly 0.85s ease-out forwards;
+  }
+  @keyframes stone-drop {
+    0% { opacity: 0; transform: translateY(-28px) rotate(-6deg) scale(0.7); }
+    60% { opacity: 1; transform: translateY(4px) rotate(1deg) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  }
+  @keyframes closing-in { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes spark-fly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.15); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lt-stone, .lt-closing { animation: none !important; opacity: 1 !important; }
+    .spark { display: none; }
+  }
+</style>
+<body>
+  <div class="fit-wrap">
+    <p class="lt-label" id="lt-label"></p>
+    <div class="lt-themes" id="lt-themes" role="group"></div>
+    <button type="button" class="lt-cast" id="lt-cast"></button>
+    <div class="lt-stage" id="lt-stage" aria-live="polite"></div>
+    <p class="lt-closing" id="lt-closing" hidden></p>
+    <p class="lt-note" id="lt-note"></p>
+  </div>
+  <script>
+  (function () {
+    var DATA = __PAYLOAD__;
+    var theme = DATA.theme_keys[0];
+    var lastSet = null;
+    var cast = false;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var SHAPES = [
+      "M12 38 C10 22 22 10 34 11 C50 12 58 26 54 40 C50 54 36 58 25 55 C16 52 13 45 12 38 Z",
+      "M10 34 C12 18 26 9 38 12 C52 15 58 30 53 43 C48 55 32 58 22 52 C13 47 9 41 10 34 Z",
+      "M14 40 C9 26 18 12 31 10 C46 8 58 22 55 37 C52 52 38 59 26 56 C19 54 16 47 14 40 Z"
+    ];
+    var $ = function (id) { return document.getElementById(id); };
+    $("lt-label").textContent = DATA.ui.theme_label;
+    $("lt-note").textContent = DATA.ui.note;
+    $("lt-cast").textContent = DATA.ui.cast;
+
+    var themesEl = $("lt-themes");
+    DATA.theme_keys.forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lt-theme"; b.setAttribute("data-theme", k);
+      b.textContent = DATA.ui.themes[k];
+      b.setAttribute("aria-pressed", k === theme ? "true" : "false");
+      b.addEventListener("click", function () {
+        theme = k;
+        themesEl.querySelectorAll(".lt-theme").forEach(function (el) {
+          el.setAttribute("aria-pressed", el.getAttribute("data-theme") === k ? "true" : "false");
+        });
+        if (cast) doCast();
+      });
+      themesEl.appendChild(b);
+    });
+
+    function pickStones() {
+      var idx = DATA.stones.map(function (_, i) { return i; });
+      var chosen = [];
+      for (var tries = 0; tries < 12; tries++) {
+        var pool = idx.slice();
+        chosen = [];
+        for (var n = 0; n < DATA.count; n++) {
+          chosen.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        }
+        if (!lastSet || chosen.join(",") !== lastSet.join(",")) break;
+      }
+      lastSet = chosen;
+      return chosen;
+    }
+
+    function gem(colors, uid, shapeIdx) {
+      return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+        '<defs><radialGradient id="g' + uid + '" cx="35%" cy="30%" r="75%">' +
+        '<stop offset="0" stop-color="' + colors[0] + '"/>' +
+        '<stop offset=".55" stop-color="' + colors[1] + '"/>' +
+        '<stop offset="1" stop-color="' + colors[2] + '"/></radialGradient></defs>' +
+        '<ellipse cx="32" cy="60" rx="17" ry="2.6" fill="rgba(0,0,0,.4)"/>' +
+        '<path d="' + SHAPES[shapeIdx % SHAPES.length] + '" fill="url(#g' + uid + ')" ' +
+        'stroke="rgba(255,255,255,.35)" stroke-width="1"/>' +
+        '<path d="M21 22 C25 17 33 16 38 18" stroke="rgba(255,255,255,.55)" stroke-width="2.2" ' +
+        'fill="none" stroke-linecap="round"/></svg>';
+    }
+
+    function sparks(art) {
+      if (reduce) return;
+      for (var i = 0; i < 8; i++) {
+        var s = document.createElement("span");
+        s.className = "spark";
+        var a = Math.random() * Math.PI * 2, d = 22 + Math.random() * 22;
+        s.style.setProperty("--dx", (Math.cos(a) * d).toFixed(1) + "px");
+        s.style.setProperty("--dy", (Math.sin(a) * d).toFixed(1) + "px");
+        s.style.background = ["#fff8dc", "#fde68a", "#e9d5ff", "#f9a8d4"][i % 4];
+        s.style.animationDelay = (Math.random() * 0.12) + "s";
+        art.appendChild(s);
+      }
+    }
+
+    function doCast() {
+      cast = true;
+      var stage = $("lt-stage");
+      var closing = $("lt-closing");
+      stage.innerHTML = "";
+      closing.hidden = true;
+      closing.style.animation = "none";
+      var positions = DATA.ui.positions[theme];
+      var picks = pickStones();
+      picks.forEach(function (si, i) {
+        var st = DATA.stones[si];
+        var card = document.createElement("div");
+        card.className = "lt-stone";
+        card.style.animationDelay = (i * 0.28) + "s";
+        var art = document.createElement("div");
+        art.className = "lt-art";
+        art.innerHTML = gem(st.colors, i + "-" + Date.now(), si + i);
+        var body = document.createElement("div");
+        var pos = document.createElement("p"); pos.className = "lt-pos"; pos.textContent = (i + 1) + " · " + positions[i];
+        var nm = document.createElement("p"); nm.className = "lt-name"; nm.textContent = st.name;
+        var mn = document.createElement("p"); mn.className = "lt-meaning";
+        var lb = document.createElement("b"); lb.textContent = DATA.ui.meaning_label + ": ";
+        mn.appendChild(lb); mn.appendChild(document.createTextNode(st.meaning));
+        var ln = document.createElement("p"); ln.className = "lt-line"; ln.textContent = st[theme];
+        body.appendChild(pos); body.appendChild(nm); body.appendChild(mn); body.appendChild(ln);
+        card.appendChild(art); card.appendChild(body);
+        stage.appendChild(card);
+        setTimeout(function () { sparks(art); }, i * 280 + 120);
+      });
+      var pool = DATA.ui.closings[theme];
+      closing.textContent = pool[Math.floor(Math.random() * pool.length)];
+      void closing.offsetWidth;
+      closing.style.animation = "";
+      closing.hidden = false;
+      $("lt-cast").textContent = DATA.ui.recast;
+    }
+
+    $("lt-cast").addEventListener("click", doCast);
+  })();
+  </script>
+  <script>__FIT_JS__</script>
+</body>
+</html>"""
+
+
+def build_lithomancy_html(lang: str) -> str:
+    """Self-contained HTML/CSS/JS stone-casting widget (3 stones, curated static content)."""
+    safe_lang = lang if lang in LITHOMANCY_UI else "pt"
+    ui = LITHOMANCY_UI[safe_lang]
+    payload = {
+        "theme_keys": list(LITHO_THEME_KEYS),
+        "count": LITHO_STONE_COUNT,
+        "ui": ui,
+        "stones": get_litho_stones(safe_lang),
+    }
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c")
+    return (
+        LITHOMANCY_TEMPLATE
+        .replace("__HTML_LANG__", "pt-BR" if safe_lang == "pt" else "en")
+        .replace("__TITLE__", html_lib.escape(TRANSLATIONS[safe_lang]["litho_title"]))
+        .replace("__FIT_JS__", AUTO_HEIGHT_JS)
+        .replace("__PAYLOAD__", payload_json)
+    )
+
+
+def render_lithomancy_reading(lang: str) -> None:
+    """Render the interactive 3-stone reading (iframe, no rerun)."""
+    html = build_lithomancy_html(lang)
+    with st.container(key="litho_reading"):
+        if hasattr(st, "iframe"):
+            st.iframe(html, height="content", width="stretch")
+        else:
+            components.html(html, height=LITHO_FALLBACK_HEIGHT_PX, scrolling=False)
+
+
+LITHO_FALLBACK_HEIGHT_PX = 520
+
 
 # ==================== SEGURANÇA / SECURITY ====================
 CRISIS_PATTERNS = (
@@ -1882,12 +2460,20 @@ def init_session_state() -> None:
         "crisis_alert": False,
         "last_request_ts": None,
         "consultation_count": 0,
-        "entered_veil": False,
+        "view": "cover",
         "crystal_select_seq": 0,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = value
+
+
+VIEW_KEYS = ("cover", "veil", "lithomancy", "daily")
+
+
+def set_view(view: str) -> None:
+    """Route the app to one of the hub views (cover, veil, lithomancy, daily)."""
+    st.session_state["view"] = view if view in VIEW_KEYS else "cover"
 
 
 def clear_form() -> None:
@@ -3716,18 +4302,68 @@ COSMIC_CSS = """
         }
     }
 
-    /* Velvet pouches widget: blend the components.html iframe into the cover. */
-    .st-key-velvet_pouches {
-        margin: 0.15rem 0 0.35rem 0;
-    }
+    /* Widget iframes (pouches / lithomancy): blend into the cover sky, no flat black box. */
     .st-key-velvet_pouches iframe,
+    .st-key-litho_reading iframe,
     .st-key-velvet_pouches [data-testid="stIFrame"],
-    .st-key-velvet_pouches [data-testid="stCustomComponentV1"] {
+    .st-key-litho_reading [data-testid="stIFrame"],
+    .st-key-velvet_pouches [data-testid="stCustomComponentV1"],
+    .st-key-litho_reading [data-testid="stCustomComponentV1"] {
         border: none !important;
         box-shadow: none !important;
         background: transparent !important;
+        background-color: transparent !important;
         border-radius: 0 !important;
         width: 100% !important;
+    }
+    .st-key-litho_reading { margin: 0.2rem 0 0.4rem 0; }
+
+    /* Cover hub: three tappable cards, Enter the Veil first and primary. */
+    .st-key-hub_enter, .st-key-hub_litho, .st-key-hub_daily {
+        gap: 0.2rem !important;
+        padding: 0.5rem 0.6rem 0.7rem 0.6rem;
+        border-radius: 16px;
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        background: linear-gradient(180deg, rgba(30, 22, 64, 0.62), rgba(10, 8, 26, 0.7));
+    }
+    .st-key-hub_enter {
+        border-color: rgba(232, 201, 106, 0.55);
+        box-shadow: 0 0 22px rgba(139, 92, 246, 0.3);
+    }
+    .st-key-hub_enter button, .st-key-hub_litho button, .st-key-hub_daily button {
+        min-height: 3rem !important;
+        font-size: 0.98rem !important;
+    }
+    .hub-desc {
+        margin: 0.15rem 0.2rem 0.1rem 0.2rem;
+        text-align: center;
+        font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+        font-size: 1.02rem;
+        font-style: italic;
+        line-height: 1.35;
+        color: #d8d0f5;
+    }
+    .hub-desc p { margin: 0; }
+    .veil-litho {
+        margin: 0.2rem 0 0.6rem 0;
+        font-family: "Cormorant Garamond", Garamond, Georgia, serif;
+        font-size: 1.14rem;
+        line-height: 1.6;
+        color: #ede7ff;
+        text-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
+    }
+    .veil-litho p { margin: 0 0 0.7rem 0; }
+    @media (max-width: 640px) {
+        .veil-portal {
+            --portal-h: min(320px, 42svh) !important;
+            min-height: 230px !important;
+            margin-bottom: 0.3rem !important;
+            padding-bottom: 2.4rem !important;
+        }
+        .veil-portal img {
+            max-height: calc(var(--portal-h) - 4.4rem) !important;
+        }
+        .veil-invite p { margin: 0.2rem 0 !important; font-size: 1.1rem !important; line-height: 1.5 !important; }
     }
 
     /* Discreet "Return to the Portal" control — easy to tap, not loud. */
@@ -4140,6 +4776,47 @@ def render_footer(t: dict) -> None:
     )
 
 
+def render_top_bar() -> str:
+    """Language toggle + discreet back-to-Portal button shared by every sub-view."""
+    top_lang, top_back = st.columns([1.15, 1])
+    with top_lang:
+        lang = render_language_toggle()
+    t = TRANSLATIONS[lang]
+    with top_back:
+        st.button(
+            t["back_to_cover"],
+            type="secondary",
+            use_container_width=True,
+            key="back_to_cover_btn",
+            on_click=set_view,
+            args=("cover",),
+        )
+    return lang
+
+
+def render_cover_hub(t: dict) -> None:
+    """Three tappable cards on the cover: Enter the Veil, Lithomancy, Daily Message."""
+    cards = (
+        ("hub_enter", "enter_veil_btn", t["enter_button"], t["hub_enter_desc"], "veil", "primary"),
+        ("hub_litho", "litho_btn", t["hub_litho_button"], t["hub_litho_desc"], "lithomancy", "secondary"),
+        ("hub_daily", "daily_btn", t["hub_daily_button"], t["hub_daily_desc"], "daily", "secondary"),
+    )
+    for container_key, button_key, label, desc, target, kind in cards:
+        with st.container(key=container_key):
+            st.button(
+                label,
+                type=kind,
+                use_container_width=True,
+                key=button_key,
+                on_click=set_view,
+                args=(target,),
+            )
+            st.markdown(
+                f"<div class='hub-desc'><p>{html_lib.escape(desc)}</p></div>",
+                unsafe_allow_html=True,
+            )
+
+
 # ==================== INTERFACE ====================
 def main() -> None:
     st.set_page_config(
@@ -4150,8 +4827,12 @@ def main() -> None:
     inject_cosmic_css()
     init_session_state()
 
-    # ==================== PORTAL DE ENTRADA / LANDING COVER ====================
-    if not st.session_state["entered_veil"]:
+    view = st.session_state.get("view", "cover")
+    if view not in VIEW_KEYS:
+        view = "cover"
+
+    # ==================== PORTAL (HUB) / LANDING COVER ====================
+    if view == "cover":
         lang = render_language_toggle()
         t = TRANSLATIONS[lang]
         render_portal_cover(lang)
@@ -4165,39 +4846,35 @@ def main() -> None:
             f"<div class='veil-invite'>{invitation_html}</div>",
             unsafe_allow_html=True,
         )
+        render_cover_hub(t)
+        return
 
+    # ==================== SUB-VIEWS (shared top bar) ====================
+    st.markdown(build_page_starfield_html(), unsafe_allow_html=True)
+    lang = render_top_bar()
+    t = TRANSLATIONS[lang]
+
+    if view == "daily":
+        st.markdown(icon_heading("star", t["daily_title"], "veil-title", "h1"), unsafe_allow_html=True)
+        st.markdown(
+            f"<div class='veil-invite'><p>{html_lib.escape(t['daily_intro'])}</p></div>",
+            unsafe_allow_html=True,
+        )
         render_velvet_pouches(lang)
+        return
 
-        _left, enter_col, _right = st.columns([0.2, 0.6, 0.2])
-        with enter_col:
-            entered = st.button(
-                t["enter_button"],
-                type="primary",
-                use_container_width=True,
-                key="enter_veil_btn",
-            )
-        if entered:
-            st.session_state["entered_veil"] = True
-            st.rerun()
-
+    if view == "lithomancy":
+        st.markdown(icon_heading("crystal", t["litho_title"], "veil-title", "h1"), unsafe_allow_html=True)
+        paragraphs = "".join(f"<p>{html_lib.escape(p)}</p>" for p in t["litho_paragraphs"])
+        st.markdown(f"<div class='veil-litho'>{paragraphs}</div>", unsafe_allow_html=True)
+        st.markdown(
+            icon_heading("compass", t["litho_reading_title"]),
+            unsafe_allow_html=True,
+        )
+        render_lithomancy_reading(lang)
         return
 
     # ==================== CONSULTA / READING FORM ====================
-    st.markdown(build_page_starfield_html(), unsafe_allow_html=True)
-    top_lang, top_back = st.columns([1.15, 1])
-    with top_lang:
-        lang = render_language_toggle()
-    t = TRANSLATIONS[lang]
-    with top_back:
-        if st.button(
-            t["back_to_cover"],
-            type="secondary",
-            use_container_width=True,
-            key="back_to_cover_btn",
-        ):
-            st.session_state["entered_veil"] = False
-            st.rerun()
-
     api_key = get_api_key()
     if not api_key:
         st.error(t["config_error"])
