@@ -859,15 +859,16 @@ def build_velvet_pouches_html(lang: str) -> str:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
   * {{ box-sizing: border-box; }}
   html, body {{
     margin: 0;
     padding: 0;
     background: transparent;
     overflow: hidden;
-    font-family: "Cormorant Garamond", Garamond, Georgia, serif;
-    color: #ede7ff;
+    font-family: "EB Garamond", Garamond, Georgia, serif;
+    font-weight: 500;
+    color: #f3eee6;
     -webkit-tap-highlight-color: transparent;
   }}
   .pouches-wrap {{
@@ -889,10 +890,10 @@ def build_velvet_pouches_html(lang: str) -> str:
   .pouches-hint {{
     margin: 0 0 0.35rem 0;
     text-align: center;
-    font-size: 0.98rem;
+    font-size: 1.15rem;
     font-style: italic;
-    line-height: 1.4;
-    color: #d8d0f5;
+    line-height: 1.65;
+    color: #ebe4d6;
   }}
   .pouch-row {{
     display: flex;
@@ -1073,17 +1074,17 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
   .pouch-card .card-text {{
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.22rem;
     font-style: italic;
     font-weight: 500;
-    line-height: 1.5;
-    color: #f4efff;
+    line-height: 1.65;
+    color: #f6f0e8;
   }}
   .pouch-card .card-again {{
     margin: 0.45rem 0 0 0;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     letter-spacing: 0.02em;
-    color: rgba(216, 208, 245, 0.72);
+    color: rgba(232, 223, 210, 0.82);
   }}
   @keyframes pouch-idle {{
     0%, 100% {{ transform: translateY(0); }}
@@ -1120,8 +1121,8 @@ def build_velvet_pouches_html(lang: str) -> str:
   }}
   @media (max-width: 360px) {{
     .pouches-title {{ font-size: 0.76rem; letter-spacing: 0.08em; }}
-    .pouches-hint {{ font-size: 0.9rem; }}
-    .pouch-card .card-text {{ font-size: 0.98rem; }}
+    .pouches-hint {{ font-size: 1.15rem; }}
+    .pouch-card .card-text {{ font-size: 1.15rem; }}
     .pouch-card {{ min-height: 7.8rem; padding: 0.75rem 0.8rem; }}
   }}
   @media (prefers-reduced-motion: reduce) {{
@@ -1244,6 +1245,36 @@ LITHO_STONE_COUNT = 3
 
 # Fit the iframe to its content (same-origin iframe). Falls back silently when blocked.
 AUTO_HEIGHT_JS = r"""
+
+(function () {
+  try {
+    var root = window.frameElement ? window.parent : window;
+    if (!root) return;
+    var until = Date.now() + 2500;
+    function toTop() {
+      try {
+        var doc = root.document;
+        var nodes = [root, doc.scrollingElement, doc.documentElement, doc.body];
+        doc.querySelectorAll(
+          'section.main, main, [data-testid="stAppViewContainer"], [data-testid="stMain"]'
+        ).forEach(function (el) { nodes.push(el); });
+        nodes.forEach(function (el) {
+          try {
+            if (!el) return;
+            if (el.scrollTo) el.scrollTo(0, 0);
+            if (el.scrollTop !== undefined) el.scrollTop = 0;
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+    toTop();
+    var id = root.setInterval(function () {
+      toTop();
+      if (Date.now() > until) root.clearInterval(id);
+    }, 50);
+  } catch (e) {}
+})();
+
 (function () {
   var wrap = document.querySelector(".fit-wrap");
   if (!wrap) return;
@@ -1535,12 +1566,12 @@ LITHOMANCY_TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; background: transparent; overflow: hidden;
-    font-family: "Cormorant Garamond", Garamond, Georgia, serif;
-    color: #ede7ff; -webkit-tap-highlight-color: transparent;
+    font-family: "EB Garamond", Garamond, Georgia, serif;
+    font-weight: 500; color: #f3eee6; -webkit-tap-highlight-color: transparent;
   }
   .fit-wrap { display: flow-root; padding: 0.2rem 0.1rem 0.4rem; }
   .lt-label {
@@ -1595,16 +1626,16 @@ LITHOMANCY_TEMPLATE = r"""<!doctype html>
     margin: 0; font-family: Cinzel, "Palatino Linotype", Palatino, serif;
     font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: #fff;
   }
-  .lt-meaning { margin: 0.2rem 0 0; font-size: 0.92rem; font-style: italic; line-height: 1.35; color: #cfc4f2; }
+  .lt-meaning { margin: 0.2rem 0 0; font-size: 1.15rem; font-style: italic; line-height: 1.5; color: #ebe4d6; }
   .lt-meaning b { font-style: normal; font-weight: 600; color: #e8c96a; }
-  .lt-line { margin: 0.3rem 0 0; font-size: 1.02rem; font-weight: 500; line-height: 1.4; color: #f4efff; }
+  .lt-line { margin: 0.3rem 0 0; font-size: 1.2rem; font-weight: 500; line-height: 1.55; color: #f6f0e8; }
   .lt-closing {
     margin: 0.7rem 0 0; padding: 0.7rem 0.9rem; text-align: center; border-radius: 14px;
     border: 1px solid rgba(232, 201, 106, 0.35); background: rgba(120, 80, 190, 0.14);
-    font-size: 1.08rem; font-style: italic; line-height: 1.45; color: #fff7dc;
+    font-size: 1.24rem; font-style: italic; line-height: 1.6; color: #fff7dc;
     opacity: 0; animation: closing-in 0.6s ease-out 1.05s forwards;
   }
-  .lt-note { margin: 0.6rem 0 0; text-align: center; font-size: 0.82rem; color: rgba(216, 208, 245, 0.7); }
+  .lt-note { margin: 0.6rem 0 0; text-align: center; font-size: 0.95rem; line-height: 1.5; color: rgba(232, 223, 210, 0.8); }
   .spark {
     position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%;
     pointer-events: none; opacity: 0; box-shadow: 0 0 6px #fde68a, 0 0 10px #d8b4fe;
@@ -3473,19 +3504,24 @@ def render_crystal_picker(t: dict, lang: str) -> str:
 # ==================== TEMA CÓSMICO / COSMIC THEME ====================
 COSMIC_CSS = """
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
 
     .block-container {
-        padding-top: 1.15rem;
+        padding-top: 3.5rem;
         padding-bottom: 2.4rem;
         max-width: 740px;
     }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
 
-    /* ---- Mystical typography (Cinzel + Cormorant Garamond) ---- */
+    /* ---- Mystical typography (Cinzel + EB Garamond) ---- */
     .block-container {
-        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
-        font-size: 1.12rem;
+        font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+        font-size: clamp(1.125rem, 1.05rem + 0.5vw, 1.3rem);
+        font-weight: 500;
         line-height: 1.65;
+        color: #f3eee6;
     }
     .veil-title,
     .veil-section,
@@ -3523,28 +3559,31 @@ COSMIC_CSS = """
     .st-key-oracle_reading p,
     .st-key-oracle_reading [data-testid="stMarkdownContainer"],
     .st-key-oracle_reading [data-testid="stMarkdownContainer"] p {
-        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif !important;
+        font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif !important;
+        font-weight: 500;
         line-height: 1.65;
+        color: #f3eee6;
     }
     .veil-invite,
     .veil-invite p {
-        font-size: 1.22rem !important;
+        font-size: clamp(1.2rem, 1.12rem + 0.45vw, 1.4rem) !important;
         font-weight: 500;
-        line-height: 1.7 !important;
+        line-height: 1.65 !important;
         font-style: italic;
+        color: #f3eee6;
     }
     .veil-intro,
     .veil-intro div {
-        font-size: 1.18rem;
+        font-size: clamp(1.15rem, 1.08rem + 0.4vw, 1.35rem);
     }
     .veil-question,
     .veil-question span {
-        font-size: 1.16rem;
+        font-size: clamp(1.15rem, 1.08rem + 0.4vw, 1.33rem);
         font-weight: 500 !important;
         letter-spacing: 0.01em;
     }
     .veil-showcase-essence {
-        font-size: 1.08rem !important;
+        font-size: clamp(1.1rem, 1.04rem + 0.35vw, 1.24rem) !important;
         font-style: italic;
         line-height: 1.65 !important;
     }
@@ -3567,10 +3606,10 @@ COSMIC_CSS = """
     .st-key-oracle_reading p,
     .st-key-oracle_reading [data-testid="stMarkdownContainer"],
     .st-key-oracle_reading [data-testid="stMarkdownContainer"] p {
-        font-size: 1.22rem !important;
+        font-size: clamp(1.2rem, 1.12rem + 0.45vw, 1.4rem) !important;
         font-weight: 500;
-        line-height: 1.75 !important;
-        color: #f3eaff;
+        line-height: 1.7 !important;
+        color: #f6f0e8;
         text-shadow: 0 0 18px rgba(139, 92, 246, 0.18);
     }
     .st-key-oracle_reading [data-testid="stText"],
@@ -3589,19 +3628,19 @@ COSMIC_CSS = """
     [data-testid="stSelectbox"] input,
     [data-testid="stSelectbox"] p,
     div[data-baseweb="select"] * {
-        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif !important;
-        font-size: 1.12rem !important;
+        font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif !important;
+        font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3rem) !important;
         letter-spacing: 0.01em;
     }
     [data-testid="stTextArea"] textarea,
     [data-testid="stTextInput"] input {
-        font-size: 1.15rem !important;
-        line-height: 1.55 !important;
+        font-size: clamp(1.15rem, 1.08rem + 0.4vw, 1.32rem) !important;
+        line-height: 1.65 !important;
     }
 
     @media (max-width: 640px) {
         .block-container {
-            padding-top: 1.25rem !important;
+            padding-top: 4.85rem !important;
             padding-left: 1.35rem !important;
             padding-right: 1.35rem !important;
             padding-bottom: 2.6rem !important;
@@ -3707,9 +3746,9 @@ COSMIC_CSS = """
 
     .veil-invite {
         text-align: center;
-        color: #ede7ff;
-        font-size: 1.08rem;
-        line-height: 1.7;
+        color: #f3eee6;
+        font-size: 1.2rem;
+        line-height: 1.65;
         margin: 0.85rem 0 1.15rem 0;
         text-shadow: 0 0 18px rgba(139, 92, 246, 0.32);
     }
@@ -3803,27 +3842,40 @@ COSMIC_CSS = """
         color: #f5f3ff !important;
         font-weight: 600 !important;
     }
+    h1.veil-title,
+    .block-container h1.veil-title,
+    [data-testid="stMarkdownContainer"] h1.veil-title,
     .veil-title {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
-        margin: 0.3rem 0 0.4rem 0;
-        font-size: 2.1rem;
-        font-weight: 700;
-        line-height: 1.2;
-        color: #f5f0ff;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin: 0.2rem 0 0.55rem 0 !important;
+        padding: 0 !important;
+        font-size: clamp(1.28rem, 2.2vw + 0.95rem, 2.05rem) !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+        letter-spacing: 0.04em !important;
+        color: #f5f0ff !important;
         text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        overflow-wrap: break-word;
+        scroll-margin-top: 4.5rem;
     }
-    .veil-title .vi { width: 1.25em; height: 1.25em; }
-    @media (max-width: 480px) {
+    .veil-title .vi { width: 1.15em; height: 1.15em; flex: 0 0 auto; }
+    .veil-title span { min-width: 0; flex: 1 1 auto; }
+    @media (max-width: 640px) {
+        h1.veil-title,
+        .block-container h1.veil-title,
+        [data-testid="stMarkdownContainer"] h1.veil-title,
         .veil-title {
-            flex-direction: column;
+            flex-direction: row;
             align-items: flex-start;
-            font-size: 1.72rem;
-            letter-spacing: 0.055em;
-            gap: 0.3rem;
+            font-size: clamp(1.2rem, 3.2vw + 0.85rem, 1.45rem) !important;
+            letter-spacing: 0.03em !important;
+            gap: 0.4rem;
+            margin-top: 0.15rem !important;
         }
-        .veil-title .vi { width: 1.15em; height: 1.15em; }
+        .veil-title .vi { width: 1.05em; height: 1.05em; margin-top: 0.12em; }
         .veil-awaken-hint, .veil-portal p { letter-spacing: 0.06em !important; font-size: 0.88rem !important; }
     }
     .veil-intro {
@@ -3832,7 +3884,7 @@ COSMIC_CSS = """
         gap: 0.6rem;
         margin: 0.35rem 0 1.15rem 0;
         line-height: 1.65;
-        color: #f0eaff;
+        color: #f3eee6;
     }
     .veil-intro strong { color: #ffffff; }
     .veil-section {
@@ -3840,7 +3892,7 @@ COSMIC_CSS = """
         align-items: center;
         gap: 0.6rem;
         margin: 0.95rem 0 0.5rem 0;
-        font-size: 1.06rem;
+        font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.12rem);
         font-weight: 600;
         color: #f5f3ff;
         text-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
@@ -3850,10 +3902,10 @@ COSMIC_CSS = """
         align-items: flex-start;
         gap: 0.6rem;
         margin: 0.95rem 0 0.4rem 0;
-        font-size: 1.03rem;
-        font-weight: 600;
-        line-height: 1.45;
-        color: #f5f3ff;
+        font-size: clamp(1.12rem, 1.05rem + 0.35vw, 1.22rem);
+        font-weight: 500;
+        line-height: 1.55;
+        color: #f3eee6;
         text-shadow: 0 0 12px rgba(139, 92, 246, 0.45);
     }
     .veil-question span, .veil-section span { color: #f5f3ff; }
@@ -3874,9 +3926,9 @@ COSMIC_CSS = """
         display: flex;
         gap: 0.65rem;
         align-items: flex-start;
-        font-size: 0.92rem;
-        line-height: 1.55;
-        color: #cdbffa;
+        font-size: clamp(1.0rem, 0.95rem + 0.25vw, 1.08rem);
+        line-height: 1.65;
+        color: #e8dfd2;
     }
     .veil-footer strong { color: #f0eaff; }
     .veil-footer .vi { margin-top: 0.2rem; }
@@ -3989,7 +4041,7 @@ COSMIC_CSS = """
         user-select: none;
         -webkit-user-select: none;
         color: #ede7ff;
-        font-family: "Cormorant Garamond", Garamond, Georgia, "Times New Roman", serif;
+        font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
         cursor: pointer;
     }
     .veil-stage.spray-bank-open .spray-closed,
@@ -4345,30 +4397,31 @@ COSMIC_CSS = """
     .hub-desc {
         margin: 0.15rem 0.2rem 0.1rem 0.2rem;
         text-align: center;
-        font-family: "Cormorant Garamond", Garamond, Georgia, serif;
-        font-size: 1.02rem;
+        font-family: "EB Garamond", Garamond, Georgia, serif;
+        font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.22rem);
         font-style: italic;
-        line-height: 1.35;
-        color: #d8d0f5;
+        line-height: 1.5;
+        color: #ebe4d6;
     }
     .hub-desc p { margin: 0; }
     .veil-litho {
         margin: 0.2rem 0 0.6rem 0;
-        font-family: "Cormorant Garamond", Garamond, Georgia, serif;
-        font-size: 1.14rem;
-        line-height: 1.6;
-        color: #ede7ff;
-        text-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
+        font-family: "EB Garamond", Garamond, Georgia, serif;
+        font-size: clamp(1.125rem, 1.06rem + 0.45vw, 1.31rem);
+        font-weight: 500;
+        line-height: 1.65;
+        color: #f3eee6;
+        text-shadow: 0 0 16px rgba(139, 92, 246, 0.18);
     }
-    .veil-litho p { margin: 0 0 0.7rem 0; }
+    .veil-litho p { margin: 0 0 0.95rem 0; font-weight: 500; }
     .veil-litho p.litho-close {
         margin: 0.95rem 0 1.15rem 0;
         padding: 0.75rem 0.9rem;
         text-align: center;
         font-style: italic;
-        font-size: 1.16rem;
+        font-size: clamp(1.15rem, 1.08rem + 0.4vw, 1.3rem);
         font-weight: 500;
-        line-height: 1.5;
+        line-height: 1.65;
         color: #f3e6c4;
         border-radius: 14px;
         border: 1px solid rgba(212, 175, 116, 0.35);
@@ -4387,7 +4440,7 @@ COSMIC_CSS = """
         .veil-portal img {
             max-height: calc(var(--portal-h) - 4.4rem) !important;
         }
-        .veil-invite p { margin: 0.2rem 0 !important; font-size: 1.1rem !important; line-height: 1.5 !important; }
+        .veil-invite p { margin: 0.28rem 0 !important; font-size: clamp(1.15rem, 1.08rem + 0.4vw, 1.3rem) !important; line-height: 1.65 !important; }
     }
 
     /* Discreet "Return to the Portal" control — easy to tap, not loud. */
@@ -4749,6 +4802,36 @@ COVER_AWAKEN_JS = r"""
     window.addEventListener("resize", resize, { passive: true });
   }
 })();
+
+(function () {
+  try {
+    var root = window.frameElement ? window.parent : window;
+    if (!root) return;
+    var until = Date.now() + 2500;
+    function toTop() {
+      try {
+        var doc = root.document;
+        var nodes = [root, doc.scrollingElement, doc.documentElement, doc.body];
+        doc.querySelectorAll(
+          'section.main, main, [data-testid="stAppViewContainer"], [data-testid="stMain"]'
+        ).forEach(function (el) { nodes.push(el); });
+        nodes.forEach(function (el) {
+          try {
+            if (!el) return;
+            if (el.scrollTo) el.scrollTo(0, 0);
+            if (el.scrollTop !== undefined) el.scrollTop = 0;
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+    toTop();
+    var id = root.setInterval(function () {
+      toTop();
+      if (Date.now() > until) root.clearInterval(id);
+    }, 50);
+  } catch (e) {}
+})();
+
 """
 
 
@@ -4842,6 +4925,7 @@ def render_cover_hub(t: dict) -> None:
 
 
 # ==================== INTERFACE ====================
+
 def main() -> None:
     st.set_page_config(
         page_title="Oráculo do Véu | Oracle of the Veil",
