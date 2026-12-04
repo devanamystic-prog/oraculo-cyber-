@@ -203,12 +203,16 @@ TRANSLATIONS: dict[str, dict] = {
         "hub_daily_desc": "Escolha uma bolsinha de veludo e receba o recado de hoje.",
         "daily_title": "Recado Diário do Véu",
         "daily_intro": "Três bolsinhas de veludo guardam um recado para o seu dia. Toque na que mais te chama.",
-        "litho_title": "Litomancia",
+        "litho_title": "Litomancia — A sabedoria das pedras",
         "litho_paragraphs": [
-            "Litomancia vem do grego lithos, “pedra”, e manteia, “adivinhação”: a arte de ouvir mensagens nas pedras e nos cristais. Ela pode ser feita com uma única pedra que “responde”, com algumas sorteadas ou com um punhado lançado sobre uma superfície, e cada pedra traz o seu simbolismo para ajudar você a olhar para dentro.",
-            "A história é mais lenda do que registro. Um poema grego da Antiguidade tardia, os Lithika atribuídos a Orfeu, conta que o profeta troiano Heleno consultava uma pedra que falava e, assim, teria previsto a queda de Troia; um relato bizantino fala de um médico, Eusébio, que carregava uma pedra oracular. Há registros mais sólidos de práticas vizinhas: pedrinhas sorteadas em santuários gregos (talvez também em Delfos) e, na antiga Assíria, uma pedra branca e uma preta para respostas de sim ou não. Que impérios tenham sido guiados pela litomancia, porém, nenhuma fonte confiável confirma: é uma história bonita que o tempo foi contando.",
-            "Hoje a litomancia é uma prática simbólica e contemplativa: não prevê o futuro, convida a escutar. Escolha um tema, lance três pedras e receba cada uma como um espelho gentil para o seu momento.",
+            "Do grego lithos, pedra, e manteia, adivinhação, a litomancia é uma antiga arte oracular que utiliza pedras e cristais como instrumentos de conexão, interpretação e descoberta.",
+            "Desde a Antiguidade, diferentes povos atribuíam às pedras propriedades sagradas e misteriosas. Suas cores, formas e características eram associadas às forças da natureza, aos elementos e aos mistérios da existência.",
+            "Na tradição grega, o poema Lithika, atribuído a Orfeu, narra a história de Heleno, profeta troiano que recebeu de Apolo uma pedra oracular, por meio da qual teria conhecido o destino de Troia.",
+            "Outros relatos antigos mencionam pedras capazes de transmitir mensagens oraculares, como aquela que acompanhava o médico Eusébio. Na antiga Assíria, pedras claras e escuras também eram utilizadas em práticas divinatórias. A litomancia atravessa o imaginário de diferentes culturas, despertando o fascínio daqueles que buscam compreender a linguagem simbólica da natureza.",
+            "No Oráculo do Véu, cada cristal carrega seu próprio simbolismo. A disposição das pedras revela uma composição de significados, convidando você a explorar suas inquietações, possibilidades e caminhos.",
+            "Permita-se atravessar o véu, despertar sua intuição e descobrir o que as pedras têm a revelar.",
         ],
+        "litho_closing": "Há mistérios que não se apresentam em palavras, mas na delicada linguagem dos símbolos.",
         "litho_reading_title": "Lance as suas três pedras",
         "pouches": {
             "love": "Amor",
@@ -367,12 +371,16 @@ TRANSLATIONS: dict[str, dict] = {
         "hub_daily_desc": "Choose a velvet pouch and receive today's message.",
         "daily_title": "Daily Message of the Veil",
         "daily_intro": "Three velvet pouches hold a message for your day. Touch the one that calls to you.",
-        "litho_title": "Lithomancy",
+        "litho_title": "Lithomancy — The Wisdom of Stones",
         "litho_paragraphs": [
-            "Lithomancy comes from the Greek lithos, “stone”, and manteia, “divination”: the art of listening for messages in stones and crystals. It can be done with a single stone that “answers”, with a few drawn at random, or with a handful cast onto a surface, and each stone brings its own symbolism to help you look within.",
-            "Its history is more legend than record. A Greek poem from late antiquity, the Lithika attributed to Orpheus, tells how the Trojan seer Helenus consulted a speaking stone and thereby foresaw the fall of Troy; a Byzantine account tells of a physician, Eusebius, who carried an oracular stone. There are firmer records of neighboring practices: pebbles drawn as lots in Greek sanctuaries (perhaps at Delphi too) and, in ancient Assyria, a white and a black stone for yes-or-no answers. That empires were ever guided by lithomancy, however, no reliable source confirms: it is a beautiful story that time kept telling.",
-            "Today lithomancy is a symbolic, contemplative practice: it does not predict the future, it invites you to listen. Choose a theme, cast three stones, and receive each one as a gentle mirror for your moment.",
+            "From the Greek lithos, stone, and manteia, divination, lithomancy is an ancient oracular art that uses stones and crystals as instruments of connection, interpretation, and discovery.",
+            "Since Antiquity, different peoples attributed sacred and mysterious properties to stones. Their colors, forms, and characteristics were associated with the forces of nature, the elements, and the mysteries of existence.",
+            "In the Greek tradition, the poem Lithika, attributed to Orpheus, tells the story of Helenus, the Trojan prophet who received from Apollo an oracular stone, through which he is said to have learned the fate of Troy.",
+            "Other ancient accounts mention stones capable of conveying oracular messages, such as the one that accompanied the physician Eusebius. In ancient Assyria, light and dark stones were also used in divinatory practices. Lithomancy runs through the imagination of different cultures, awakening the fascination of those who seek to understand the symbolic language of nature.",
+            "In the Oracle of the Veil, each crystal carries its own symbolism. The arrangement of the stones reveals a composition of meanings, inviting you to explore your concerns, possibilities, and paths.",
+            "Allow yourself to cross the veil, awaken your intuition, and discover what the stones have to reveal.",
         ],
+        "litho_closing": "There are mysteries that do not present themselves in words, but in the delicate language of symbols.",
         "litho_reading_title": "Cast your three stones",
         "pouches": {
             "love": "Love",
@@ -4353,6 +4361,22 @@ COSMIC_CSS = """
         text-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
     }
     .veil-litho p { margin: 0 0 0.7rem 0; }
+    .veil-litho p.litho-close {
+        margin: 0.95rem 0 1.15rem 0;
+        padding: 0.75rem 0.9rem;
+        text-align: center;
+        font-style: italic;
+        font-size: 1.16rem;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #f3e6c4;
+        border-radius: 14px;
+        border: 1px solid rgba(212, 175, 116, 0.35);
+        background: linear-gradient(180deg, rgba(120, 80, 190, 0.16), rgba(36, 24, 72, 0.28));
+        box-shadow: 0 0 18px rgba(139, 92, 246, 0.16);
+        text-shadow: 0 0 14px rgba(212, 175, 116, 0.28);
+    }
+    .veil-litho p.litho-close em { font-style: italic; }
     @media (max-width: 640px) {
         .veil-portal {
             --portal-h: min(320px, 42svh) !important;
@@ -4866,7 +4890,12 @@ def main() -> None:
     if view == "lithomancy":
         st.markdown(icon_heading("crystal", t["litho_title"], "veil-title", "h1"), unsafe_allow_html=True)
         paragraphs = "".join(f"<p>{html_lib.escape(p)}</p>" for p in t["litho_paragraphs"])
-        st.markdown(f"<div class='veil-litho'>{paragraphs}</div>", unsafe_allow_html=True)
+        closing = html_lib.escape(t["litho_closing"])
+        st.markdown(
+            f"<div class='veil-litho'>{paragraphs}"
+            f"<p class='litho-close'><em>{closing}</em></p></div>",
+            unsafe_allow_html=True,
+        )
         st.markdown(
             icon_heading("compass", t["litho_reading_title"]),
             unsafe_allow_html=True,
