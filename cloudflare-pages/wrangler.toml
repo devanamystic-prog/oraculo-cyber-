@@ -1,0 +1,21 @@
+# Configuração do Cloudflare Pages para o Oráculo do Véu (plano gratuito)
+# IMPORTANTE: nunca coloque chaves de API (GEMINI_API_KEY / GOOGLE_API_KEY) aqui.
+# Configure a chave apenas como Secret (Encrypted) no painel da Cloudflare Pages
+# ou em um arquivo local .dev.vars (ignorado pelo git) ao testar com wrangler.
+
+name = "oraculo-do-veu"
+pages_build_output_dir = "public"
+compatibility_date = "2026-04-01"
+
+[vars]
+DAILY_API_CALL_LIMIT = "100"
+
+# Opcional (100% gratuito no plano Free da Cloudflare — até 100k leituras e 1k escritas/dia):
+# Para compartilhar o contador diário global entre todas as instâncias edge da Cloudflare,
+# crie um KV Namespace chamado "ORACLE_QUOTA" no painel da Cloudflare e vincule-o ao projeto
+# Pages (Settings -> Bindings -> KV namespace -> Variable name: ORACLE_QUOTA).
+# Sem o KV vinculado, a função usa contador em memória por instância como fallback seguro.
+#
+# [[kv_namespaces]]
+# binding = "ORACLE_QUOTA"
+# id = "SEU_KV_NAMESPACE_ID"
