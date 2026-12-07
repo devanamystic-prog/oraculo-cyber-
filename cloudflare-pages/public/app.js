@@ -8,6 +8,7 @@
   if (!D) return;
 
   var STORAGE_LANG_KEY = "oraculo_veu_lang";
+  var STORAGE_DECKS_KEY = "oraculo_veu_decks_v1";
   var LEADING_GLYPH_RE = /^[\s♡☽◈✦✧◇↺]+\s*/;
   var VIEW_HASHES = {
     cover: "#/",
@@ -41,6 +42,143 @@
   var iconCounter = 0;
   var activeCleanups = [];
 
+  /* ---- Local anti-repetition deck store (100% local, zero personal data, silent memory fallback) ---- */
+  var memoryDeckStore = { decks: {}, recentLitho: [] };
+
+  function loadDeckStore() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_DECKS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && parsed.decks) {
+          if (!Array.isArray(parsed.recentLitho)) parsed.recentLitho = [];
+          return parsed;
+        }
+      }
+    } catch (_err) {}
+    return memoryDeckStore;
+  }
+
+  function saveDeckStore(store) {
+    memoryDeckStore = store;
+    try {
+      window.localStorage.setItem(STORAGE_DECKS_KEY, JSON.stringify(store));
+    } catch (_err) {
+      // Storage blocked or full — keep running seamlessly in memory
+    }
+  }
+
+  function drawFromDeck(deckKey, items, preferredFn) {
+    if (!items || !items.length) return null;
+    if (items.length === 1) return items[0];
+
+    var store = loadDeckStore();
+    var deck = store.decks[deckKey] || { seen: [], lastId: null };
+    var validIds = new Set(items.map(function (it) { return it.id; }));
+    var seenSet = new Set(
+      (deck.seen || []).filter(function (id) { return validIds.has(id); })
+    );
+
+    var unseen = items.filter(function (it) { return !seenSet.has(it.id); });
+    if (!unseen.length) {
+      // Full cycle completed: reset deck while avoiding immediate repeat of lastId
+      seenSet.clear();
+      unseen = items.filter(function (it) { return it.id !== deck.lastId; });
+      if (!unseen.length) unseen = items.slice();
+    }
+
+    var pool = unseen;
+    if (typeof preferredFn === "function") {
+      var preferred = unseen.filter(preferredFn);
+      if (preferred.length) pool = preferred;
+    }
+
+    var chosen = pool[Math.floor(Math.random() * pool.length)];
+    seenSet.add(chosen.id);
+    store.decks[deckKey] = { seen: Array.from(seenSet), lastId: chosen.id };
+    saveDeckStore(store);
+    return chosen;
+  }
+
+  /* ---- Lazy-loaded approved static banks (with instant fallback to embedded data.js) ---- */
+  var bankCache = { pouches: {}, litho: {} };
+  var bankPromises = { pouches: {}, litho: {} };
+
+  function loadPouchBank(lang) {
+    var safeLang = lang === "en" ? "en" : "pt";
+    if (bankCache.pouches[safeLang]) return Promise.resolve(bankCache.pouches[safeLang]);
+    if (bankPromises.pouches[safeLang]) return bankPromises.pouches[safeLang];
+    bankPromises.pouches[safeLang] = fetch("/banks/pouches-" + safeLang + ".json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (json) {
+        if (json && json.categories) bankCache.pouches[safeLang] = json;
+        return bankCache.pouches[safeLang] || null;
+      })
+      .catch(function () { return null; });
+    return bankPromises.pouches[safeLang];
+  }
+
+  function loadLithoBank(lang) {
+    var safeLang = lang === "en" ? "en" : "pt";
+    if (bankCache.litho[safeLang]) return Promise.resolve(bankCache.litho[safeLang]);
+    if (bankPromises.litho[safeLang]) return bankPromises.litho[safeLang];
+    bankPromises.litho[safeLang] = fetch("/banks/litho-" + safeLang + ".json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (json) {
+        if (json && Array.isArray(json.stones)) bankCache.litho[safeLang] = json;
+        return bankCache.litho[safeLang] || null;
+      })
+      .catch(function () { return null; });
+    return bankPromises.litho[safeLang];
+  }
+
+  function getPouchPool(lang, category) {
+    var safeLang = lang === "en" ? "en" : "pt";
+    var loaded = bankCache.pouches[safeLang];
+    if (loaded && loaded.categories && Array.isArray(loaded.categories[category]) && loaded.categories[category].length) {
+      return loaded.categories[category];
+    }
+    var fallback = (D.POUCH_MESSAGES[safeLang] && D.POUCH_MESSAGES[safeLang][category]) || [];
+    return fallback.map(function (item, idx) {
+      return {
+        id: "pouch-" + category + "-" + String(idx + 1).padStart(3, "0"),
+        stone: item.stone,
+        text: item.text,
+        tone: "serena",
+      };
+    });
+  }
+
+  function getLithoData(lang) {
+    var safeLang = lang === "en" ? "en" : "pt";
+    var loaded = bankCache.litho[safeLang];
+    if (loaded && Array.isArray(loaded.stones) && loaded.stones.length) {
+      return loaded;
+    }
+    var ui = D.LITHOMANCY_UI[safeLang] || D.LITHOMANCY_UI.pt;
+    return {
+      stones: D.LITHOMANCY_STONES.map(function (s) {
+        var block = s[safeLang] || s.pt;
+        return {
+          key: s.key,
+          colors: s.colors,
+          name: block.name,
+          meaning: block.meaning,
+          themes: {
+            love: { base: { id: "litho-" + s.key + "-love-base", text: block.love, tone: "serena" }, positions: { "0": [], "1": [], "2": [] } },
+            prosperity: { base: { id: "litho-" + s.key + "-prosperity-base", text: block.prosperity, tone: "firme" }, positions: { "0": [], "1": [], "2": [] } },
+            guidance: { base: { id: "litho-" + s.key + "-guidance-base", text: block.guidance, tone: "serena" }, positions: { "0": [], "1": [], "2": [] } },
+          },
+        };
+      }),
+      closings: {
+        love: ui.closings.love.map(function (txt, idx) { return { id: "litho-close-love-" + String(idx + 1).padStart(3, "0"), text: txt, tone: "serena" }; }),
+        prosperity: ui.closings.prosperity.map(function (txt, idx) { return { id: "litho-close-prosperity-" + String(idx + 1).padStart(3, "0"), text: txt, tone: "serena" }; }),
+        guidance: ui.closings.guidance.map(function (txt, idx) { return { id: "litho-close-guidance-" + String(idx + 1).padStart(3, "0"), text: txt, tone: "serena" }; }),
+      },
+    };
+  }
+
   function loadInitialLang() {
     try {
       var saved = window.localStorage.getItem(STORAGE_LANG_KEY);
@@ -65,15 +203,14 @@
     answers: ["", "", ""],
     lastReading: null,
     crisisAlert: false,
-    statusMessage: null, // { kind: "warning" | "error", text: string }
+    statusMessage: null, // { kind: "warning" | "error", key: string, params?: object }
     isLoading: false,
     lastRequestTs: null,
     consultationCount: 0,
     crystalSelectSeq: 0,
-    pouchLastIndex: { love: null, prosperity: null, daily: null },
-    pouchSelected: null, // { category, msg }
+    pouchSelected: null, // { category, id, msg }
     lithoTheme: D.LITHO_THEME_KEYS[0],
-    lithoLastSet: null,
+    lithoLastCast: null, // { theme, picks: [{ stoneKey, interpId }], closingId }
     lithoCast: false,
   };
 
@@ -235,13 +372,29 @@
     try {
       window.localStorage.setItem(STORAGE_LANG_KEY, lang);
     } catch (_err) {}
-    // Keep current pouch category/index language-synced if open
+    if (state.view === "daily") {
+      loadPouchBank(lang).then(function () {
+        if (state.language === lang && state.view === "daily" && state.pouchSelected) {
+          var pool = getPouchPool(lang, state.pouchSelected.category);
+          var match = pool.find(function (m) { return m.id === state.pouchSelected.id; });
+          if (match) {
+            state.pouchSelected = { category: state.pouchSelected.category, id: match.id, msg: match };
+            render();
+          }
+        }
+      });
+    } else if (state.view === "lithomancy") {
+      loadLithoBank(lang).then(function () {
+        if (state.language === lang && state.view === "lithomancy" && state.lithoCast) {
+          render();
+        }
+      });
+    }
     if (state.pouchSelected) {
-      var cat = state.pouchSelected.category;
-      var idx = state.pouchLastIndex[cat];
-      var pool = (D.POUCH_MESSAGES[lang] && D.POUCH_MESSAGES[lang][cat]) || [];
-      if (typeof idx === "number" && pool[idx]) {
-        state.pouchSelected = { category: cat, msg: pool[idx] };
+      var poolNow = getPouchPool(lang, state.pouchSelected.category);
+      var found = poolNow.find(function (m) { return m.id === state.pouchSelected.id; });
+      if (found) {
+        state.pouchSelected = { category: state.pouchSelected.category, id: found.id, msg: found };
       }
     }
     render();
@@ -653,16 +806,12 @@
     var againEl = card.querySelector(".card-again");
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Prefetch approved static pouch bank in background (instant fallback if still loading)
+    loadPouchBank(state.language);
+
     function pickPouchMessage(category) {
-      var pool = (D.POUCH_MESSAGES[state.language] && D.POUCH_MESSAGES[state.language][category]) || [];
-      if (!pool.length) return null;
-      var options = [];
-      for (var i = 0; i < pool.length; i++) {
-        if (i !== state.pouchLastIndex[category] || pool.length === 1) options.push(i);
-      }
-      var chosen = options[Math.floor(Math.random() * options.length)];
-      state.pouchLastIndex[category] = chosen;
-      return pool[chosen];
+      var pool = getPouchPool(state.language, category);
+      return drawFromDeck("pouch:" + category, pool);
     }
 
     function burstPouch(btn) {
@@ -686,7 +835,7 @@
     function revealPouch(btn, category) {
       var msg = pickPouchMessage(category);
       if (!msg) return;
-      state.pouchSelected = { category: category, msg: msg };
+      state.pouchSelected = { category: category, id: msg.id, msg: msg };
       row.querySelectorAll(".pouch-btn").forEach(function (el) {
         if (el !== btn) el.classList.remove("is-drawing");
       });
@@ -789,19 +938,10 @@
     root.appendChild(secWrap.firstElementChild);
 
     var ui = D.LITHOMANCY_UI[state.language] || D.LITHOMANCY_UI.pt;
-    var stones = D.LITHOMANCY_STONES.map(function (s) {
-      var block = s[state.language] || s.pt;
-      return {
-        key: s.key,
-        colors: s.colors,
-        name: block.name,
-        meaning: block.meaning,
-        love: block.love,
-        prosperity: block.prosperity,
-        guidance: block.guidance,
-      };
-    });
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Prefetch approved static lithomancy bank in background
+    loadLithoBank(state.language);
 
     var ltWrap = document.createElement("section");
     ltWrap.className = "lt-wrap";
@@ -843,18 +983,36 @@
       sparkTimers = [];
     });
 
-    function pickStones() {
+    function getPosPool(stone, theme, posIdx) {
+      var themeObj = stone.themes && stone.themes[theme];
+      if (!themeObj) return [];
+      var posList = themeObj.positions && themeObj.positions[String(posIdx)];
+      if (Array.isArray(posList) && posList.length) return posList;
+      return themeObj.base ? [themeObj.base] : [];
+    }
+
+    function pickStones(stones) {
+      var store = loadDeckStore();
+      var recent = Array.isArray(store.recentLitho) ? store.recentLitho : [];
+      var recentSet = new Set(recent);
+      var lastKeys = recent.length ? recent[recent.length - 1].split(",") : [];
       var idx = stones.map(function (_, i) { return i; });
       var chosen = [];
-      for (var tries = 0; tries < 12; tries++) {
+      for (var tries = 0; tries < 16; tries++) {
         var pool = idx.slice();
         chosen = [];
         for (var n = 0; n < D.LITHO_STONE_COUNT; n++) {
           chosen.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
         }
-        if (!state.lithoLastSet || chosen.join(",") !== state.lithoLastSet.join(",")) break;
+        var sig = chosen.map(function (si) { return stones[si].key; }).join(",");
+        var sameSlot = chosen.some(function (si, pos) { return lastKeys[pos] === stones[si].key; });
+        if (!recentSet.has(sig) && (!sameSlot || tries >= 8)) break;
       }
-      state.lithoLastSet = chosen;
+      var chosenSig = chosen.map(function (si) { return stones[si].key; }).join(",");
+      recent.push(chosenSig);
+      if (recent.length > 3) recent = recent.slice(-3);
+      store.recentLitho = recent;
+      saveDeckStore(store);
       return chosen;
     }
 
@@ -873,14 +1031,42 @@
       }
     }
 
-    function renderCast(picks, animate) {
+    function dominantTone(tones) {
+      var counts = {};
+      var best = tones[0] || "serena";
+      var bestN = 0;
+      tones.forEach(function (tn) {
+        if (!tn) return;
+        counts[tn] = (counts[tn] || 0) + 1;
+        if (counts[tn] > bestN) {
+          bestN = counts[tn];
+          best = tn;
+        }
+      });
+      return best;
+    }
+
+    function renderCast(castRecord, animate) {
+      var lithoData = getLithoData(state.language);
+      var stoneMap = new Map();
+      lithoData.stones.forEach(function (s, idx) { stoneMap.set(s.key, { stone: s, idx: idx }); });
+
       stage.innerHTML = "";
       closing.hidden = true;
       closing.style.animation = "none";
-      var positions = ui.positions[state.lithoTheme];
+      var positions = ui.positions[castRecord.theme];
       var stamp = Date.now();
-      picks.forEach(function (si, i) {
-        var st = stones[si];
+
+      castRecord.picks.forEach(function (pick, i) {
+        var entry = stoneMap.get(pick.stoneKey);
+        if (!entry) return;
+        var st = entry.stone;
+        var posPool = getPosPool(st, castRecord.theme, i);
+        var chosenInterp =
+          posPool.find(function (p) { return p.id === pick.interpId; }) ||
+          (st.themes[castRecord.theme] && st.themes[castRecord.theme].base) ||
+          posPool[0];
+
         var card = document.createElement("div");
         card.className = "lt-stone";
         if (animate) {
@@ -891,7 +1077,7 @@
         }
         var art = document.createElement("div");
         art.className = "lt-art";
-        art.innerHTML = lithoGemSvg(st.colors, i + "-" + stamp, si + i);
+        art.innerHTML = lithoGemSvg(st.colors, i + "-" + stamp, entry.idx + i);
 
         var body = document.createElement("div");
         var pos = document.createElement("p");
@@ -908,7 +1094,7 @@
         mn.appendChild(document.createTextNode(st.meaning));
         var ln = document.createElement("p");
         ln.className = "lt-line";
-        ln.textContent = st[state.lithoTheme];
+        ln.textContent = chosenInterp ? chosenInterp.text : "";
         body.appendChild(pos);
         body.appendChild(nm);
         body.appendChild(mn);
@@ -922,8 +1108,11 @@
           sparkTimers.push(tid);
         }
       });
-      var pool = ui.closings[state.lithoTheme];
-      closing.textContent = pool[Math.floor(Math.random() * pool.length)];
+
+      var closingsPool = (lithoData.closings && lithoData.closings[castRecord.theme]) || [];
+      var chosenClosing =
+        closingsPool.find(function (c) { return c.id === castRecord.closingId; }) || closingsPool[0];
+      closing.textContent = chosenClosing ? chosenClosing.text : "";
       void closing.offsetWidth;
       closing.style.animation = animate ? "" : "none";
       if (!animate) closing.style.opacity = "1";
@@ -933,8 +1122,36 @@
 
     function doCast() {
       state.lithoCast = true;
-      var picks = pickStones();
-      renderCast(picks, true);
+      var lithoData = getLithoData(state.language);
+      var stones = lithoData.stones;
+      var pickedIndices = pickStones(stones);
+      var tones = [];
+      var picks = pickedIndices.map(function (si, posIdx) {
+        var st = stones[si];
+        var posPool = getPosPool(st, state.lithoTheme, posIdx);
+        var interp = drawFromDeck(
+          "litho:interp:" + st.key + ":" + state.lithoTheme + ":" + posIdx,
+          posPool
+        );
+        if (interp && interp.tone) tones.push(interp.tone);
+        return {
+          stoneKey: st.key,
+          interpId: interp ? interp.id : null,
+        };
+      });
+      var domTone = dominantTone(tones);
+      var closingsPool = (lithoData.closings && lithoData.closings[state.lithoTheme]) || [];
+      var chosenClosing = drawFromDeck(
+        "litho:close:" + state.lithoTheme,
+        closingsPool,
+        function (c) { return c.tone === domTone; }
+      );
+      state.lithoLastCast = {
+        theme: state.lithoTheme,
+        picks: picks,
+        closingId: chosenClosing ? chosenClosing.id : null,
+      };
+      renderCast(state.lithoLastCast, true);
     }
 
     D.LITHO_THEME_KEYS.forEach(function (k) {
@@ -956,9 +1173,9 @@
 
     castBtn.addEventListener("click", doCast);
 
-    // If user switched language after casting, keep stones displayed in the new language
-    if (state.lithoCast && state.lithoLastSet) {
-      renderCast(state.lithoLastSet, false);
+    // If user switched language after casting, keep the same stones & interpretations translated
+    if (state.lithoCast && state.lithoLastCast) {
+      renderCast(state.lithoLastCast, false);
     }
 
     root.appendChild(ltWrap);

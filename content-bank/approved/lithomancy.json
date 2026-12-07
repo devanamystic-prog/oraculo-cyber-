@@ -1,0 +1,1054 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07",
+  "stones": [
+    {
+      "key": "rose_quartz",
+      "colors": [
+        "#fbd5e0",
+        "#f0a6c0",
+        "#c26a8e"
+      ],
+      "pt": {
+        "name": "Quartzo Rosa",
+        "meaning": "Tradicionalmente ligada ao amor gentil, à ternura e ao acolhimento de si."
+      },
+      "en": {
+        "name": "Rose Quartz",
+        "meaning": "Traditionally linked to gentle love, tenderness, and self-compassion."
+      },
+      "base": {
+        "love": {
+          "id": "litho-rose_quartz-love-base",
+          "pt": "Ternura chegando devagar: deixe o afeto entrar sem pedir provas.",
+          "en": "Tenderness arriving slowly: let affection in without asking for proof.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-rose_quartz-prosperity-base",
+          "pt": "Trabalhe com carinho pelo que faz; o cuidado vira valor.",
+          "en": "Work with care for what you do; care becomes value.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-rose_quartz-guidance-base",
+          "pt": "Seja gentil consigo antes de decidir; a doçura também orienta.",
+          "en": "Be kind to yourself before deciding; sweetness guides too.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "amethyst",
+      "colors": [
+        "#e5d0ff",
+        "#a97be8",
+        "#5b2f9c"
+      ],
+      "pt": {
+        "name": "Ametista",
+        "meaning": "Associada à calma, à intuição e à clareza interior."
+      },
+      "en": {
+        "name": "Amethyst",
+        "meaning": "Associated with calm, intuition, and inner clarity."
+      },
+      "base": {
+        "love": {
+          "id": "litho-amethyst-love-base",
+          "pt": "Escute o que o coração sabe em silêncio antes de responder.",
+          "en": "Listen to what the heart knows in silence before you answer.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-amethyst-prosperity-base",
+          "pt": "Acalme a pressa com o dinheiro; a clareza vem antes do próximo passo.",
+          "en": "Soften the rush around money; clarity comes before the next step.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-amethyst-guidance-base",
+          "pt": "Um instante de quietude mostra o que realmente importa agora.",
+          "en": "A moment of stillness shows what truly matters right now.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "citrine",
+      "colors": [
+        "#fff0a8",
+        "#f2c14a",
+        "#b97a10"
+      ],
+      "pt": {
+        "name": "Citrino",
+        "meaning": "Ligado à abundância, à alegria e à confiança em si."
+      },
+      "en": {
+        "name": "Citrine",
+        "meaning": "Linked to abundance, joy, and self-confidence."
+      },
+      "base": {
+        "love": {
+          "id": "litho-citrine-love-base",
+          "pt": "Há alegria disponível no vínculo; permita-se rir e receber.",
+          "en": "There is joy available in the bond; allow yourself to laugh and receive.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-citrine-prosperity-base",
+          "pt": "Confie no seu valor e peça o que é justo pelo que oferece.",
+          "en": "Trust your worth and ask for what is fair for what you offer.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-citrine-guidance-base",
+          "pt": "Deixe a confiança iluminar a escolha; você já tem luz suficiente.",
+          "en": "Let confidence light the choice; you already have enough light.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "tigers_eye",
+      "colors": [
+        "#f0c878",
+        "#b9772a",
+        "#5a3410"
+      ],
+      "pt": {
+        "name": "Olho de Tigre",
+        "meaning": "Associado à coragem, ao foco e à firmeza para agir."
+      },
+      "en": {
+        "name": "Tiger's Eye",
+        "meaning": "Associated with courage, focus, and steadiness to act."
+      },
+      "base": {
+        "love": {
+          "id": "litho-tigers_eye-love-base",
+          "pt": "Coragem para dizer o que sente, com firmeza e sem dureza.",
+          "en": "Courage to say what you feel, with firmness and without harshness.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-tigers_eye-prosperity-base",
+          "pt": "Foco no essencial: um passo firme vale mais que mil planos.",
+          "en": "Focus on the essential: one steady step is worth a thousand plans.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-tigers_eye-guidance-base",
+          "pt": "Encare o que trava com os pés no chão; a coragem é prática.",
+          "en": "Face what blocks you with your feet on the ground; courage is practical.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "moonstone",
+      "colors": [
+        "#f4f6ff",
+        "#c7d2ee",
+        "#8090b8"
+      ],
+      "pt": {
+        "name": "Pedra da Lua",
+        "meaning": "Ligada aos ciclos, à intuição e à sensibilidade."
+      },
+      "en": {
+        "name": "Moonstone",
+        "meaning": "Linked to cycles, intuition, and sensitivity."
+      },
+      "base": {
+        "love": {
+          "id": "litho-moonstone-love-base",
+          "pt": "Respeite o ritmo do vínculo; aproximação e distância têm seus ciclos.",
+          "en": "Respect the rhythm of the bond; closeness and distance have their cycles.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-moonstone-prosperity-base",
+          "pt": "Observe o ciclo: há tempo de plantar e tempo de colher.",
+          "en": "Watch the cycle: there is a time to plant and a time to harvest.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-moonstone-guidance-base",
+          "pt": "Confie na maré do tempo; nem toda resposta chega apressada.",
+          "en": "Trust the tide of time; not every answer arrives in a hurry.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "obsidian",
+      "colors": [
+        "#6b6478",
+        "#2c2838",
+        "#0c0a14"
+      ],
+      "pt": {
+        "name": "Obsidiana",
+        "meaning": "Associada à proteção, à verdade e ao ato de soltar."
+      },
+      "en": {
+        "name": "Obsidian",
+        "meaning": "Associated with protection, truth, and letting go."
+      },
+      "base": {
+        "love": {
+          "id": "litho-obsidian-love-base",
+          "pt": "Olhe com honestidade o que pesa e solte o que já cumpriu seu papel.",
+          "en": "Look honestly at what feels heavy and release what has served its purpose.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-obsidian-prosperity-base",
+          "pt": "Corte o que drena seus recursos e proteja o que sustenta você.",
+          "en": "Cut what drains your resources and protect what sustains you.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-obsidian-guidance-base",
+          "pt": "A verdade simples basta; nomear o difícil já liberta.",
+          "en": "A simple truth is enough; naming what is hard already frees you.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "jade",
+      "colors": [
+        "#b6e8c4",
+        "#4fa877",
+        "#1f6045"
+      ],
+      "pt": {
+        "name": "Jade",
+        "meaning": "Tradicionalmente ligado ao equilíbrio, à harmonia e à prosperidade serena."
+      },
+      "en": {
+        "name": "Jade",
+        "meaning": "Traditionally linked to balance, harmony, and serene prosperity."
+      },
+      "base": {
+        "love": {
+          "id": "litho-jade-love-base",
+          "pt": "Harmonia crescendo aos poucos: cultive o vínculo com constância.",
+          "en": "Harmony growing little by little: tend the bond with constancy.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-jade-prosperity-base",
+          "pt": "Prosperidade calma: cuide do que já cresce, sem pressa nem excesso.",
+          "en": "Calm prosperity: care for what already grows, without haste or excess.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-jade-guidance-base",
+          "pt": "Procure o equilíbrio entre fazer e descansar; ambos fazem parte.",
+          "en": "Seek balance between doing and resting; both are part of the way.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "labradorite",
+      "colors": [
+        "#a8c4d8",
+        "#4f6f94",
+        "#1f2f50"
+      ],
+      "pt": {
+        "name": "Labradorita",
+        "meaning": "Associada à transformação, ao mistério e à percepção sutil."
+      },
+      "en": {
+        "name": "Labradorite",
+        "meaning": "Associated with transformation, mystery, and subtle perception."
+      },
+      "base": {
+        "love": {
+          "id": "litho-labradorite-love-base",
+          "pt": "Algo se transforma entre vocês; observe os sinais sutis sem forçar.",
+          "en": "Something is transforming between you; notice the subtle signs without forcing.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-labradorite-prosperity-base",
+          "pt": "Uma mudança de rumo pode revelar caminhos que você ainda não via.",
+          "en": "A change of course may reveal paths you could not yet see.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-labradorite-guidance-base",
+          "pt": "Um insight pode chegar de lado; deixe-se surpreender pelo inesperado.",
+          "en": "An insight may arrive from the side; let the unexpected surprise you.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "black_tourmaline",
+      "colors": [
+        "#6a6a7a",
+        "#26262e",
+        "#08080c"
+      ],
+      "pt": {
+        "name": "Turmalina Negra",
+        "meaning": "Ligada à proteção e ao enraizamento."
+      },
+      "en": {
+        "name": "Black Tourmaline",
+        "meaning": "Linked to protection and grounding."
+      },
+      "base": {
+        "love": {
+          "id": "litho-black_tourmaline-love-base",
+          "pt": "Proteja o coração com limites claros; assim o afeto fica mais livre.",
+          "en": "Protect your heart with clear boundaries; that is how affection grows freer.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-black_tourmaline-prosperity-base",
+          "pt": "Enraíze suas bases e proteja sua energia antes de expandir.",
+          "en": "Root your foundations and protect your energy before expanding.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-black_tourmaline-guidance-base",
+          "pt": "Volte ao chão: o que te protege hoje também te sustenta.",
+          "en": "Return to the ground: what protects you today also sustains you.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "aventurine",
+      "colors": [
+        "#c4efc8",
+        "#6fbf7b",
+        "#2d7a45"
+      ],
+      "pt": {
+        "name": "Aventurina Verde",
+        "meaning": "Associada à sorte, às oportunidades e aos recomeços."
+      },
+      "en": {
+        "name": "Green Aventurine",
+        "meaning": "Associated with luck, opportunity, and fresh starts."
+      },
+      "base": {
+        "love": {
+          "id": "litho-aventurine-love-base",
+          "pt": "Um novo começo pode surgir com leveza; deixe a porta aberta para a boa surpresa.",
+          "en": "A new beginning may arrive lightly; leave the door open to a pleasant surprise.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-aventurine-prosperity-base",
+          "pt": "Uma oportunidade pode estar perto; mantenha a atenção desperta.",
+          "en": "An opportunity may be near; keep your attention awake.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-aventurine-guidance-base",
+          "pt": "Há sorte nos recomeços; um pequeno passo novo abre o caminho.",
+          "en": "There is luck in fresh starts; one small new step opens the way.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "lapis",
+      "colors": [
+        "#8fa8f0",
+        "#3a55c0",
+        "#16246a"
+      ],
+      "pt": {
+        "name": "Lápis-lazúli",
+        "meaning": "Ligado à verdade, à sabedoria e à expressão autêntica."
+      },
+      "en": {
+        "name": "Lapis Lazuli",
+        "meaning": "Linked to truth, wisdom, and authentic expression."
+      },
+      "base": {
+        "love": {
+          "id": "litho-lapis-love-base",
+          "pt": "Fale com verdade e escute com a mesma abertura; a honestidade aproxima.",
+          "en": "Speak with truth and listen with the same openness; honesty draws closer.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-lapis-prosperity-base",
+          "pt": "Confie na sua sabedoria e expresse seu valor com clareza.",
+          "en": "Trust your wisdom and express your value clearly.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-lapis-guidance-base",
+          "pt": "Sua voz autêntica já sabe o caminho; deixe-a falar.",
+          "en": "Your authentic voice already knows the way; let it speak.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "carnelian",
+      "colors": [
+        "#ffc9a0",
+        "#e8743c",
+        "#a02e10"
+      ],
+      "pt": {
+        "name": "Cornalina",
+        "meaning": "Associada à vitalidade, à coragem e ao impulso de agir."
+      },
+      "en": {
+        "name": "Carnelian",
+        "meaning": "Associated with vitality, courage, and the drive to act."
+      },
+      "base": {
+        "love": {
+          "id": "litho-carnelian-love-base",
+          "pt": "Há calor e vitalidade pedindo expressão; viva o encontro com presença.",
+          "en": "Warmth and vitality are asking for expression; live the encounter with presence.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-carnelian-prosperity-base",
+          "pt": "Hora de agir: transforme a ideia em um passo concreto.",
+          "en": "Time to act: turn the idea into one concrete step.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-carnelian-guidance-base",
+          "pt": "Use sua energia com intenção; a coragem de agora move o resto.",
+          "en": "Use your energy with intention; today's courage moves the rest.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "clear_quartz",
+      "colors": [
+        "#ffffff",
+        "#dce8f4",
+        "#9bb0c8"
+      ],
+      "pt": {
+        "name": "Quartzo Cristal",
+        "meaning": "Ligado à clareza, à amplificação de intenções e ao recomeço limpo."
+      },
+      "en": {
+        "name": "Clear Quartz",
+        "meaning": "Linked to clarity, amplified intention, and a clean fresh start."
+      },
+      "base": {
+        "love": {
+          "id": "litho-clear_quartz-love-base",
+          "pt": "Clareza sobre o que você deseja deixa o vínculo mais leve e sincero.",
+          "en": "Clarity about what you desire makes the bond lighter and more sincere.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-clear_quartz-prosperity-base",
+          "pt": "Defina uma intenção clara; o foco amplifica o seu esforço.",
+          "en": "Set one clear intention; focus amplifies your effort.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-clear_quartz-guidance-base",
+          "pt": "Limpe o ruído e escolha uma intenção só; o dia se organiza.",
+          "en": "Clear the noise and choose a single intention; the day arranges itself.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "sodalite",
+      "colors": [
+        "#a8b8f0",
+        "#4a62b8",
+        "#1c2a70"
+      ],
+      "pt": {
+        "name": "Sodalita",
+        "meaning": "Associada à serenidade da razão e à comunicação honesta."
+      },
+      "en": {
+        "name": "Sodalite",
+        "meaning": "Associated with the calm of reason and honest communication."
+      },
+      "base": {
+        "love": {
+          "id": "litho-sodalite-love-base",
+          "pt": "Converse com serenidade; a razão calma ajuda o coração a ser ouvido.",
+          "en": "Speak with serenity; calm reason helps the heart be heard.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-sodalite-prosperity-base",
+          "pt": "Organize as ideias com calma; decisões claras sustentam bons resultados.",
+          "en": "Organize your ideas calmly; clear decisions sustain good results.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-sodalite-guidance-base",
+          "pt": "Pense com serenidade e diga com honestidade; a clareza acalma.",
+          "en": "Think with serenity and speak honestly; clarity soothes.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "garnet",
+      "colors": [
+        "#f08090",
+        "#b01830",
+        "#5a0818"
+      ],
+      "pt": {
+        "name": "Granada",
+        "meaning": "Ligada à paixão, à constância e à lealdade."
+      },
+      "en": {
+        "name": "Garnet",
+        "meaning": "Linked to passion, constancy, and loyalty."
+      },
+      "base": {
+        "love": {
+          "id": "litho-garnet-love-base",
+          "pt": "Paixão com constância: o fogo dura quando é cuidado com lealdade.",
+          "en": "Passion with constancy: the fire lasts when tended with loyalty.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-garnet-prosperity-base",
+          "pt": "Persistência e compromisso fazem seu projeto ganhar corpo.",
+          "en": "Persistence and commitment give your project body.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-garnet-guidance-base",
+          "pt": "Mantenha-se fiel ao que importa; a constância é sua força agora.",
+          "en": "Stay true to what matters; constancy is your strength now.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    },
+    {
+      "key": "aquamarine",
+      "colors": [
+        "#d0f4f4",
+        "#7cd0d8",
+        "#2e8aa0"
+      ],
+      "pt": {
+        "name": "Água-marinha",
+        "meaning": "Associada à calma, à fluidez e à comunicação gentil."
+      },
+      "en": {
+        "name": "Aquamarine",
+        "meaning": "Associated with calm, flow, and gentle communication."
+      },
+      "base": {
+        "love": {
+          "id": "litho-aquamarine-love-base",
+          "pt": "Deixe a conversa fluir com leveza; a calma abre espaço para o afeto.",
+          "en": "Let the conversation flow lightly; calm makes room for affection.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "prosperity": {
+          "id": "litho-aquamarine-prosperity-base",
+          "pt": "Fluidez ajuda: adapte-se com calma e comunique com gentileza.",
+          "en": "Flow helps: adapt calmly and communicate with kindness.",
+          "tone": "firme",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        },
+        "guidance": {
+          "id": "litho-aquamarine-guidance-base",
+          "pt": "Respire fundo e deixe fluir; a calma é uma forma de avançar.",
+          "en": "Breathe deeply and let it flow; calm is a way of moving forward.",
+          "tone": "serena",
+          "origin": "curated",
+          "approvedAt": "2026-12-07"
+        }
+      },
+      "positions": {
+        "love": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "prosperity": {
+          "0": [],
+          "1": [],
+          "2": []
+        },
+        "guidance": {
+          "0": [],
+          "1": [],
+          "2": []
+        }
+      }
+    }
+  ],
+  "closings": {
+    "love": [
+      {
+        "id": "litho-close-love-001",
+        "pt": "Que o amor que você oferece volte a você na mesma medida de verdade.",
+        "en": "May the love you offer return to you in the same measure of truth.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-love-002",
+        "pt": "Cuide do coração como quem cuida de uma chama: com calma e presença.",
+        "en": "Tend your heart as you would a flame: with calm and presence.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-love-003",
+        "pt": "O afeto que permanece começa na forma como você se trata.",
+        "en": "The affection that stays begins in the way you treat yourself.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-love-004",
+        "pt": "Confie no ritmo do seu coração; ele conhece o caminho.",
+        "en": "Trust the rhythm of your heart; it knows the way.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      }
+    ],
+    "prosperity": [
+      {
+        "id": "litho-close-prosperity-001",
+        "pt": "Que o seu esforço silencioso encontre portas abertas.",
+        "en": "May your quiet effort find open doors.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-prosperity-002",
+        "pt": "Cultive com paciência: o que é bem cuidado floresce no tempo certo.",
+        "en": "Cultivate with patience: what is well tended blooms in its own time.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-prosperity-003",
+        "pt": "Valor se constrói com constância e se reconhece com gratidão.",
+        "en": "Value is built with constancy and recognized with gratitude.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-prosperity-004",
+        "pt": "Dê o próximo passo com os pés no chão e o olhar firme.",
+        "en": "Take the next step with your feet on the ground and a steady gaze.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      }
+    ],
+    "guidance": [
+      {
+        "id": "litho-close-guidance-001",
+        "pt": "Leve consigo uma só intenção clara e deixe o resto se ajeitar.",
+        "en": "Carry one clear intention with you and let the rest settle.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-guidance-002",
+        "pt": "A resposta costuma chegar quando a mente se aquieta.",
+        "en": "The answer often arrives when the mind grows still.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-guidance-003",
+        "pt": "Confie no tempo entre a pergunta e a resposta.",
+        "en": "Trust the time between the question and the answer.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "litho-close-guidance-004",
+        "pt": "Você já carrega mais luz do que imagina.",
+        "en": "You already carry more light than you imagine.",
+        "tone": "serena",
+        "origin": "curated",
+        "approvedAt": "2026-12-07"
+      }
+    ]
+  }
+}

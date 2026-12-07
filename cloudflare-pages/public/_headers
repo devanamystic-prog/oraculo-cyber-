@@ -24,5 +24,8 @@
 /data.js
   Cache-Control: public, max-age=300, must-revalidate
 
+/banks/*
+  Cache-Control: public, max-age=300, must-revalidate
+
 /api/*
   Cache-Control: no-store
