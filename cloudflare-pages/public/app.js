@@ -714,12 +714,16 @@
       btn.setAttribute("aria-label", label);
       btn.innerHTML =
         '<span class="pouch-art">' +
+        '<span class="pouch-aura" aria-hidden="true"></span>' +
+        '<span class="pouch-float">' +
         D.POUCH_SVGS[key] +
         '<span class="pouch-light" aria-hidden="true">' +
         '<span class="light-glow"></span>' +
         '<span class="light-beam"></span>' +
         '<span class="pouch-sparks"></span>' +
         "</span></span>" +
+        '<span class="pouch-ground-shadow" aria-hidden="true"></span>' +
+        "</span>" +
         '<span class="pouch-name">' + escapeHtml(label) + "</span>";
       btn.addEventListener("click", function () {
         revealPouch(btn, key);

@@ -1240,8 +1240,8 @@ h1.veil-title span {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.35rem;
-  padding-top: 1.1rem;
+  gap: 0.45rem;
+  padding-top: 1.55rem;
   overflow: visible;
 }
 
@@ -1249,7 +1249,7 @@ h1.veil-title span {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  padding: 0.15rem 0.1rem 0.2rem;
+  padding: 0.15rem 0.1rem 0.25rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -1264,34 +1264,120 @@ h1.veil-title span {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 124px;
+  max-width: 132px;
   margin: 0 auto;
+  padding-bottom: 0.9rem;
   overflow: visible;
 }
+
+.pouch-aura {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 96%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  filter: blur(12px);
+  opacity: 0.58;
+  z-index: 0;
+  animation: pouch-aura-pulse 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pouch-love .pouch-aura {
+  background: radial-gradient(circle, rgba(244, 152, 198, 0.52) 0%, rgba(155, 64, 130, 0.22) 52%, transparent 74%);
+  animation-delay: 0s;
+}
+
+.pouch-prosperity .pouch-aura {
+  background: radial-gradient(circle, rgba(245, 208, 110, 0.48) 0%, rgba(164, 108, 48, 0.2) 52%, transparent 74%);
+  animation-delay: -1.2s;
+}
+
+.pouch-daily .pouch-aura {
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.55) 0%, rgba(56, 189, 248, 0.22) 52%, transparent 74%);
+  animation-delay: -2.4s;
+}
+
+.pouch-float {
+  position: relative;
+  display: block;
+  z-index: 2;
+  transform-origin: 50% 78%;
+  animation: pouch-float-bob 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.pouch-love .pouch-float { animation-delay: 0s; }
+.pouch-prosperity .pouch-float { animation-delay: -1.2s; }
+.pouch-daily .pouch-float { animation-delay: -2.4s; }
 
 .pouch-svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 10px rgba(120, 70, 170, 0.35));
-  transform-origin: 50% 70%;
-  animation: pouch-idle 4.8s ease-in-out infinite;
-  will-change: transform;
+  filter: drop-shadow(0 8px 14px rgba(105, 58, 165, 0.42));
+  transition: filter 0.3s ease;
 }
 
-.pouch-love .pouch-svg { animation-delay: 0s; }
-.pouch-prosperity .pouch-svg { animation-delay: 0.4s; }
-.pouch-daily .pouch-svg { animation-delay: 0.8s; }
+.pouch-love .pouch-svg {
+  filter: drop-shadow(0 8px 15px rgba(196, 88, 148, 0.42));
+}
+
+.pouch-prosperity .pouch-svg {
+  filter: drop-shadow(0 8px 15px rgba(206, 158, 62, 0.38));
+}
+
+.pouch-daily .pouch-svg {
+  filter: drop-shadow(0 8px 15px rgba(124, 92, 232, 0.48));
+}
+
+.pouch-ground-shadow {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: 0.12rem;
+  width: 58%;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 4, 24, 0.72) 0%, rgba(139, 92, 246, 0.26) 58%, transparent 78%);
+  filter: blur(1.5px);
+  z-index: 1;
+  animation: pouch-shadow-bob 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pouch-love .pouch-ground-shadow { animation-delay: 0s; }
+.pouch-prosperity .pouch-ground-shadow { animation-delay: -1.2s; }
+.pouch-daily .pouch-ground-shadow { animation-delay: -2.4s; }
 
 .pouch-shimmer {
-  opacity: 0.7;
-  animation: velvet-gleam 3.8s ease-in-out infinite;
+  opacity: 0.75;
+  animation: velvet-gleam 3.4s ease-in-out infinite;
 }
+
+.pouch-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pouch-star-twinkle 2.8s ease-in-out infinite;
+}
+.pouch-twinkle.pt-a { animation-delay: 0s; }
+.pouch-twinkle.pt-b { animation-delay: -0.95s; }
+.pouch-twinkle.pt-c { animation-delay: -1.85s; }
 
 .pouch-btn:hover .pouch-svg,
 .pouch-btn:focus-visible .pouch-svg {
-  filter: drop-shadow(0 0 14px rgba(248, 231, 168, 0.45));
+  filter: drop-shadow(0 0 18px rgba(248, 231, 168, 0.62)) brightness(1.08);
+}
+
+.pouch-btn:hover .pouch-name,
+.pouch-btn:focus-visible .pouch-name {
+  color: #fff6dc;
+  text-shadow: 0 0 12px rgba(248, 231, 168, 0.55);
 }
 
 .pouch-btn:focus-visible {
@@ -1300,21 +1386,23 @@ h1.veil-title span {
   border-radius: 16px;
 }
 
-.pouch-btn.is-drawing .pouch-svg {
-  animation: pouch-awaken 0.7s ease-out;
+.pouch-btn.is-drawing .pouch-float {
+  animation: pouch-awaken 0.78s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 
 .pouch-name {
   display: block;
   min-height: 2.5em;
-  margin-top: 0.08rem;
+  margin-top: 0.12rem;
   font-family: Cinzel, "Palatino Linotype", Palatino, serif;
-  font-size: clamp(0.62rem, 3.1vw, 0.78rem);
+  font-size: clamp(0.64rem, 3.1vw, 0.8rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   line-height: 1.25;
   text-align: center;
-  color: #f0e7ff;
+  color: #f3ecff;
+  text-shadow: 0 0 10px rgba(139, 92, 246, 0.35);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
 }
 
 .pouch-light {
@@ -1450,14 +1538,36 @@ h1.veil-title span {
   color: rgba(232, 223, 210, 0.82);
 }
 
-@keyframes pouch-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes velvet-gleam { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+@keyframes pouch-float-bob {
+  0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  16% { transform: translateY(1.5px) rotate(-0.6deg) scale(1.02, 0.985); }
+  46% { transform: translateY(-11px) rotate(1.1deg) scale(0.992, 1.016); }
+  66% { transform: translateY(-6.5px) rotate(-0.7deg) scale(1.004, 0.998); }
+  82% { transform: translateY(-12.5px) rotate(0.6deg) scale(0.994, 1.014); }
+  100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+}
+@keyframes pouch-shadow-bob {
+  0%, 100% { transform: translateX(-50%) scaleX(1) scaleY(1); opacity: 0.78; }
+  16% { transform: translateX(-50%) scaleX(1.06) scaleY(1.05); opacity: 0.86; }
+  46% { transform: translateX(-50%) scaleX(0.78) scaleY(0.76); opacity: 0.42; }
+  66% { transform: translateX(-50%) scaleX(0.86) scaleY(0.84); opacity: 0.54; }
+  82% { transform: translateX(-50%) scaleX(0.74) scaleY(0.72); opacity: 0.38; }
+}
+@keyframes pouch-aura-pulse {
+  0%, 100% { transform: translate(-50%, -48%) scale(0.94); opacity: 0.48; }
+  46%, 82% { transform: translate(-50%, -56%) scale(1.08); opacity: 0.76; }
+}
+@keyframes pouch-star-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.65) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(22deg); }
+}
+@keyframes velvet-gleam { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.92; } }
 @keyframes pouch-awaken {
-  0% { transform: rotate(0deg) scale(1); }
-  18% { transform: rotate(-2deg) scale(1.04); }
-  38% { transform: rotate(1.8deg) scale(1.055); }
-  62% { transform: rotate(-0.8deg) scale(1.02); }
-  100% { transform: rotate(0deg) scale(1); }
+  0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  16% { transform: translateY(3px) rotate(-2deg) scale(1.05, 0.95); }
+  42% { transform: translateY(-15px) rotate(2deg) scale(0.98, 1.07); }
+  68% { transform: translateY(-4px) rotate(-1deg) scale(1.02, 0.99); }
+  100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 }
 @keyframes light-rise {
   0% { opacity: 0; transform: scaleY(0.18) scaleX(0.65); }
@@ -1878,8 +1988,12 @@ h1.veil-title span {
   .veil-awaken-hint,
   .veil-showcase.is-resonating .veil-halo,
   .pouch-svg,
+  .pouch-float,
+  .pouch-aura,
+  .pouch-ground-shadow,
+  .pouch-twinkle,
   .pouch-shimmer,
-  .pouch-btn.is-drawing .pouch-svg,
+  .pouch-btn.is-drawing .pouch-float,
   .pouch-btn.is-drawing .light-beam,
   .pouch-btn.is-drawing .light-glow,
   .pouch-btn.is-drawing .pouch-spark,
