@@ -2265,8 +2265,92 @@ h1.veil-title span {
   color: rgba(232, 223, 210, 0.5);
 }
 
+/* ---- Desktop-only enhancements (leaves mobile untouched) ---- */
+@media (min-width: 900px) {
+  body {
+    background:
+      radial-gradient(ellipse 92% 68% at 50% 0%, rgba(36, 24, 84, 0.9) 0%, rgba(12, 10, 34, 0.72) 48%, #050412 100%),
+      #050412;
+  }
+
+  .app-container {
+    max-width: 800px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .veil-portal {
+    --portal-h: 620px;
+    padding: 1.25rem 1.25rem 3.1rem;
+  }
+
+  .veil-portal img {
+    max-width: min(92%, 530px);
+    max-height: 100%;
+  }
+
+  /* Full-screen starfield across the entire desktop viewport (including Cover & sides) */
+  .veil-starfield,
+  .veil-starfield[hidden] {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .veil-starfield::before,
+  .veil-starfield::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .veil-starfield::before {
+    background-image:
+      radial-gradient(1.5px 1.5px at 3% 14%, rgba(255, 255, 255, 0.75), transparent 70%),
+      radial-gradient(1.9px 1.9px at 8% 36%, rgba(196, 181, 253, 0.78), transparent 70%),
+      radial-gradient(1.4px 1.4px at 5% 62%, rgba(103, 232, 249, 0.72), transparent 70%),
+      radial-gradient(1.7px 1.7px at 11% 84%, rgba(253, 230, 138, 0.65), transparent 70%),
+      radial-gradient(1.5px 1.5px at 17% 22%, rgba(255, 255, 255, 0.65), transparent 70%),
+      radial-gradient(1.7px 1.7px at 14% 52%, rgba(196, 181, 253, 0.7), transparent 70%),
+      radial-gradient(1.4px 1.4px at 21% 76%, rgba(103, 232, 249, 0.6), transparent 70%),
+      radial-gradient(1.6px 1.6px at 79% 18%, rgba(196, 181, 253, 0.7), transparent 70%),
+      radial-gradient(1.5px 1.5px at 84% 44%, rgba(255, 255, 255, 0.72), transparent 70%),
+      radial-gradient(1.9px 1.9px at 89% 28%, rgba(103, 232, 249, 0.76), transparent 70%),
+      radial-gradient(1.6px 1.6px at 86% 72%, rgba(253, 230, 138, 0.65), transparent 70%),
+      radial-gradient(1.5px 1.5px at 94% 16%, rgba(255, 255, 255, 0.75), transparent 70%),
+      radial-gradient(1.8px 1.8px at 92% 56%, rgba(196, 181, 253, 0.76), transparent 70%),
+      radial-gradient(1.4px 1.4px at 97% 86%, rgba(103, 232, 249, 0.7), transparent 70%),
+      radial-gradient(1.3px 1.3px at 28% 10%, rgba(255, 255, 255, 0.5), transparent 70%),
+      radial-gradient(1.3px 1.3px at 72% 90%, rgba(196, 181, 253, 0.52), transparent 70%);
+    opacity: 0.92;
+  }
+
+  .veil-starfield::after {
+    background-image:
+      radial-gradient(1.7px 1.7px at 2% 48%, rgba(103, 232, 249, 0.74), transparent 70%),
+      radial-gradient(1.3px 1.3px at 10% 19%, rgba(255, 255, 255, 0.66), transparent 70%),
+      radial-gradient(1.6px 1.6px at 7% 78%, rgba(196, 181, 253, 0.72), transparent 70%),
+      radial-gradient(1.4px 1.4px at 19% 92%, rgba(255, 255, 255, 0.58), transparent 70%),
+      radial-gradient(1.5px 1.5px at 81% 86%, rgba(103, 232, 249, 0.64), transparent 70%),
+      radial-gradient(1.7px 1.7px at 95% 38%, rgba(253, 230, 138, 0.68), transparent 70%),
+      radial-gradient(1.4px 1.4px at 88% 64%, rgba(255, 255, 255, 0.68), transparent 70%),
+      radial-gradient(1.6px 1.6px at 98% 72%, rgba(196, 181, 253, 0.74), transparent 70%);
+    animation: desktop-sky-twinkle 5.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes desktop-sky-twinkle {
+  0% { opacity: 0.35; }
+  100% { opacity: 0.95; }
+}
+
 /* ---- Reduced motion accessibility ---- */
 @media (prefers-reduced-motion: reduce) {
+  .veil-starfield::after {
+    animation: none !important;
+    opacity: 0.65;
+  }
   .veil-starfield .vs,
   .vs-card {
     animation: none !important;
