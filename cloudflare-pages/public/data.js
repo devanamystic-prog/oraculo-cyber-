@@ -179,7 +179,18 @@
       "site_footer_quote": "Há mistérios que somente a alma sabe interpretar.",
       "site_footer_copy": "© 2026 Oráculo do Véu",
       "contact_copy": "Copiar e-mail",
-      "contact_copied": "E-mail copiado ✦"
+      "contact_copied": "E-mail copiado ✦",
+      "reading_actions_label": "Guardar ou compartilhar sua leitura",
+      "reading_pdf_btn": "✦ Baixar PDF da leitura",
+      "reading_pdf_busy": "✧ Preparando PDF...",
+      "reading_pdf_done": "✦ PDF baixado",
+      "reading_share_btn": "✉ Enviar por e-mail",
+      "reading_copy_btn": "◇ Copiar leitura",
+      "reading_copied_btn": "Leitura copiada ✦",
+      "reading_pdf_thanks": "O Oráculo do Véu agradece a sua visita. Que a luz deste encontro acompanhe seus passos com calma, clareza e beleza.",
+      "reading_pdf_for": "Para",
+      "reading_pdf_page": "Página {current} de {total}",
+      "reading_email_subject": "Sua leitura no Oráculo do Véu"
     },
     "en": {
       "page_title": "The Oracle of the Veil",
@@ -313,7 +324,18 @@
       "site_footer_quote": "There are mysteries that only the soul knows how to interpret.",
       "site_footer_copy": "© 2026 The Oracle of the Veil",
       "contact_copy": "Copy email",
-      "contact_copied": "Email copied ✦"
+      "contact_copied": "Email copied ✦",
+      "reading_actions_label": "Save or share your reading",
+      "reading_pdf_btn": "✦ Download reading PDF",
+      "reading_pdf_busy": "✧ Preparing PDF...",
+      "reading_pdf_done": "✦ PDF downloaded",
+      "reading_share_btn": "✉ Email / Share",
+      "reading_copy_btn": "◇ Copy reading",
+      "reading_copied_btn": "Reading copied ✦",
+      "reading_pdf_thanks": "The Oracle of the Veil thanks you for your visit. May the light of this encounter accompany your steps with calm, clarity, and beauty.",
+      "reading_pdf_for": "For",
+      "reading_pdf_page": "Page {current} of {total}",
+      "reading_email_subject": "Your reading from The Oracle of the Veil"
     }
   },
   "POUCH_MESSAGES": {

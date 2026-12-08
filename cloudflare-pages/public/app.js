@@ -233,6 +233,7 @@
     userName: "",
     answers: ["", "", ""],
     lastReading: null,
+    lastReadingMeta: null,
     crisisAlert: false,
     statusMessage: null, // { kind: "warning" | "error", key: string, params?: object }
     isLoading: false,
@@ -1655,6 +1656,201 @@
     }
   }
 
+  function getReadingExportData(t) {
+    var meta = state.lastReadingMeta || {};
+    var readingLang = meta.lang === "en" ? "en" : (meta.lang === "pt" ? "pt" : state.language);
+    var docT = D.TRANSLATIONS[readingLang] || t;
+    var crystalKey = meta.crystalKey || state.crystalKey;
+    var categoryKey = meta.categoryKey || state.categoryKey;
+    var crystalLabel = (docT.crystals && docT.crystals[crystalKey]) || "";
+    var categoryLabel = visibleLabel((docT.categories && docT.categories[categoryKey]) || "");
+    var createdAt = meta.createdAt instanceof Date ? meta.createdAt : new Date();
+    var dateStr = window.ORACLE_PDF
+      ? window.ORACLE_PDF.formatReadingDate(createdAt, readingLang)
+      : createdAt.toISOString().slice(0, 10);
+
+    return {
+      lang: readingLang,
+      crystalKey: crystalKey,
+      crystalLabel: crystalLabel,
+      categoryLabel: categoryLabel,
+      userName: typeof meta.userName === "string" ? meta.userName : state.userName.trim(),
+      createdAt: createdAt,
+      dateStr: dateStr,
+      reading: state.lastReading || "",
+      thanksText: docT.reading_pdf_thanks,
+      forPrefix: docT.reading_pdf_for,
+      pageLabelTpl: docT.reading_pdf_page,
+      emailSubject: docT.reading_email_subject + (crystalLabel ? " — " + crystalLabel : ""),
+      brandTitle: readingLang === "en" ? "THE ORACLE OF THE VEIL" : "ORÁCULO DO VÉU",
+    };
+  }
+
+  function buildReadingPlainText(exp) {
+    var metaLine = [];
+    if (exp.crystalLabel) metaLine.push("✦ " + exp.crystalLabel);
+    if (exp.categoryLabel) metaLine.push(exp.categoryLabel);
+    if (exp.userName) metaLine.push(exp.forPrefix + " " + exp.userName);
+
+    var lines = [
+      "☽ ✧ ☾  " + exp.brandTitle,
+      exp.dateStr,
+      metaLine.join(" · "),
+      "",
+      exp.reading,
+      "",
+      "─── ✦ ───",
+      exp.thanksText,
+      "https://oraculodoveu.com",
+    ];
+    return lines.join("\n");
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (_err) {}
+    }, 15000);
+  }
+
+  function openMailtoReading(exp) {
+    var body = buildReadingPlainText(exp);
+    if (body.length > 1800) {
+      var trimmed = exp.reading.slice(0, 1300).trim() + "...";
+      body = buildReadingPlainText(Object.assign({}, exp, { reading: trimmed }));
+    }
+    var mailtoUrl =
+      "mailto:?subject=" + encodeURIComponent(exp.emailSubject) +
+      "&body=" + encodeURIComponent(body);
+    window.location.href = mailtoUrl;
+  }
+
+  function buildReadingActionsEl(t) {
+    var bar = document.createElement("div");
+    bar.className = "reading-actions";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", t.reading_actions_label);
+
+    // 1. Download Mystical PDF
+    var pdfBtn = document.createElement("button");
+    pdfBtn.type = "button";
+    pdfBtn.className = "reading-action-btn reading-action-pdf";
+    pdfBtn.textContent = t.reading_pdf_btn;
+    attachTapFeedback(pdfBtn);
+
+    var pdfTimer = null;
+    pdfBtn.addEventListener("click", function () {
+      if (!window.ORACLE_PDF || pdfBtn.disabled) return;
+      var curT = getT();
+      pdfBtn.disabled = true;
+      pdfBtn.textContent = curT.reading_pdf_busy;
+      var exp = getReadingExportData(curT);
+      window.ORACLE_PDF.buildReadingPdf(exp)
+        .then(function (result) {
+          triggerBlobDownload(result.blob, result.filename);
+          pdfBtn.textContent = getT().reading_pdf_done;
+          pdfBtn.classList.add("is-done");
+          if (pdfTimer) clearTimeout(pdfTimer);
+          pdfTimer = setTimeout(function () {
+            pdfBtn.textContent = getT().reading_pdf_btn;
+            pdfBtn.classList.remove("is-done");
+          }, 2600);
+        })
+        .catch(function () {
+          pdfBtn.textContent = getT().reading_pdf_btn;
+        })
+        .finally(function () {
+          pdfBtn.disabled = false;
+        });
+    });
+
+    // 2. Email / Native Share (attaches PDF on mobile/Safari when supported, mailto on desktop)
+    var shareBtn = document.createElement("button");
+    shareBtn.type = "button";
+    shareBtn.className = "reading-action-btn";
+    shareBtn.textContent = t.reading_share_btn;
+    attachTapFeedback(shareBtn);
+
+    shareBtn.addEventListener("click", function () {
+      if (shareBtn.disabled) return;
+      var curT = getT();
+      var exp = getReadingExportData(curT);
+      var canFileShare =
+        window.ORACLE_PDF &&
+        typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        typeof File === "function";
+
+      if (!canFileShare) {
+        openMailtoReading(exp);
+        return;
+      }
+
+      shareBtn.disabled = true;
+      window.ORACLE_PDF.buildReadingPdf(exp)
+        .then(function (result) {
+          var pdfFile = new File([result.blob], result.filename, { type: "application/pdf" });
+          if (navigator.canShare({ files: [pdfFile] })) {
+            return navigator.share({
+              title: exp.emailSubject,
+              text: exp.thanksText,
+              files: [pdfFile],
+            });
+          }
+          openMailtoReading(exp);
+        })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          openMailtoReading(exp);
+        })
+        .finally(function () {
+          shareBtn.disabled = false;
+        });
+    });
+
+    // 3. Copy formatted reading
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "reading-action-btn";
+    copyBtn.textContent = t.reading_copy_btn;
+    attachTapFeedback(copyBtn);
+
+    var copyTimer = null;
+    copyBtn.addEventListener("click", function () {
+      var exp = getReadingExportData(getT());
+      copyTextToClipboard(buildReadingPlainText(exp)).then(function (ok) {
+        if (!ok) return;
+        copyBtn.textContent = getT().reading_copied_btn;
+        copyBtn.classList.add("is-done");
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          copyBtn.textContent = getT().reading_copy_btn;
+          copyBtn.classList.remove("is-done");
+        }, 2600);
+      });
+    });
+
+    addCleanup(function () {
+      if (pdfTimer) clearTimeout(pdfTimer);
+      if (copyTimer) clearTimeout(copyTimer);
+    });
+
+    if (window.ORACLE_PDF) {
+      bar.appendChild(pdfBtn);
+    }
+    bar.appendChild(shareBtn);
+    bar.appendChild(copyBtn);
+    return bar;
+  }
+
   function renderVeilOutput(outputEl, t) {
     outputEl.innerHTML = "";
     if (state.isLoading) {
@@ -1693,6 +1889,8 @@
       readingBox.className = "oracle-reading";
       readingBox.textContent = state.lastReading;
       outputEl.appendChild(readingBox);
+
+      outputEl.appendChild(buildReadingActionsEl(t));
 
       var hr = document.createElement("hr");
       hr.className = "veil-divider";
@@ -2017,6 +2215,7 @@
       state.userName = "";
       state.answers = ["", "", ""];
       state.lastReading = null;
+      state.lastReadingMeta = null;
       state.crisisAlert = false;
       state.statusMessage = null;
       render();
@@ -2034,6 +2233,7 @@
 
       if (detectCrisis([nome, r1, r2, r3])) {
         state.lastReading = null;
+        state.lastReadingMeta = null;
         state.crisisAlert = true;
         renderVeilOutput(outputEl, curT);
         outputEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2064,6 +2264,12 @@
         return;
       }
 
+      var reqLang = state.language;
+      var reqStyle = state.styleKey;
+      var reqCrystal = state.crystalKey;
+      var reqCategory = state.categoryKey;
+      var reqAddressing = state.addressingKey;
+
       state.isLoading = true;
       consultBtn.disabled = true;
       clearBtn.disabled = true;
@@ -2073,11 +2279,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          lang: state.language,
-          style_key: state.styleKey,
-          crystal_key: state.crystalKey,
-          category_key: state.categoryKey,
-          addressing_key: state.addressingKey,
+          lang: reqLang,
+          style_key: reqStyle,
+          crystal_key: reqCrystal,
+          category_key: reqCategory,
+          addressing_key: reqAddressing,
           name: nome,
           answers: [r1, r2, r3],
         }),
@@ -2090,6 +2296,7 @@
         .then(function (res) {
           if (res.data && res.data.crisis) {
             state.lastReading = null;
+            state.lastReadingMeta = null;
             state.crisisAlert = true;
             return;
           }
@@ -2097,10 +2304,19 @@
             state.lastRequestTs = Date.now();
             state.consultationCount += 1;
             state.lastReading = res.data.reading.trim();
+            state.lastReadingMeta = {
+              lang: reqLang,
+              styleKey: reqStyle,
+              crystalKey: reqCrystal,
+              categoryKey: reqCategory,
+              userName: nome,
+              createdAt: new Date(),
+            };
             state.statusMessage = null;
             return;
           }
           state.lastReading = null;
+          state.lastReadingMeta = null;
           var code = res.data && res.data.error;
           if (code === "daily_limit") {
             state.statusMessage = { kind: "warning", key: "daily_limit_warning" };
@@ -2127,6 +2343,7 @@
         })
         .catch(function () {
           state.lastReading = null;
+          state.lastReadingMeta = null;
           state.statusMessage = { kind: "warning", key: "generic_error" };
         })
         .finally(function () {

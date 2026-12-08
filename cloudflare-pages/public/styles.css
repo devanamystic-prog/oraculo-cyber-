@@ -1945,6 +1945,73 @@ h1.veil-title span {
   overflow-wrap: anywhere;
 }
 
+.reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.95rem 0 0.35rem;
+}
+
+.reading-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.46rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 181, 253, 0.38);
+  background: rgba(24, 18, 56, 0.72);
+  color: #f3ecff;
+  font-family: Cinzel, "Palatino Linotype", Palatino, serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+}
+
+.reading-action-pdf {
+  border-color: rgba(232, 201, 106, 0.52);
+  background: linear-gradient(135deg, rgba(58, 38, 114, 0.78), rgba(26, 20, 62, 0.85));
+  color: #fdeeb8;
+}
+
+.reading-action-btn:hover:not(:disabled),
+.reading-action-btn:focus-visible:not(:disabled) {
+  border-color: rgba(253, 230, 138, 0.78);
+  background: rgba(54, 38, 110, 0.85);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+}
+
+.reading-action-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.reading-action-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.reading-action-btn.is-done {
+  border-color: rgba(103, 232, 249, 0.75);
+  color: #a5f3fc;
+  box-shadow: 0 0 16px rgba(103, 232, 249, 0.26);
+}
+
+@media (max-width: 520px) {
+  .reading-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .reading-action-btn {
+    width: 100%;
+    font-size: 0.8rem;
+  }
+}
+
 .veil-footer {
   display: flex;
   gap: 0.65rem;

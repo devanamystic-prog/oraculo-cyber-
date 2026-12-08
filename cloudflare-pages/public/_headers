@@ -21,6 +21,9 @@
 /app.js
   Cache-Control: public, max-age=300, must-revalidate
 
+/reading-pdf.js
+  Cache-Control: public, max-age=300, must-revalidate
+
 /data.js
   Cache-Control: public, max-age=300, must-revalidate
 
