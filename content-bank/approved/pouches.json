@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "categories": {
     "love": [
       {
@@ -302,6 +302,606 @@
         "tone": "serena",
         "origin": "curated",
         "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "pouch-love-021-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Acolha sua história antes de buscar o abraço alheio. O amor-próprio é o berço de qualquer encontro sincero.",
+          "en": "Embrace your story before seeking another's arms. Self-love is the cradle of every genuine encounter."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-022-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Amar não significa aceitar qualquer espaço. Estabelecer limites carinhosos também é um ato de afeto.",
+          "en": "Love does not mean accepting any small space. Setting gentle boundaries is also an act of affection."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-023-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Em dias de maré alta, recolha suas emoções. Nem toda maré pede ação; algumas pedem apenas contemplação.",
+          "en": "On days of high tide, gather your emotions. Not every tide calls for action; some just ask for contemplation."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-024-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Abra espaço para ouvir sem julgar. A escuta atenta é a ponte mais bonita entre dois corações.",
+          "en": "Make space to listen without judgment. Attentive listening is the most beautiful bridge between two hearts."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-025-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Trate suas marcas antigas com doçura. O afeto verdadeiro cuida das cicatrizes sem expor a ferida.",
+          "en": "Treat your old scars with sweetness. True affection cares for healing without exposing the wound."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-026-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Não confunda entrega com esquecimento de si. O amor verdadeiro expande sua alma, jamais a silencia.",
+          "en": "Do not confuse surrender with forgetting yourself. True love expands your soul; it never silences it."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-027-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Descanse o peito de exigências descabidas. O carinho mais urgente hoje é aquele que você dedica a si.",
+          "en": "Rest your heart from unreasonable demands. The most urgent affection today is the one you give yourself."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-028-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Observe se o afeto flui nos dois sentidos. Relacionar-se é cultivar um jardim onde ambos regam e colhem.",
+          "en": "Observe if affection flows both ways. Connecting is cultivating a garden where both water and harvest."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-029-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Respeite as fases do seu próprio sentir. Como a lua, o afeto tem momentos de luz plena e de recolhimento.",
+          "en": "Respect the phases of your own feeling. Like the moon, affection has moments of full light and quiet retreat."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-030-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Sua ternura é preciosa demais para ser negociada. Permaneça onde a sua presença é verdadeiramente honrada.",
+          "en": "Your tenderness is too precious to be negotiated. Remain where your presence is truly honored."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-031-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Guarde um momento para alinhar seus desejos em silêncio. A clareza do coração nasce no recuo sutil.",
+          "en": "Keep a moment to align your desires in silence. Heartfelt clarity is born in subtle retreat."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-032-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Deixe sua intuição guiar a forma de se aproximar. O afeto verdadeiro não exige máscaras nem pressa.",
+          "en": "Let your intuition guide your way of approaching. True affection requires neither masks nor haste."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-033-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Esteja inteiro no abraço que oferece. A presença sincera vale mais do que mil palavras elaboradas.",
+          "en": "Be fully present in the embrace you offer. Sincere presence is worth more than a thousand elaborate words."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-034-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Tenha a coragem de proteger sua paz sem culpa. Dizer não a um excesso é dizer sim ao seu equilíbrio.",
+          "en": "Have the courage to protect your peace without guilt. Saying no to excess is saying yes to your balance."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-035-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Acalme a pressa de entender tudo agora. Certas respostas do coração precisam amadurecer na sombra.",
+          "en": "Calm the rush to understand everything right now. Certain heart answers need to mature in the shadows."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-036-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Agradeça aos vínculos que trazem leveza aos seus dias. O amor cresce onde o respeito encontra morada.",
+          "en": "Be grateful for the bonds that bring lightness to your days. Love grows where respect finds a home."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-037-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Suavize as certezas que afastam você de quem ama. O perdão começa quando aceitamos a humanidade do outro.",
+          "en": "Soften the certainties that pull you away from loved ones. Forgiveness begins when we accept another's humanity."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-038-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Honre a sua sensibilidade como uma força guia. Não esconda o que sente apenas para agradar aos outros.",
+          "en": "Honor your sensitivity as a guiding strength. Do not hide what you feel just to please others."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-039-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Regue sua alma com o mesmo cuidado que dedica aos seus sonhos. O amor-próprio sustentável se cultiva no cotidiano.",
+          "en": "Water your soul with the same care you dedicate to your dreams. Sustainable self-love is cultivated daily."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-040-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Permita que o afeto desarmado entre em sua rotina. Onde há espaço para o afeto sincero, a vida floresce.",
+          "en": "Allow disarmed affection into your routine. Where there is room for sincere affection, life blooms."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-041-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Traga gentileza para o espelho antes de olhar para o mundo. O amor que você busca começa na forma como acolhe sua própria imagem.",
+          "en": "Bring kindness to the mirror before looking out at the world. The love you seek begins in how you welcome your own image."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-042-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Em silêncio, observe a maré oculta dos seus sentimentos. O coração também precisa de refúgio para reconhecer a própria verdade.",
+          "en": "In silence, observe the hidden tide of your feelings. The heart also needs a refuge to recognize its own truth."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-043-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Liberte a mágoa que ocupou o lugar do afeto. Quando o peito se esvazia de dores antigas, uma nova história encontra espaço.",
+          "en": "Release the sorrow that took the place of affection. When the heart empties of old pains, a new story finds its room."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-044-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Definir limites carinhosos é proteger o espaço sagrado da sua paz. Quem valoriza sua alma saberá respeitar a sua pausa.",
+          "en": "Setting gentle boundaries is protecting the sacred space of your peace. Those who value your soul will respect your pause."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-045-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Deixe que o afeto amadureça sem pressa. As conexões mais profundas florescem sob o ritmo calmo das fases certas.",
+          "en": "Let affection mature without rush. The deepest connections bloom under the calm rhythm of the right phases."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-046-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Acolha suas imperfeições com a mesma ternura que dedica aos outros. Ser vulnerável é também uma forma corajosa de amar.",
+          "en": "Embrace your imperfections with the same tenderness you offer others. Being vulnerable is also a brave way to love."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-047-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "O amor floresce nos detalhes simples e inesperados. Ofereça sua atenção plena como o presente mais bonito do seu dia.",
+          "en": "Love blooms in simple and unexpected details. Offer your full attention as the most beautiful gift of your day."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-048-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Escute os sussurros da sua intuição sobre as pessoas ao redor. Seu sentir sabe reconhecer onde habita a verdadeira luz.",
+          "en": "Listen to the whispers of your intuition regarding those around you. Your feeling knows how to recognize where true light dwells."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-049-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Acalme os batimentos do peito e sinta o aconchego de apenas existir. Seu valor não depende do quanto você se esforça para agradar.",
+          "en": "Calm the beats of your chest and feel the warmth of simply existing. Your worth does not depend on how hard you try to please."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-050-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Recolha suas energias e regue o próprio peito com mansidão. Nem todo dia exige doação; alguns pedem apenas autorrecarga.",
+          "en": "Gather your energies and water your own heart with gentleness. Not every day demands giving; some ask only for self-recharge."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-051-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Revele seu sentir sem o peso do medo. A verdadeira afinidade se fortalece quando deixamos a luz e a sombra aparecerem.",
+          "en": "Reveal your feelings without the weight of fear. True affinity grows stronger when we let both light and shadow show."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-052-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Não se diminua para caber no espaço estreito de ninguém. O amor genuíno celebra a vastidão de quem você realmente é.",
+          "en": "Do not shrink yourself to fit into anyone's tight space. Genuine love celebrates the vastness of who you truly are."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-053-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Olhe nos olhos de quem você ama e pratique a presença pura. A escuta sem pressa é um bálsamo de cura para qualquer relação.",
+          "en": "Look into the eyes of the one you love and practice pure presence. Unhurried listening is a healing balm for any relationship."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-054-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "A solidão bem-vinda é o regaço onde a alma se refaz. Aprecie a companhia da sua própria essência antes de buscar o outro.",
+          "en": "Welcome solitude is the lap where the soul restores itself. Enjoy the company of your own essence before seeking another."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-055-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Toque o mundo com mãos suaves e intenções puras. O afeto sincero ilumina os caminhos por onde passa sem deixar rastros de dor.",
+          "en": "Touch the world with gentle hands and pure intentions. Sincere affection illuminates the paths it treads without leaving pain."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-056-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Observe quem permanece ao seu lado quando as certezas balançam. Reciprocidade é a âncora que sustenta os laços afetivos.",
+          "en": "Observe who stays by your side when certainties shake. Reciprocity is the anchor that sustains emotional bonds."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-057-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Aceite o fluxo natural dos encontros e despedidas. O coração sábio sabe que cada ciclo ensina algo precioso sobre amar.",
+          "en": "Accept the natural flow of encounters and farewells. The wise heart knows that every cycle teaches something precious about love."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-058-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Rodocrosita",
+          "en": "Rhodochrosite"
+        },
+        "text": {
+          "pt": "Cuide do seu peito com a paciência que se dedica a um jardim. As flores da cura desabrocham sem ruído no tempo certo.",
+          "en": "Care for your heart with the patience given to a garden. The flowers of healing bloom quietly in their own right time."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-059-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Quartzo Rosa",
+          "en": "Rose Quartz"
+        },
+        "text": {
+          "pt": "Expresse seu afeto em palavras simples e atos sinceros. Dizer o quanto alguém é importante constrói pontes indestrutíveis.",
+          "en": "Express your affection in simple words and sincere acts. Telling someone how much they matter builds indestructible bridges."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-love-060-9-54",
+        "category": "love",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Não entregue sua paz em troca de aprovação alheia. O maior ato de amor é honrar sua verdade sem negociar sua essência.",
+          "en": "Do not surrender your peace in exchange for approval. The greatest act of love is honoring your truth without compromising your essence."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-love-2026-12-08T14-19-54",
+        "approvedAt": "2026-12-08"
       }
     ],
     "prosperity": [
@@ -604,6 +1204,606 @@
         "tone": "serena",
         "origin": "curated",
         "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "pouch-prosperity-021-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "A verdadeira riqueza floresce quando você reconhece a luz que já habita seus talentos. Confie no seu próprio brilho.",
+          "en": "True wealth blossoms when you recognize the light within your talents. Trust your inner radiance."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-022-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Honre a caminhada até aqui. Cada pequeno passo dado com consciência constrói um futuro sólido e próspero.",
+          "en": "Honor the journey so far. Every small conscious step builds a solid and prosperous future."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-023-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "O sol interior ilumina novas oportunidades. Abra as mãos para acolher a abundância que a vida desenha para você.",
+          "en": "The inner sun illuminates new opportunities. Open your hands to welcome the abundance life weaves for you."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-024-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Saber dizer não a excessos é proteger a riqueza da sua paz. Cultive a clareza ao escolher onde investir sua energia.",
+          "en": "Saying no to excess protects the wealth of your peace. Cultivate clarity when choosing where to invest your energy."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-025-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "O trabalho dedicado ganha alma quando nutrido por propósito. Lembre-se do motivo pelo qual você começou.",
+          "en": "Dedicated work gains soul when nourished by purpose. Remember why you first began."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-026-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Semeie entusiasmo na rotina simples. As grandes colheitas nascem do cuidado diário com os detalhes invisíveis.",
+          "en": "Sow enthusiasm into your daily routine. Great harvests stem from daily care for unseen details."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-027-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Reconhecer o próprio valor transforma a forma como o mundo acolhe você. Coloque-se no centro da sua história.",
+          "en": "Recognizing your own worth changes how the world welcomes you. Stand at the center of your story."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-028-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Olhar firme e passos seguros traçam o rumo. A clareza mental é sua maior aliada para vencer a hesitação.",
+          "en": "A steady gaze and sure steps trace the way. Mental clarity is your greatest ally to overcome hesitation."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-029-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Proteja seu foco de ruídos passageiros. Onde sua atenção repousa, aí também cresce a sua força material.",
+          "en": "Protect your focus from fleeting noise. Where your attention rests, your material strength also grows."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-030-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "A coragem prática não exige espetáculo, apenas o compromisso de agir com integridade no presente.",
+          "en": "Practical courage needs no spectacle, only the commitment to act with integrity in the present."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-031-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Estruture seus planos sem pressa. A firmeza dos seus limites garante a sustentabilidade das suas conquistas.",
+          "en": "Structure your plans without haste. Firm boundaries ensure the sustainability of your achievements."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-032-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Quando a mente descansa no centro da intenção, o medo perde espaço para a determinação serena.",
+          "en": "When the mind rests in the center of intention, fear yields space to serene determination."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-033-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Mantenha os pés bem fincados na terra enquanto desenha o amanhã. A estabilidade prepara o solo para a fartura.",
+          "en": "Keep your feet rooted on the ground while designing tomorrow. Stability prepares the soil for bounty."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-034-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Observe o cenário com sabedoria antes de se mover. Agir no instante certo economiza tempo e vitalidade.",
+          "en": "Observe the path with wisdom before moving. Acting at the right moment saves time and vitality."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-035-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "O ritmo da natureza ensina que há tempo para nutrir e tempo para colher. Flua em harmonia com seus ciclos.",
+          "en": "Nature’s rhythm shows a time to nourish and a time to harvest. Flow in harmony with your cycles."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-036-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "A verdadeira prosperidade carrega leveza e gratidão. Purifique suas intenções e abra espaço para a cura.",
+          "en": "True prosperity carries lightness and gratitude. Purify your intentions and open room for healing."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-037-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Pausas conscientes regeneram sua capacidade de criar. O descanso também é parte da colheita que virá.",
+          "en": "Mindful pauses regenerate your power to create. Rest is also part of the harvest to come."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-038-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Cultive o equilíbrio interior e veja a abundância refletir no plano externo com gentileza e fluidez.",
+          "en": "Cultivate inner balance and watch abundance reflect outwardly with gentleness and fluidity."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-039-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Receber o bem exige suavidade no coração. Solte o controle e permita que a prosperidade alcance você.",
+          "en": "Receiving good requires a soft heart. Release control and allow prosperity to reach you."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-040-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Lembre-se de acolher as pequenas bênçãos cotidianas. A constância do afeto constrói uma vida abundante.",
+          "en": "Remember to welcome small daily blessings. Steady devotion builds a truly abundant life."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-041-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Reconheça a nobreza de sua própria caminhada. Quando você honra seu valor, a vida retribui com fluidez.",
+          "en": "Acknowledge the nobility of your own journey. When you honor your worth, life responds with ease."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-042-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Proteger seu tempo é um ato de sabedoria. Foque no que nutre seus projetos e decline do que dispersa.",
+          "en": "Protecting your time is an act of wisdom. Focus on what feeds your goals and decline what distracts."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-043-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "A prosperidade cresce sem ruído no solo da paciência. Respire fundo e confie na maturação do seu empenho.",
+          "en": "Prosperity grows quietly in the soil of patience. Take a deep breath and trust the ripening of your effort."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-044-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Não encolha sua luz para caber na dúvida alheia. O seu brilho autêntico é o farol da sua abundância.",
+          "en": "Do not shrink your light to fit into another's doubt. Your authentic radiance fuels your abundance."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-045-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Grandes caminhos são feitos com a coragem do passo diário. Mantenha a firmeza e o olhar no horizonte.",
+          "en": "Great paths are forged with the courage of daily steps. Keep your gaze steady and your feet grounded."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-046-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Descansar o corpo também é preparar a colheita. Dê a si o presente do silêncio para renovar suas forças.",
+          "en": "Resting your body is also preparing the harvest. Give yourself the gift of silence to renew your strength."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-047-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "A generosidade que você semeia no mundo retorna como vitalidade. Acolha os novos frutos com alegria.",
+          "en": "The generosity you sow into the world returns as vitality. Welcome new fruits with genuine joy."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-048-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Nem toda batalha merece sua energia preciosa. Escolha com serenidade onde fincar suas raízes.",
+          "en": "Not every battle deserves your precious energy. Choose with serenity where to anchor your roots."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-049-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Cuidar do seu bem-estar é a base de qualquer riqueza sustentável. Trate seu ritmo com profundo respeito.",
+          "en": "Nurturing your well-being is the foundation of lasting wealth. Treat your pace with deep respect."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-050-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Sua determinação ganha vida quando aliada ao entusiasmo. Deixe que sua paixão abra portas inesperadas.",
+          "en": "Your determination comes alive when paired with enthusiasm. Let your passion open unexpected doors."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-051-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "A clareza nas intenções transforma planos em realidade sólida. Agilize suas ideias com disciplina e fé.",
+          "en": "Clarity of intent turns abstract plans into solid reality. Move your ideas forward with discipline."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-052-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Soltar a rigidez permite que a vida traga soluções mais leves. A verdadeira fartura habita na paz.",
+          "en": "Releasing rigidity allows life to bring lighter solutions. True abundance dwells within peace."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-053-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Confie na riqueza única das suas ideias. O mundo precisa da contribuição sincera que só você pode dar.",
+          "en": "Trust the unique wealth of your ideas. The world needs the sincere contribution that only you can offer."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-054-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Ventos contrários reforçam a firmeza das suas convicções. Permaneça no seu centro e siga construindo.",
+          "en": "Contrary winds strengthen the firmness of your resolve. Stay centered and keep building."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-055-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "A sabedoria ensina que o essencial se cultiva na moderação. Valorize a suavidade do momento presente.",
+          "en": "Wisdom teaches that the essential thrives in moderation. Value the gentle sweetness of the present moment."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-056-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Agradeça pelo caminho percorrido até aqui. Cada pequeno aprendizado expande seu espaço interno para o novo.",
+          "en": "Be grateful for how far you have come. Every lesson expands your inner space for new blessings."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-057-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "Observar com atenção antes de agir poupa desgaste desnecessário. A prudência é uma forma sutil de poder.",
+          "en": "Observing carefully before acting saves unnecessary wear. Prudence is a subtle form of power."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-058-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Jade",
+          "en": "Jade"
+        },
+        "text": {
+          "pt": "Regue seus sonhos sem a ansiedade do tempo exato. A natureza floresce exatamente quando precisa florescer.",
+          "en": "Water your dreams without the anxiety of a timeline. Nature blooms exactly when it is meant to."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-059-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Citrino",
+          "en": "Citrine"
+        },
+        "text": {
+          "pt": "Sinta-se merecedor das boas colheitas do seu trabalho. A prosperidade começa na aceitação do próprio valor.",
+          "en": "Feel worthy of the good harvests of your labor. Prosperity begins with accepting your true value."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-prosperity-060-0-52",
+        "category": "prosperity",
+        "stone": {
+          "pt": "Olho de Tigre",
+          "en": "Tiger's Eye"
+        },
+        "text": {
+          "pt": "A postura ética e consistente constrói pontes inabaláveis. Siga com coragem e passos bem alinhados.",
+          "en": "An ethical and consistent stance builds unshakeable bridges. Walk forward with courage and aligned steps."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-prosperity-2026-12-08T14-20-52",
+        "approvedAt": "2026-12-08"
       }
     ],
     "daily": [
@@ -906,6 +2106,606 @@
         "tone": "serena",
         "origin": "curated",
         "approvedAt": "2026-12-07"
+      },
+      {
+        "id": "pouch-daily-021-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Respire sem pressa e devolva ao ar o peso das expectativas. O descanso também cura.",
+          "en": "Breathe unhurriedly and release the weight of expectations into the air. Rest also heals."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-022-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "No recolhimento da sua mente, existe um templo onde o barulho do mundo não entra. Visite-o hoje.",
+          "en": "In the stillness of your mind lies a temple untouched by the world’s noise. Visit it today."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-023-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Defenda o seu espaço interno com sabedoria. Nem toda tempestade ao redor merece o seu abrigo.",
+          "en": "Wisely guard your inner space. Not every storm around you deserves your shelter."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-024-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Sua intuição sopra respostas suaves onde a lógica se cansa. Desligue a mente e escute.",
+          "en": "Your intuition whispers gentle answers where logic tires. Quiet your mind and listen."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-025-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Trate seus pensamentos com a delicadeza de quem acolhe um visitante cansado.",
+          "en": "Treat your thoughts with the tenderness of welcoming a weary guest."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-026-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "As coincidências de hoje trazem recados discretos. Esteja atento ao invisível que te guia.",
+          "en": "Today’s coincidences carry subtle messages. Stay attentive to the unseen guiding you."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-027-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Mantenha a sua luz resguardada de olhares apressados. O sagrado não exige plateia.",
+          "en": "Keep your light safe from hurried eyes. What is sacred requires no audience."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-028-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Feche os olhos por um minuto e sinta o campo de proteção que se renova ao seu redor.",
+          "en": "Close your eyes for a minute and feel the protective field renewing around you."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-029-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Nem tudo precisa de explicação imediata. A magia se revela quando o coração apenas aceita.",
+          "en": "Not everything needs immediate explanation. Magic reveals itself when the heart simply accepts."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-030-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Olhe para além das aparências. Há um aprendizado luminoso oculto na simplicidade deste dia.",
+          "en": "Look beyond appearances. There is a luminous lesson hidden in the simplicity of this day."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-031-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Firme os pés na terra e sinta a força da sua presença. Nada do que é falso resiste à sua verdade.",
+          "en": "Anchor your feet to the earth and feel the strength of your presence. Nothing false survives your truth."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-032-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Solte o hábito de carregar mágoas antigas. A alfinetada do passado não precisa ferir o presente.",
+          "en": "Release the habit of carrying old grievances. Past wounds do not need to hurt the present."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-033-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Um 'não' dito com calma é a ponte para a sua própria liberdade. Honre suas vontades puras.",
+          "en": "A calm 'no' is the bridge to your own freedom. Honor your pure intentions."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-034-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Deixe ir o excesso de controle. O chão continua lá mesmo quando você escolhe soltar as rédeas.",
+          "en": "Let go of excessive control. The ground remains beneath you even when you choose to drop the reins."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-035-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Mergulhe na sua própria sombra sem medo; é lá que repousa a chave para a sua transformação.",
+          "en": "Dive into your own shadow without fear; it is there that the key to your transformation rests."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-036-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Aceite o fluxo suave da vida sem tentar apressar as marés. O tempo do seu coração é perfeito.",
+          "en": "Accept the soft flow of life without trying to rush the tides. Your heart’s timing is perfect."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-037-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Acolha suas emoções como ondas que vêm e passam. Nutrir o próprio coração é o ato mais bonito do dia.",
+          "en": "Welcome your emotions like waves that come and pass. Nurturing yourself is the day's most beautiful act."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-038-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Abra espaço para a intuição fluir como água límpida. Há um recado sutil esperando pela sua escuta.",
+          "en": "Make room for intuition to flow like clear water. A subtle message waits for your listening ear."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-039-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Beba um copo d'água com atenção total. O cuidado com o corpo começa nos menores gestos de carinho.",
+          "en": "Sip a glass of water with full awareness. Body care begins in the smallest gestures of tenderness."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-040-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "A lua muda de fase sem pedir desculpas. Respeite as metamorfoses suaves da sua própria alma.",
+          "en": "The moon changes phases without apology. Respect the soft metamorphoses of your own soul."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-041-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Desacelere o passo e ousadamente respire fundo. A tranquilidade reina onde a pressa cessa o barulho.",
+          "en": "Slow your pace and take a deep breath. Tranquility reigns where hurry ceases its noise."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-042-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Regar a mente com pensamentos de paz é a semente mais bonita que você pode plantar hoje.",
+          "en": "Watering your mind with peaceful thoughts is the most beautiful seed you can plant today."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-043-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Silencie o ruído do mundo para ouvir a prece suave que habita no fundo do seu peito.",
+          "en": "Silence the world's noise to hear the soft prayer dwelling deep within your chest."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-044-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Seu descanso não é um luxo, mas o solo sagrado de onde renascem todas as suas forças.",
+          "en": "Your rest is not a luxury, but the sacred ground from which all your strength is reborn."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-045-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Ametista",
+          "en": "Amethyst"
+        },
+        "text": {
+          "pt": "Pouse as mãos sobre o peito e perceba: existir em equilíbrio é o seu verdadeiro refúgio.",
+          "en": "Rest your hands upon your chest and realize: existing in balance is your true refuge."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-046-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Há uma magia sutil nas entrelinhas da sua rotina. Treine o olhar para captar o invisível.",
+          "en": "There is a subtle magic between the lines of your routine. Train your eyes to catch the unseen."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-047-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Sua intuição reconhece o caminho certo antes mesmo que a razão tente desenhar o mapa.",
+          "en": "Your intuition recognizes the right path even before reason tries to draw the map."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-048-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Proteja seus sonhos de olhares curiosos. O que é verdadeiramente precioso cresce no mistério.",
+          "en": "Protect your dreams from curious eyes. What is truly precious grows within mystery."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-049-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Confie na voz interior que murmura a verdade, mesmo quando as certezas externas hesitam.",
+          "en": "Trust the inner voice that whispers truth, even when external certainties hesitate."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-050-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Labradorita",
+          "en": "Labradorite"
+        },
+        "text": {
+          "pt": "Novos horizontes se revelam quando você aceita enxergar o mundo com os olhos da alma.",
+          "en": "New horizons reveal themselves when you agree to view the world through the eyes of the soul."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-051-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Solte as expectativas alheias que você vestiu por engano. Sua leveza depende da sua verdade.",
+          "en": "Release the expectations of others that you mistakenly wore. Your lightness depends on your truth."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-052-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Encare seus limites como muros de proteção, não de prisão. Saber dizer basta é um ato de amor.",
+          "en": "View your boundaries as protective walls, not prisons. Knowing how to say enough is an act of love."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-053-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Descalce os sapatos e sinta a terra firme sob os pés. O presente é o único chão seguro.",
+          "en": "Take off your shoes and feel the solid earth beneath your feet. The present is the only safe ground."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-054-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Deixe ir as sombras do ontem. Nenhuma bagagem antiga merece o espaço precioso do seu agora.",
+          "en": "Let go of yesterday's shadows. No old baggage deserves the precious space of your now."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-055-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Obsidiana",
+          "en": "Obsidian"
+        },
+        "text": {
+          "pt": "Corte os nós invisíveis que prendem sua energia a conversas e lugares sem vida.",
+          "en": "Cut the invisible cords that bind your energy to lifeless conversations and places."
+        },
+        "tone": "firme",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-056-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Honre os ritmos do seu corpo assim como a noite acolhe as fases de recolhimento da lua.",
+          "en": "Honor your body's rhythms just as the night embraces the moon's quiet phases."
+        },
+        "tone": "recolhimento",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-057-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Sua sensibilidade é uma bússola delicada. Não a esconda de quem sabe apreciar o mar.",
+          "en": "Your sensitivity is a delicate compass. Do not hide it from those who appreciate the sea."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-058-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Acalme as marés da mente com um banho morno e a certeza de que tudo se ajeita no tempo.",
+          "en": "Soothe the mind's tides with a warm bath and the certainty that all settles in time."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-059-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Escute as emoções sem julgamento. Elas são apenas nuvens passando pelo seu céu interior.",
+          "en": "Listen to your emotions without judgment. They are merely clouds passing through your inner sky."
+        },
+        "tone": "serena",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
+      },
+      {
+        "id": "pouch-daily-060-1-37",
+        "category": "daily",
+        "stone": {
+          "pt": "Pedra da Lua",
+          "en": "Moonstone"
+        },
+        "text": {
+          "pt": "Acolha as incertezas com ternura. É no escuro acolhedor que o novo ciclo ganha força.",
+          "en": "Embrace uncertainty with tenderness. It is in the welcoming darkness that new cycles gather strength."
+        },
+        "tone": "abertura",
+        "origin": "gemini:pouches-daily-2026-12-08T14-21-37",
+        "approvedAt": "2026-12-08"
       }
     ]
   }

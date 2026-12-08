@@ -213,9 +213,11 @@ Responda EXCLUSIVAMENTE em JSON válido:
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const apiKey = String(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
+  const apiKey = String(
+    process.env.ORACLE_GEMINI_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || ""
+  ).trim();
   if (!apiKey) {
-    console.error("Erro: defina GEMINI_API_KEY (ou GOOGLE_API_KEY) no ambiente local antes de rodar.");
+    console.error("Erro: defina ORACLE_GEMINI_KEY ou GEMINI_API_KEY no ambiente local antes de rodar.");
     process.exit(1);
   }
 
