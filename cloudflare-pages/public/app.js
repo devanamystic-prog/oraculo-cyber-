@@ -9,6 +9,7 @@
 
   var STORAGE_LANG_KEY = "oraculo_veu_lang";
   var STORAGE_DECKS_KEY = "oraculo_veu_decks_v1";
+  var STORAGE_CONSENT_KEY = "oraculo_veu_consent_v1";
   var LEADING_GLYPH_RE = /^[\s♡☽◈✦✧◇↺]+\s*/;
   var VIEW_HASHES = {
     cover: "#/",
@@ -199,6 +200,23 @@
     return "pt";
   }
 
+  function loadInitialConsent() {
+    try {
+      return window.localStorage.getItem(STORAGE_CONSENT_KEY) === "1";
+    } catch (_err) {}
+    return false;
+  }
+
+  function saveConsent(accepted) {
+    try {
+      if (accepted) {
+        window.localStorage.setItem(STORAGE_CONSENT_KEY, "1");
+      } else {
+        window.localStorage.removeItem(STORAGE_CONSENT_KEY);
+      }
+    } catch (_err) {}
+  }
+
   function viewFromHash() {
     var h = (window.location.hash || "").toLowerCase();
     return HASH_TO_VIEW[h] || "cover";
@@ -207,6 +225,7 @@
   var state = {
     language: loadInitialLang(),
     view: viewFromHash(),
+    consentAccepted: loadInitialConsent(),
     styleKey: D.STYLE_KEYS[0],
     crystalKey: D.CRYSTAL_KEYS[0],
     categoryKey: D.CATEGORY_KEYS[0],
@@ -1913,11 +1932,45 @@
       renderQuestions();
     });
 
-    // 7. Privacy notice
+    // 7. Privacy notice & Option A saved-once 18+ / Terms consent checkbox
     var privacy = document.createElement("p");
     privacy.className = "veil-privacy";
     privacy.textContent = t.privacy_notice;
     root.appendChild(privacy);
+
+    var consentLabel = document.createElement("label");
+    consentLabel.className = "veil-consent-check";
+
+    var consentInput = document.createElement("input");
+    consentInput.type = "checkbox";
+    consentInput.id = "veil-consent-checkbox";
+    consentInput.checked = state.consentAccepted;
+    consentLabel.appendChild(consentInput);
+
+    var consentText = document.createElement("span");
+    consentText.appendChild(document.createTextNode(t.consult_terms_before));
+    var termsLink = document.createElement("a");
+    termsLink.href = VIEW_HASHES.terms;
+    termsLink.textContent = t.nav_terms;
+    termsLink.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setView("terms");
+    });
+    consentText.appendChild(termsLink);
+    consentText.appendChild(document.createTextNode(t.consult_terms_and));
+    var privacyLink = document.createElement("a");
+    privacyLink.href = VIEW_HASHES.privacy;
+    privacyLink.textContent = t.nav_privacy;
+    privacyLink.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setView("privacy");
+    });
+    consentText.appendChild(privacyLink);
+    consentText.appendChild(document.createTextNode(t.consult_terms_after));
+    consentLabel.appendChild(consentText);
+    root.appendChild(consentLabel);
 
     // 8. Action buttons
     var actions = document.createElement("div");
@@ -1941,34 +1994,20 @@
     actions.appendChild(clearBtn);
     root.appendChild(actions);
 
-    var consultTerms = document.createElement("p");
-    consultTerms.className = "veil-consult-terms";
-    consultTerms.appendChild(document.createTextNode(t.consult_terms_before));
-    var termsLink = document.createElement("a");
-    termsLink.href = VIEW_HASHES.terms;
-    termsLink.textContent = t.nav_terms;
-    termsLink.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      setView("terms");
-    });
-    consultTerms.appendChild(termsLink);
-    consultTerms.appendChild(document.createTextNode(t.consult_terms_and));
-    var privacyLink = document.createElement("a");
-    privacyLink.href = VIEW_HASHES.privacy;
-    privacyLink.textContent = t.nav_privacy;
-    privacyLink.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      setView("privacy");
-    });
-    consultTerms.appendChild(privacyLink);
-    consultTerms.appendChild(document.createTextNode(t.consult_terms_after));
-    root.appendChild(consultTerms);
-
     // 9. Output slot
     var outputEl = document.createElement("div");
     outputEl.id = "veil-output";
     root.appendChild(outputEl);
     renderVeilOutput(outputEl, t);
+
+    consentInput.addEventListener("change", function () {
+      state.consentAccepted = Boolean(consentInput.checked);
+      saveConsent(state.consentAccepted);
+      if (state.consentAccepted && state.statusMessage && state.statusMessage.key === "consent_required") {
+        state.statusMessage = null;
+        renderVeilOutput(outputEl, getT());
+      }
+    });
 
     clearBtn.addEventListener("click", function () {
       state.styleKey = D.STYLE_KEYS[0];
@@ -1993,17 +2032,24 @@
 
       state.statusMessage = null;
 
+      if (detectCrisis([nome, r1, r2, r3])) {
+        state.lastReading = null;
+        state.crisisAlert = true;
+        renderVeilOutput(outputEl, curT);
+        outputEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
       if (!r1 || !r2 || !r3) {
         state.statusMessage = { kind: "warning", key: "missing_fields" };
         renderVeilOutput(outputEl, curT);
         return;
       }
 
-      if (detectCrisis([nome, r1, r2, r3])) {
-        state.lastReading = null;
-        state.crisisAlert = true;
+      if (!state.consentAccepted) {
+        state.statusMessage = { kind: "warning", key: "consent_required" };
         renderVeilOutput(outputEl, curT);
-        outputEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        consentInput.focus();
         return;
       }
 

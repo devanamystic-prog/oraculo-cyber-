@@ -168,9 +168,10 @@
       "portal_invitation": "A porta do Véu se abre diante de você.\n\nRespire fundo, desperte as estrelas e entre quando o coração estiver pronto.",
       "footer_title": "O Oráculo do Véu não revela destinos absolutos.",
       "footer_body": "Ele reflete emoções, ciclos e movimentos internos por meio de interpretações simbólicas e atmosferas intuitivas. Não substitui acompanhamento médico, psicológico, jurídico ou financeiro.",
-      "consult_terms_before": "Ao consultar o Véu, você declara ter 18 anos ou mais e concorda com os ",
+      "consult_terms_before": "Tenho 18 anos ou mais e concordo com os ",
       "consult_terms_and": " e a ",
       "consult_terms_after": ".",
+      "consent_required": "☽ Antes de consultar o Véu, marque a caixa confirmando que tem 18 anos ou mais e concorda com os Termos de Uso e a Política de Privacidade ✦",
       "nav_about": "Sobre o Oráculo",
       "nav_terms": "Termos de Uso",
       "nav_privacy": "Política de Privacidade",
@@ -301,9 +302,10 @@
       "portal_invitation": "The door of the Veil stands open before you.\n\nTake a breath, awaken the stars, and enter when your heart is ready.",
       "footer_title": "The Oracle of the Veil does not predict absolute fate.",
       "footer_body": "It reflects emotions, cycles, and inner movements through symbolic interpretation and intuitive atmosphere. It does not replace medical, psychological, legal, or financial advice.",
-      "consult_terms_before": "By consulting the Veil, you confirm you are 18 or older and agree to the ",
+      "consult_terms_before": "I am 18 or older and agree to the ",
       "consult_terms_and": " and the ",
       "consult_terms_after": ".",
+      "consent_required": "☽ Before consulting the Veil, please check the box confirming you are 18 or older and agree to the Terms of Use and the Privacy Policy ✦",
       "nav_about": "About the Oracle",
       "nav_terms": "Terms of Use",
       "nav_privacy": "Privacy Policy",
@@ -1956,11 +1958,12 @@
             "heading": "7. Cookies e armazenamento local",
             "paragraphs": [
               "O Oráculo do Véu não utiliza cookies de publicidade, perfis comportamentais ou rastreamento de terceiros, nem cria cookies próprios no navegador. A rede da Cloudflare pode empregar cookies estritamente técnicos de proteção e segurança de borda quando necessário.",
-              "Utilizamos apenas o armazenamento local do seu próprio aparelho (localStorage), que nunca é enviado ao servidor, para duas finalidades simples:"
+              "Utilizamos apenas o armazenamento local do seu próprio aparelho (localStorage), que nunca é enviado ao servidor, para três finalidades simples:"
             ],
             "bullets": [
               "**Idioma preferido** (`oraculo_veu_lang`): lembrar sua escolha entre Português e English.",
-              "**Memória anti-repetição** (`oraculo_veu_decks_v1`): registrar localmente os códigos das mensagens já sorteadas nas Bolsinhas e na Litomancia para oferecer variedade a cada visita."
+              "**Memória anti-repetição** (`oraculo_veu_decks_v1`): registrar localmente os códigos das mensagens já sorteadas nas Bolsinhas e na Litomancia para oferecer variedade a cada visita.",
+              "**Confirmação de maioridade e Termos** (`oraculo_veu_consent_v1`): lembrar que você já confirmou ter 18 anos ou mais e concordar com os Termos de Uso e a Política de Privacidade nas consultas personalizadas."
             ],
             "afterParagraphs": [
               "Você pode apagar esses dados locais a qualquer momento limpando os dados do site nas configurações do seu navegador."
@@ -2175,11 +2178,12 @@
             "heading": "7. Cookies and local storage",
             "paragraphs": [
               "The Oracle of the Veil uses no advertising cookies, behavioral profiling, or third-party tracking, and sets no first-party cookies. Cloudflare's edge network may set strictly technical security cookies when required.",
-              "We use only your browser's own local storage (localStorage), which is never sent to our server, for two simple purposes:"
+              "We use only your browser's own local storage (localStorage), which is never sent to our server, for three simple purposes:"
             ],
             "bullets": [
               "**Preferred language** (`oraculo_veu_lang`): remembering your choice between Português and English.",
-              "**Anti-repetition memory** (`oraculo_veu_decks_v1`): locally storing IDs of already-drawn Pouch and Lithomancy messages so each visit stays fresh."
+              "**Anti-repetition memory** (`oraculo_veu_decks_v1`): locally storing IDs of already-drawn Pouch and Lithomancy messages so each visit stays fresh.",
+              "**Age and Terms confirmation** (`oraculo_veu_consent_v1`): remembering that you have confirmed being 18 or older and agreeing to the Terms of Use and Privacy Policy for personalized readings."
             ],
             "afterParagraphs": [
               "You can clear this local data at any time through your browser's site settings."
