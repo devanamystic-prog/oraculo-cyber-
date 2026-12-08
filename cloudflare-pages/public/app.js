@@ -15,6 +15,10 @@
     veil: "#/veu",
     lithomancy: "#/litomancia",
     daily: "#/recado",
+    about: "#/sobre",
+    terms: "#/termos",
+    privacy: "#/privacidade",
+    contact: "#/contato",
   };
   var HASH_TO_VIEW = {
     "": "cover",
@@ -27,6 +31,14 @@
     "#/lithomancy": "lithomancy",
     "#/recado": "daily",
     "#/daily": "daily",
+    "#/sobre": "about",
+    "#/about": "about",
+    "#/termos": "terms",
+    "#/terms": "terms",
+    "#/privacidade": "privacy",
+    "#/privacy": "privacy",
+    "#/contato": "contact",
+    "#/contact": "contact",
   };
 
   var COMPILED_CRISIS = D.CRISIS_PATTERNS.map(function (p) {
@@ -1588,9 +1600,9 @@
     container.appendChild(box);
   }
 
-  // Safely parses only **bold** and [label](https://...) from trusted static translations.
+  // Safely parses only **bold**, `code`, and [label](https://...) from trusted static translations.
   function appendSafeInlineMarkdown(parent, text) {
-    var tokenRe = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^)]+\))/g;
+    var tokenRe = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^)]+\))/g;
     var last = 0;
     var m;
     while ((m = tokenRe.exec(text)) !== null) {
@@ -1602,6 +1614,10 @@
         var strong = document.createElement("strong");
         strong.textContent = tok.slice(2, -2);
         parent.appendChild(strong);
+      } else if (tok.charAt(0) === "`") {
+        var code = document.createElement("code");
+        code.textContent = tok.slice(1, -1);
+        parent.appendChild(code);
       } else {
         var linkMatch = /^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/.exec(tok);
         if (linkMatch) {
@@ -1925,6 +1941,29 @@
     actions.appendChild(clearBtn);
     root.appendChild(actions);
 
+    var consultTerms = document.createElement("p");
+    consultTerms.className = "veil-consult-terms";
+    consultTerms.appendChild(document.createTextNode(t.consult_terms_before));
+    var termsLink = document.createElement("a");
+    termsLink.href = VIEW_HASHES.terms;
+    termsLink.textContent = t.nav_terms;
+    termsLink.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      setView("terms");
+    });
+    consultTerms.appendChild(termsLink);
+    consultTerms.appendChild(document.createTextNode(t.consult_terms_and));
+    var privacyLink = document.createElement("a");
+    privacyLink.href = VIEW_HASHES.privacy;
+    privacyLink.textContent = t.nav_privacy;
+    privacyLink.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      setView("privacy");
+    });
+    consultTerms.appendChild(privacyLink);
+    consultTerms.appendChild(document.createTextNode(t.consult_terms_after));
+    root.appendChild(consultTerms);
+
     // 9. Output slot
     var outputEl = document.createElement("div");
     outputEl.id = "veil-output";
@@ -2054,6 +2093,195 @@
     });
   }
 
+  /* ==================== INSTITUTIONAL & LEGAL VIEWS ==================== */
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Promise.resolve(Boolean(ok));
+    } catch (_err) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function renderLegalPage(root, t, pageKey) {
+    root.appendChild(buildTopBarEl(t));
+
+    var pagesByLang = (D.LEGAL_PAGES && (D.LEGAL_PAGES[state.language] || D.LEGAL_PAGES.pt)) || {};
+    var page = pagesByLang[pageKey];
+    if (!page) {
+      renderCover(root, t);
+      return;
+    }
+
+    var titleWrap = document.createElement("div");
+    titleWrap.innerHTML = iconHeading(page.icon || "star", page.title, "veil-title", "h1");
+    root.appendChild(titleWrap.firstElementChild);
+
+    var article = document.createElement("article");
+    article.className = "veil-legal-doc";
+
+    if (page.lead) {
+      var lead = document.createElement("p");
+      lead.className = "veil-legal-lead";
+      lead.textContent = page.lead;
+      article.appendChild(lead);
+    }
+
+    (page.sections || []).forEach(function (sec) {
+      var sectionEl = document.createElement("section");
+      sectionEl.className = "veil-legal-section";
+
+      if (sec.heading) {
+        var h2 = document.createElement("h2");
+        h2.textContent = sec.heading;
+        sectionEl.appendChild(h2);
+      }
+
+      (sec.paragraphs || []).forEach(function (para) {
+        var p = document.createElement("p");
+        appendSafeInlineMarkdown(p, para);
+        sectionEl.appendChild(p);
+      });
+
+      if (Array.isArray(sec.bullets) && sec.bullets.length) {
+        var ul = document.createElement("ul");
+        sec.bullets.forEach(function (item) {
+          var li = document.createElement("li");
+          appendSafeInlineMarkdown(li, item);
+          ul.appendChild(li);
+        });
+        sectionEl.appendChild(ul);
+      }
+
+      (sec.afterParagraphs || []).forEach(function (para) {
+        var pAfter = document.createElement("p");
+        appendSafeInlineMarkdown(pAfter, para);
+        sectionEl.appendChild(pAfter);
+      });
+
+      article.appendChild(sectionEl);
+    });
+
+    if (page.showContactBox) {
+      var email = D.CONTACT_EMAIL || "contato@oraculodoveu.com";
+      var box = document.createElement("div");
+      box.className = "veil-contact-box";
+
+      var mailLink = document.createElement("a");
+      mailLink.className = "veil-contact-email";
+      mailLink.href = "mailto:" + email;
+      mailLink.textContent = email;
+      box.appendChild(mailLink);
+
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "veil-copy-btn";
+      copyBtn.textContent = t.contact_copy;
+      attachTapFeedback(copyBtn);
+
+      var copyTimer = null;
+      copyBtn.addEventListener("click", function () {
+        copyTextToClipboard(email).then(function (ok) {
+          if (!ok) return;
+          copyBtn.textContent = t.contact_copied;
+          copyBtn.classList.add("is-copied");
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () {
+            copyBtn.textContent = getT().contact_copy;
+            copyBtn.classList.remove("is-copied");
+          }, 2600);
+        });
+      });
+      addCleanup(function () {
+        if (copyTimer) clearTimeout(copyTimer);
+      });
+
+      box.appendChild(copyBtn);
+      article.appendChild(box);
+    }
+
+    if (page.closing) {
+      var closing = document.createElement("p");
+      closing.className = "veil-legal-closing";
+      closing.textContent = page.closing;
+      article.appendChild(closing);
+    }
+
+    root.appendChild(article);
+  }
+
+  function renderSiteFooter(root, t) {
+    var footer = document.createElement("footer");
+    footer.className = "veil-site-footer";
+
+    var sigil = document.createElement("div");
+    sigil.className = "veil-footer-sigil";
+    sigil.setAttribute("aria-hidden", "true");
+    sigil.textContent = "☽ ✧ ☾";
+    footer.appendChild(sigil);
+
+    var brand = document.createElement("div");
+    brand.className = "veil-footer-brand";
+    brand.textContent = state.language === "en" ? "The Oracle of the Veil" : "Oráculo do Véu";
+    footer.appendChild(brand);
+
+    var quote = document.createElement("p");
+    quote.className = "veil-footer-quote";
+    quote.textContent = t.site_footer_quote;
+    footer.appendChild(quote);
+
+    var nav = document.createElement("nav");
+    nav.className = "veil-footer-nav";
+    nav.setAttribute("aria-label", state.language === "en" ? "Institutional links" : "Informações institucionais");
+
+    var links = [
+      { view: "about", label: t.nav_about },
+      { view: "terms", label: t.nav_terms },
+      { view: "privacy", label: t.nav_privacy },
+      { view: "contact", label: t.nav_contact },
+    ];
+    links.forEach(function (item, idx) {
+      if (idx > 0) {
+        var sep = document.createElement("span");
+        sep.className = "veil-footer-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+        nav.appendChild(sep);
+      }
+      var a = document.createElement("a");
+      a.href = VIEW_HASHES[item.view];
+      a.textContent = item.label;
+      if (state.view === item.view) {
+        a.className = "is-active";
+        a.setAttribute("aria-current", "page");
+      }
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        setView(item.view);
+      });
+      nav.appendChild(a);
+    });
+    footer.appendChild(nav);
+
+    var copy = document.createElement("p");
+    copy.className = "veil-footer-copy";
+    copy.textContent = t.site_footer_copy;
+    footer.appendChild(copy);
+
+    root.appendChild(footer);
+  }
+
   /* ==================== MAIN RENDER ==================== */
   function initPageStarfield() {
     var sf = document.getElementById("page-starfield");
@@ -2082,9 +2310,18 @@
       renderDaily(root, t);
     } else if (state.view === "lithomancy") {
       renderLithomancy(root, t);
+    } else if (
+      state.view === "about" ||
+      state.view === "terms" ||
+      state.view === "privacy" ||
+      state.view === "contact"
+    ) {
+      renderLegalPage(root, t, state.view);
     } else {
       renderVeil(root, t);
     }
+
+    renderSiteFooter(root, t);
   }
 
   window.addEventListener("hashchange", function () {

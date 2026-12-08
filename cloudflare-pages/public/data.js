@@ -125,7 +125,7 @@
       "spinner": "☽ O Véu está se abrindo...",
       "success": "O Oráculo respondeu",
       "missing_fields": "☽ O Véu precisa das três respostas para revelar os sinais ✦",
-      "privacy_notice": "☽ Suas respostas são enviadas ao Google Gemini para gerar a leitura. Evite incluir dados pessoais sensíveis (como CPF, endereço, telefone ou informações de saúde). O nome é opcional.",
+      "privacy_notice": "☽ Sua leitura será elaborada com auxílio do Google Gemini. Preserve sua privacidade ao compartilhar suas reflexões, evitando informações pessoais ou sensíveis.",
       "daily_limit_warning": "☽ O Véu já atendeu todas as consultas de hoje — o limite diário foi atingido. Volte amanhã para uma nova leitura ✦",
       "config_error": "☽ O Véu não conseguiu despertar... Tente novamente mais tarde.",
       "quota_error": "◇ Ops! Hoje o limite de consultas foi atingido.\nTente novamente mais tarde!",
@@ -167,7 +167,18 @@
       },
       "portal_invitation": "A porta do Véu se abre diante de você.\n\nRespire fundo, desperte as estrelas e entre quando o coração estiver pronto.",
       "footer_title": "O Oráculo do Véu não revela destinos absolutos.",
-      "footer_body": "Ele reflete emoções, ciclos e movimentos internos por meio de interpretações simbólicas e atmosferas intuitivas. Não substitui acompanhamento médico, psicológico, jurídico ou financeiro."
+      "footer_body": "Ele reflete emoções, ciclos e movimentos internos por meio de interpretações simbólicas e atmosferas intuitivas. Não substitui acompanhamento médico, psicológico, jurídico ou financeiro.",
+      "consult_terms_before": "Ao consultar o Véu, você declara ter 18 anos ou mais e concorda com os ",
+      "consult_terms_and": " e a ",
+      "consult_terms_after": ".",
+      "nav_about": "Sobre o Oráculo",
+      "nav_terms": "Termos de Uso",
+      "nav_privacy": "Política de Privacidade",
+      "nav_contact": "Contato",
+      "site_footer_quote": "Há mistérios que somente a alma sabe interpretar.",
+      "site_footer_copy": "© 2026 Oráculo do Véu",
+      "contact_copy": "Copiar e-mail",
+      "contact_copied": "E-mail copiado ✦"
     },
     "en": {
       "page_title": "The Oracle of the Veil",
@@ -247,7 +258,7 @@
       "spinner": "☽ The Veil is parting...",
       "success": "The Oracle has spoken",
       "missing_fields": "☽ The Veil needs all three answers to reveal the signs ✦",
-      "privacy_notice": "☽ Your answers will be sent to Google Gemini to generate your reading. Avoid including sensitive personal data (such as ID numbers, address, phone, or health details). Your name is optional.",
+      "privacy_notice": "☽ Your reading will be crafted with the assistance of Google Gemini. Please protect your privacy when sharing your reflections by avoiding personal or sensitive information.",
       "daily_limit_warning": "☽ The Veil has answered all of today's readings — the daily reading limit has been reached. Please return tomorrow ✦",
       "config_error": "☽ The Veil could not awaken right now... Please try again later.",
       "quota_error": "◇ Oops! Today's reading limit has been reached.\nPlease try again later!",
@@ -289,7 +300,18 @@
       },
       "portal_invitation": "The door of the Veil stands open before you.\n\nTake a breath, awaken the stars, and enter when your heart is ready.",
       "footer_title": "The Oracle of the Veil does not predict absolute fate.",
-      "footer_body": "It reflects emotions, cycles, and inner movements through symbolic interpretation and intuitive atmosphere. It does not replace medical, psychological, legal, or financial advice."
+      "footer_body": "It reflects emotions, cycles, and inner movements through symbolic interpretation and intuitive atmosphere. It does not replace medical, psychological, legal, or financial advice.",
+      "consult_terms_before": "By consulting the Veil, you confirm you are 18 or older and agree to the ",
+      "consult_terms_and": " and the ",
+      "consult_terms_after": ".",
+      "nav_about": "About the Oracle",
+      "nav_terms": "Terms of Use",
+      "nav_privacy": "Privacy Policy",
+      "nav_contact": "Contact",
+      "site_footer_quote": "There are mysteries that only the soul knows how to interpret.",
+      "site_footer_copy": "© 2026 The Oracle of the Veil",
+      "contact_copy": "Copy email",
+      "contact_copied": "Email copied ✦"
     }
   },
   "POUCH_MESSAGES": {
@@ -1362,7 +1384,7 @@
   "PAGE_STARS": [
     [
       5,
-      2.0,
+      2,
       18,
       1.2,
       "#c4b5fd",
@@ -1380,7 +1402,7 @@
       17,
       1.6,
       16,
-      8.0,
+      8,
       "#67e8f9",
       "dot"
     ],
@@ -1434,7 +1456,7 @@
     ],
     [
       61,
-      2.0,
+      2,
       16.5,
       9.5,
       "#c4b5fd",
@@ -1442,7 +1464,7 @@
     ],
     [
       67,
-      3.0,
+      3,
       23,
       5.4,
       "#ffffff",
@@ -1452,7 +1474,7 @@
       73,
       1.7,
       14.5,
-      12.0,
+      12,
       "#67e8f9",
       "dot"
     ],
@@ -1492,7 +1514,7 @@
       33,
       1.9,
       18.4,
-      14.0,
+      14,
       "#ffffff",
       "spark"
     ],
@@ -1522,7 +1544,7 @@
     ],
     [
       14,
-      2.0,
+      2,
       19.2,
       17.5,
       "#67e8f9",
@@ -1573,7 +1595,7 @@
     [
       47,
       2.8,
-      11.0,
+      11,
       1.5,
       "#67e8f9",
       "spark"
@@ -1604,8 +1626,8 @@
     ],
     [
       38,
-      2.0,
-      9.0,
+      2,
+      9,
       5.5,
       "#ffffff",
       "spark"
@@ -1622,7 +1644,7 @@
   "STAGE_STARS": [
     [
       18,
-      2.0,
+      2,
       7.6,
       0.6,
       "#ffffff",
@@ -1761,6 +1783,447 @@
     "\\bself[\\s-]?harm\\b",
     "\\bhurt\\s+myself\\b",
     "\\bbetter\\s+off\\s+dead\\b"
-  ]
+  ],
+  "CONTACT_EMAIL": "contato@oraculodoveu.com",
+  "LEGAL_PAGES": {
+    "pt": {
+      "about": {
+        "icon": "moon",
+        "title": "Sobre o Oráculo do Véu",
+        "lead": "Um espaço digital de simbolismo, silêncio e escuta interior.",
+        "sections": [
+          {
+            "heading": "Nossa essência",
+            "paragraphs": [
+              "O Oráculo do Véu nasceu do encontro entre a linguagem poética dos cristais, a tradição contemplativa da litomancia e a delicadeza de uma pausa no meio do dia.",
+              "Aqui, cada cristal e cada símbolo funcionam como um espelho gentil: um convite para respirar, observar emoções, reconhecer ciclos e escutar a própria intuição."
+            ]
+          },
+          {
+            "heading": "Os três caminhos do Portal",
+            "bullets": [
+              "**O Oráculo do Véu:** leituras simbólicas personalizadas a partir do cristal, do tema e das suas reflexões do momento, elaboradas em tempo real com auxílio de inteligência artificial.",
+              "**Litomancia:** a antiga arte de ler pedras e cristais, com sorteio interativo de três pedras e interpretações contemplativas para cada posição da leitura.",
+              "**Recado Diário do Véu:** três bolsinhas de veludo bordadas — Amor, Prosperidade e Conselho do Dia — guardando mensagens curtas e poéticas para iluminar o instante."
+            ]
+          },
+          {
+            "heading": "Liberdade e acolhimento",
+            "paragraphs": [
+              "O Oráculo não dita destinos nem promete resultados absolutos. Ele respeita sua crença, seu ritmo e sua autonomia de escolha."
+            ]
+          }
+        ],
+        "closing": "Que cada encontro com o Véu seja um instante de calma, beleza e clareza interior."
+      },
+      "terms": {
+        "icon": "star",
+        "title": "Termos de Uso — Oráculo do Véu",
+        "lead": "",
+        "sections": [
+          {
+            "heading": "1. Nossa essência",
+            "paragraphs": [
+              "O Oráculo do Véu é um espaço digital dedicado ao simbolismo dos cristais, à espiritualidade, à contemplação e ao autoconhecimento.",
+              "Suas mensagens e interpretações convidam à reflexão sobre os sentimentos, os caminhos e os diferentes ciclos da existência, respeitando as crenças e a liberdade individual de cada visitante."
+            ]
+          },
+          {
+            "heading": "2. A natureza das leituras",
+            "paragraphs": [
+              "As experiências oferecidas pelo Oráculo do Véu possuem caráter simbólico, espiritual e contemplativo.",
+              "Cada pessoa é livre para interpretar as mensagens de acordo com suas próprias crenças, experiências e percepções.",
+              "As leituras não constituem garantias sobre acontecimentos futuros nem substituem orientações profissionais de saúde, psicologia, direito ou finanças."
+            ]
+          },
+          {
+            "heading": "3. Nossas experiências",
+            "paragraphs": [
+              "O Oráculo do Véu oferece diferentes formas de interação:"
+            ],
+            "bullets": [
+              "Consultas personalizadas.",
+              "Bolsinhas do Véu.",
+              "Litomancia e interpretação dos cristais."
+            ],
+            "afterParagraphs": [
+              "As mensagens podem ser elaboradas com auxílio de inteligência artificial, apresentadas em tempo real ou selecionadas de bancos de conteúdo previamente preparados."
+            ]
+          },
+          {
+            "heading": "4. Liberdade e responsabilidade",
+            "paragraphs": [
+              "O Oráculo respeita a autonomia de cada visitante. Suas mensagens são convites à reflexão, permanecendo com cada pessoa a liberdade de realizar suas próprias escolhas.",
+              "Esperamos que este espaço seja utilizado com respeito e consideração."
+            ]
+          },
+          {
+            "heading": "5. Requisitos de acesso",
+            "paragraphs": [
+              "A experiência é destinada a pessoas com 18 anos ou mais.",
+              "Ao acessar as funcionalidades, o visitante declara atender ao requisito de idade e concordar com estes Termos de Uso."
+            ]
+          },
+          {
+            "heading": "6. Disponibilidade",
+            "paragraphs": [
+              "As funcionalidades podem passar por atualizações, melhorias, períodos de manutenção ou limitações temporárias de utilização.",
+              "Eventuais serviços pagos terão suas condições apresentadas previamente."
+            ]
+          },
+          {
+            "heading": "7. Identidade e conteúdo",
+            "paragraphs": [
+              "A identidade visual, as imagens, os textos e os demais elementos autorais do Oráculo do Véu são protegidos pela legislação aplicável, respeitados os direitos de terceiros."
+            ]
+          },
+          {
+            "heading": "8. Privacidade e contato",
+            "paragraphs": [
+              "O tratamento das informações dos visitantes é descrito em nossa Política de Privacidade.",
+              "**Responsável:** Oráculo do Véu (Devana)",
+              "**Contato:** contato@oraculodoveu.com",
+              "**Última atualização:** 08/12/2026"
+            ]
+          }
+        ],
+        "closing": "Que cada encontro com o Véu seja uma oportunidade de olhar para dentro e descobrir novas possibilidades."
+      },
+      "privacy": {
+        "icon": "compass",
+        "title": "Política de Privacidade — Oráculo do Véu",
+        "lead": "",
+        "sections": [
+          {
+            "heading": "1. Nosso compromisso",
+            "paragraphs": [
+              "O Oráculo do Véu valoriza a privacidade, a individualidade e o respeito pelas experiências compartilhadas em seu espaço digital.",
+              "Esta política explica, de forma transparente e fiel ao funcionamento real do site, como as informações dos visitantes são tratadas durante a utilização de nossas funcionalidades."
+            ]
+          },
+          {
+            "heading": "2. Informações utilizadas",
+            "paragraphs": [
+              "O site não exige cadastro, login nem criação de conta. Apenas quando você utiliza voluntariamente as consultas personalizadas (Entrar no Véu), podem ser processadas informações como:"
+            ],
+            "bullets": [
+              "Nome ou apelido, quando informado voluntariamente.",
+              "Idioma, tom, forma de tratamento, cristal e área selecionados.",
+              "Respostas às três perguntas da consulta.",
+              "Informações técnicas necessárias ao funcionamento e à segurança da conexão (como endereço IP e cabeçalhos padrão de rede)."
+            ],
+            "afterParagraphs": [
+              "Recomendamos que as consultas sejam realizadas sem incluir documentos pessoais (como CPF ou RG), endereços, telefones, informações confidenciais ou dados pessoais sensíveis."
+            ]
+          },
+          {
+            "heading": "3. Finalidade e bases legais",
+            "paragraphs": [
+              "As informações são utilizadas exclusivamente para disponibilizar as experiências do Oráculo, elaborar a leitura solicitada na hora, manter o funcionamento do site e proteger a infraestrutura contra abusos e excessos de tráfego.",
+              "Nos termos da Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018), o tratamento fundamenta-se na execução do serviço solicitado pelo visitante (art. 7º, V) e no legítimo interesse para segurança e prevenção de abusos técnicos (art. 7º, IX)."
+            ]
+          },
+          {
+            "heading": "4. Inteligência artificial (Consultas personalizadas)",
+            "paragraphs": [
+              "As consultas personalizadas em Entrar no Véu utilizam a API do Google Gemini para elaborar interpretações simbólicas em tempo real.",
+              "As informações necessárias à geração da leitura (cristal, área, preferências, nome opcional e as três respostas) são enviadas via conexão criptografada (HTTPS) ao serviço Google Gemini. O Oráculo do Véu não armazena suas perguntas nem suas leituras em banco de dados próprio.",
+              "O tratamento realizado pelo Google segue a modalidade de serviço vigente da API (gratuita ou paga) e suas respectivas políticas de privacidade e termos. Por precaução, evite sempre enviar dados pessoais sensíveis ou confidenciais."
+            ],
+            "bullets": [
+              "Política de Privacidade do Google: [policies.google.com/privacy](https://policies.google.com/privacy)",
+              "Termos da API Gemini: [ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms)"
+            ]
+          },
+          {
+            "heading": "5. Bolsinhas do Véu e Litomancia",
+            "paragraphs": [
+              "As Bolsinhas do Véu e a Litomancia utilizam bancos estáticos de mensagens e interpretações previamente preparados e revisados.",
+              "O uso dessas duas experiências acontece diretamente no seu navegador e não envia relatos pessoais ao Google Gemini nem ao servidor."
+            ]
+          },
+          {
+            "heading": "6. Infraestrutura, registros técnicos e transferência internacional",
+            "paragraphs": [
+              "O site é hospedado e protegido na infraestrutura da Cloudflare (Cloudflare Pages e Pages Functions) e carrega sua tipografia por meio do Google Fonts. Por utilizar provedores globais de nuvem e inteligência artificial, dados técnicos de conexão e consultas personalizadas podem ser processados em servidores localizados fora do Brasil (como nos Estados Unidos).",
+              "No servidor da consulta personalizada, o endereço IP é utilizado apenas temporariamente em memória volátil (por cerca de 15 segundos) para controle de intervalo entre consultas; eventual contador diário global de chamadas registra apenas a soma numérica anônima do dia (sem dados pessoais); e registros técnicos de erro guardam somente metadados operacionais (código de status, modelo e idioma), nunca o conteúdo escrito pelo visitante."
+            ],
+            "bullets": [
+              "Política de Privacidade da Cloudflare: [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)"
+            ]
+          },
+          {
+            "heading": "7. Cookies e armazenamento local",
+            "paragraphs": [
+              "O Oráculo do Véu não utiliza cookies de publicidade, perfis comportamentais ou rastreamento de terceiros, nem cria cookies próprios no navegador. A rede da Cloudflare pode empregar cookies estritamente técnicos de proteção e segurança de borda quando necessário.",
+              "Utilizamos apenas o armazenamento local do seu próprio aparelho (localStorage), que nunca é enviado ao servidor, para duas finalidades simples:"
+            ],
+            "bullets": [
+              "**Idioma preferido** (`oraculo_veu_lang`): lembrar sua escolha entre Português e English.",
+              "**Memória anti-repetição** (`oraculo_veu_decks_v1`): registrar localmente os códigos das mensagens já sorteadas nas Bolsinhas e na Litomancia para oferecer variedade a cada visita."
+            ],
+            "afterParagraphs": [
+              "Você pode apagar esses dados locais a qualquer momento limpando os dados do site nas configurações do seu navegador."
+            ]
+          },
+          {
+            "heading": "8. Seus direitos (LGPD)",
+            "paragraphs": [
+              "Nos termos do art. 18 da LGPD, o visitante pode solicitar informações sobre o tratamento de seus dados pessoais, confirmação de existência, acesso, correção, eliminação ou esclarecimentos adicionais por meio do nosso canal de contato."
+            ]
+          },
+          {
+            "heading": "9. Segurança",
+            "paragraphs": [
+              "Adotamos medidas técnicas adequadas à natureza do serviço, incluindo conexão criptografada HTTPS, cabeçalhos de segurança (CSP, HSTS e proteção contra enquadramento), isolamento de credenciais em cofres seguros no servidor e minimização de dados."
+            ]
+          },
+          {
+            "heading": "10. Contato",
+            "paragraphs": [
+              "**Responsável pelo tratamento:** Oráculo do Véu (Devana)",
+              "**Contato para privacidade:** contato@oraculodoveu.com",
+              "**Última atualização:** 08/12/2026"
+            ]
+          }
+        ],
+        "closing": ""
+      },
+      "contact": {
+        "icon": "lotus",
+        "title": "Contato — Oráculo do Véu",
+        "lead": "Tem alguma dúvida, sugestão ou solicitação relacionada à sua privacidade? Fale conosco com tranquilidade.",
+        "sections": [
+          {
+            "heading": "Canal oficial",
+            "paragraphs": [
+              "Para manter o site leve e respeitar a sua privacidade, não utilizamos formulários externos nem bancos de dados de contato. Basta escrever diretamente para o nosso e-mail oficial:"
+            ]
+          }
+        ],
+        "showContactBox": true,
+        "closing": "Responderemos com carinho assim que possível."
+      }
+    },
+    "en": {
+      "about": {
+        "icon": "moon",
+        "title": "About The Oracle of the Veil",
+        "lead": "A digital sanctuary of crystal symbolism, quiet reflection, and inner listening.",
+        "sections": [
+          {
+            "heading": "Our essence",
+            "paragraphs": [
+              "The Oracle of the Veil was born from the meeting of poetic crystal symbolism, the ancient contemplative art of lithomancy, and the gentleness of a pause in the middle of the day.",
+              "Here, every crystal and symbol acts as a gentle mirror — an invitation to breathe, notice your emotions, honor your cycles, and listen to your own intuition."
+            ]
+          },
+          {
+            "heading": "The three paths of the Portal",
+            "bullets": [
+              "**The Oracle of the Veil:** personalized symbolic readings woven around your chosen crystal, theme, and reflections, crafted in real time with the assistance of artificial intelligence.",
+              "**Lithomancy:** the ancient art of reading stones and crystals, with an interactive three-stone cast and contemplative interpretations for each position.",
+              "**Daily Message of the Veil:** three embroidered velvet pouches — Love, Prosperity, and Daily Guidance — holding short, poetic messages to illuminate your day."
+            ]
+          },
+          {
+            "heading": "Freedom and warmth",
+            "paragraphs": [
+              "The Oracle does not dictate destiny or promise absolute outcomes. It respects your beliefs, your pace, and your freedom of choice."
+            ]
+          }
+        ],
+        "closing": "May every encounter with the Veil be a moment of calm, beauty, and inner clarity."
+      },
+      "terms": {
+        "icon": "star",
+        "title": "Terms of Use — The Oracle of the Veil",
+        "lead": "",
+        "sections": [
+          {
+            "heading": "1. Our essence",
+            "paragraphs": [
+              "The Oracle of the Veil is a digital space dedicated to crystal symbolism, spirituality, contemplation, and self-knowledge.",
+              "Its messages and interpretations invite reflection on feelings, paths, and the different cycles of life, respecting the beliefs and individual freedom of every visitor."
+            ]
+          },
+          {
+            "heading": "2. The nature of the readings",
+            "paragraphs": [
+              "The experiences offered by The Oracle of the Veil are symbolic, spiritual, and contemplative in nature.",
+              "Each person is free to interpret the messages according to their own beliefs, experiences, and perceptions.",
+              "Readings do not guarantee future events and do not replace professional medical, psychological, legal, or financial advice."
+            ]
+          },
+          {
+            "heading": "3. Our experiences",
+            "paragraphs": [
+              "The Oracle of the Veil offers different ways to interact:"
+            ],
+            "bullets": [
+              "Personalized readings.",
+              "The Veil's Velvet Pouches.",
+              "Lithomancy and crystal interpretation."
+            ],
+            "afterParagraphs": [
+              "Messages may be crafted with the assistance of artificial intelligence in real time or selected from previously prepared content banks."
+            ]
+          },
+          {
+            "heading": "4. Freedom and responsibility",
+            "paragraphs": [
+              "The Oracle respects the autonomy of every visitor. Its messages are invitations to reflection, leaving each person free to make their own choices.",
+              "We ask that this space be used with respect and care."
+            ]
+          },
+          {
+            "heading": "5. Access requirements",
+            "paragraphs": [
+              "This experience is intended for individuals aged 18 or older.",
+              "By accessing its features, visitors confirm that they meet the age requirement and agree to these Terms of Use."
+            ]
+          },
+          {
+            "heading": "6. Availability",
+            "paragraphs": [
+              "Features may undergo updates, improvements, maintenance periods, or temporary usage limits.",
+              "Any future paid services will have their terms clearly presented in advance."
+            ]
+          },
+          {
+            "heading": "7. Identity and content",
+            "paragraphs": [
+              "The visual identity, artwork, texts, and other original elements of The Oracle of the Veil are protected under applicable law, respecting third-party rights."
+            ]
+          },
+          {
+            "heading": "8. Privacy and contact",
+            "paragraphs": [
+              "How visitor information is handled is described in our Privacy Policy.",
+              "**Operator:** Oráculo do Véu (Devana)",
+              "**Contact:** contato@oraculodoveu.com",
+              "**Last updated:** December 8, 2026"
+            ]
+          }
+        ],
+        "closing": "May every encounter with the Veil be an opportunity to look inward and discover new possibilities."
+      },
+      "privacy": {
+        "icon": "compass",
+        "title": "Privacy Policy — The Oracle of the Veil",
+        "lead": "",
+        "sections": [
+          {
+            "heading": "1. Our commitment",
+            "paragraphs": [
+              "The Oracle of the Veil values privacy, individuality, and respect for the reflections shared in its digital space.",
+              "This policy transparently explains how information is actually handled while you use our features."
+            ]
+          },
+          {
+            "heading": "2. Information processed",
+            "paragraphs": [
+              "The site requires no registration, login, or user account. Only when you voluntarily use personalized readings (Enter the Veil) may the following be processed:"
+            ],
+            "bullets": [
+              "Your name or nickname, when voluntarily provided.",
+              "Selected language, tone, addressing preference, crystal, and topic.",
+              "Your answers to the three reflection questions.",
+              "Standard technical connection information required for site operation and security (such as IP address and network headers)."
+            ],
+            "afterParagraphs": [
+              "We recommend avoiding personal identification numbers, addresses, phone numbers, confidential information, or sensitive personal data when writing your reflections."
+            ]
+          },
+          {
+            "heading": "3. Purpose and legal basis",
+            "paragraphs": [
+              "Information is used solely to deliver the Oracle's experiences, craft your requested reading in real time, maintain site operation, and protect the infrastructure from abuse.",
+              "Under Brazil's General Data Protection Law (LGPD — Law No. 13.709/2018), processing relies on delivering the service requested by the visitor (Art. 7, V) and legitimate interest for technical security and abuse prevention (Art. 7, IX)."
+            ]
+          },
+          {
+            "heading": "4. Artificial intelligence (Personalized readings)",
+            "paragraphs": [
+              "Personalized readings in Enter the Veil use the Google Gemini API to generate symbolic interpretations in real time.",
+              "The inputs needed to craft your reading (crystal, topic, preferences, optional name, and three answers) are sent over an encrypted HTTPS connection to Google Gemini. The Oracle of the Veil does not store your questions or readings in its own database.",
+              "Google processes API requests according to the active API service tier (unpaid or paid) and its privacy policies and terms. As a precaution, always avoid submitting sensitive or confidential personal data."
+            ],
+            "bullets": [
+              "Google Privacy Policy: [policies.google.com/privacy](https://policies.google.com/privacy)",
+              "Gemini API Terms: [ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms)"
+            ]
+          },
+          {
+            "heading": "5. Velvet Pouches and Lithomancy",
+            "paragraphs": [
+              "The Veil's Velvet Pouches and Lithomancy use static, pre-reviewed banks of messages and interpretations.",
+              "Using these two experiences happens directly in your browser and does not send personal reflections to Google Gemini or to our server."
+            ]
+          },
+          {
+            "heading": "6. Infrastructure, technical logs, and international transfer",
+            "paragraphs": [
+              "The site is hosted and protected on Cloudflare's infrastructure (Cloudflare Pages and Pages Functions) and loads its typography via Google Fonts. Because global cloud and AI providers are used, technical connection data and personalized reading requests may be processed on servers outside Brazil (such as in the United States).",
+              "On the personalized reading endpoint, your IP address is held only briefly in volatile memory (about 15 seconds) for cooldown protection; any optional daily call counter stores only an anonymous daily integer total; and operational error logs record only non-content metadata (status code, model, language), never your written reflections."
+            ],
+            "bullets": [
+              "Cloudflare Privacy Policy: [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)"
+            ]
+          },
+          {
+            "heading": "7. Cookies and local storage",
+            "paragraphs": [
+              "The Oracle of the Veil uses no advertising cookies, behavioral profiling, or third-party tracking, and sets no first-party cookies. Cloudflare's edge network may set strictly technical security cookies when required.",
+              "We use only your browser's own local storage (localStorage), which is never sent to our server, for two simple purposes:"
+            ],
+            "bullets": [
+              "**Preferred language** (`oraculo_veu_lang`): remembering your choice between Português and English.",
+              "**Anti-repetition memory** (`oraculo_veu_decks_v1`): locally storing IDs of already-drawn Pouch and Lithomancy messages so each visit stays fresh."
+            ],
+            "afterParagraphs": [
+              "You can clear this local data at any time through your browser's site settings."
+            ]
+          },
+          {
+            "heading": "8. Your rights",
+            "paragraphs": [
+              "Under applicable data protection laws (including Art. 18 of Brazil's LGPD), you may request information, confirmation, access, correction, deletion, or clarification regarding personal data through our contact channel."
+            ]
+          },
+          {
+            "heading": "9. Security",
+            "paragraphs": [
+              "We apply technical safeguards proportionate to the service, including HTTPS encryption, security headers (CSP, HSTS, anti-framing), server-side secret isolation, and data minimization."
+            ]
+          },
+          {
+            "heading": "10. Contact",
+            "paragraphs": [
+              "**Data controller:** Oráculo do Véu (Devana)",
+              "**Privacy contact:** contato@oraculodoveu.com",
+              "**Last updated:** December 8, 2026"
+            ]
+          }
+        ],
+        "closing": ""
+      },
+      "contact": {
+        "icon": "lotus",
+        "title": "Contact — The Oracle of the Veil",
+        "lead": "Have a question, suggestion, or privacy request? Reach out to us anytime.",
+        "sections": [
+          {
+            "heading": "Official channel",
+            "paragraphs": [
+              "To keep the sanctuary light and protect your privacy, we do not use external contact forms or contact databases. Simply write directly to our official email:"
+            ]
+          }
+        ],
+        "showContactBox": true,
+        "closing": "We will reply with care as soon as possible."
+      }
+    }
+  }
 };
 })();
