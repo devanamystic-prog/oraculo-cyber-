@@ -1,14 +1,14 @@
 /* Oráculo do Véu / The Oracle of the Veil — Client-side Mystical PDF Generator
  * Zero external dependencies, 100% local in the browser (no server calls, no data sent).
- * Renders high-DPI cosmic A4 pages on Canvas and packages them into a standards-compliant PDF 1.4 file.
+ * Mobile-friendly 9:16 vertical layout (1080x1920 px / 432x768 pt) with large legible serif type.
  */
 (function () {
   "use strict";
 
-  var PAGE_W_PX = 1240;
-  var PAGE_H_PX = 1754;
-  var PAGE_W_PT = 595.28;
-  var PAGE_H_PT = 841.89;
+  var PAGE_W_PX = 1080;
+  var PAGE_H_PX = 1920;
+  var PAGE_W_PT = 432;
+  var PAGE_H_PT = 768;
 
   var CRYSTAL_ACCENTS = {
     amethyst: { primary: "#a78bfa", secondary: "#67e8f9", glow: "rgba(139, 92, 246, 0.34)" },
@@ -20,30 +20,30 @@
     jade: { primary: "#6ee7b7", secondary: "#fde68a", glow: "rgba(16, 185, 129, 0.26)" },
   };
 
-  // Deterministic celestial star positions kept mainly in the cosmic margins & header
+  // Deterministic celestial star positions kept in the cosmic margins & header (1080x1920)
   var PDF_STARS = [
-    [94, 112, 2.2, "#fde68a", true],
-    [1148, 126, 2.5, "#67e8f9", true],
-    [168, 210, 1.4, "#ffffff", false],
-    [1074, 232, 1.6, "#e9d5ff", false],
-    [82, 390, 1.5, "#67e8f9", false],
-    [1160, 448, 1.7, "#fde68a", false],
-    [102, 680, 1.9, "#e9d5ff", true],
-    [1142, 740, 1.5, "#ffffff", false],
-    [88, 1020, 1.6, "#67e8f9", false],
-    [1154, 1090, 2.1, "#e9d5ff", true],
-    [98, 1340, 1.5, "#fde68a", false],
-    [1140, 1390, 1.6, "#67e8f9", false],
-    [156, 1610, 2.0, "#fde68a", true],
-    [1086, 1598, 2.2, "#e9d5ff", true],
-    [320, 96, 1.3, "#ffffff", false],
-    [920, 98, 1.4, "#67e8f9", false],
-    [250, 1648, 1.3, "#67e8f9", false],
-    [990, 1646, 1.4, "#ffffff", false],
-    [118, 860, 1.2, "#ffffff", false],
-    [1124, 910, 1.2, "#fde68a", false],
-    [112, 1495, 1.4, "#e9d5ff", false],
-    [1130, 1510, 1.3, "#ffffff", false],
+    [82, 112, 2.3, "#fde68a", true],
+    [998, 126, 2.6, "#67e8f9", true],
+    [152, 222, 1.5, "#ffffff", false],
+    [930, 244, 1.7, "#e9d5ff", false],
+    [72, 430, 1.6, "#67e8f9", false],
+    [1008, 492, 1.8, "#fde68a", false],
+    [86, 750, 2.0, "#e9d5ff", true],
+    [994, 820, 1.6, "#ffffff", false],
+    [74, 1120, 1.7, "#67e8f9", false],
+    [1004, 1190, 2.2, "#e9d5ff", true],
+    [84, 1470, 1.6, "#fde68a", false],
+    [994, 1525, 1.7, "#67e8f9", false],
+    [136, 1770, 2.1, "#fde68a", true],
+    [944, 1756, 2.3, "#e9d5ff", true],
+    [276, 98, 1.4, "#ffffff", false],
+    [804, 100, 1.5, "#67e8f9", false],
+    [220, 1810, 1.4, "#67e8f9", false],
+    [860, 1808, 1.5, "#ffffff", false],
+    [94, 945, 1.3, "#ffffff", false],
+    [986, 995, 1.3, "#fde68a", false],
+    [92, 1630, 1.5, "#e9d5ff", false],
+    [988, 1650, 1.4, "#ffffff", false],
   ];
 
   function drawFourPointStar(ctx, x, y, r, color, alpha) {
@@ -85,20 +85,20 @@
     var grad = ctx.createLinearGradient(cx - halfWidth, y, cx + halfWidth, y);
     grad.addColorStop(0, "rgba(232, 201, 106, 0)");
     grad.addColorStop(0.25, "rgba(232, 201, 106, 0.45)");
-    grad.addColorStop(0.5, "rgba(253, 230, 138, 0.75)");
+    grad.addColorStop(0.5, "rgba(253, 230, 138, 0.78)");
     grad.addColorStop(0.75, "rgba(232, 201, 106, 0.45)");
     grad.addColorStop(1, "rgba(232, 201, 106, 0)");
     ctx.strokeStyle = grad;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.6;
 
     ctx.beginPath();
     ctx.moveTo(cx - halfWidth, y);
-    ctx.lineTo(cx - 22, y);
-    ctx.moveTo(cx + 22, y);
+    ctx.lineTo(cx - 24, y);
+    ctx.moveTo(cx + 24, y);
     ctx.lineTo(cx + halfWidth, y);
     ctx.stroke();
 
-    drawFourPointStar(ctx, cx, y, 7.5, goldColor || "#fde68a", 0.92);
+    drawFourPointStar(ctx, cx, y, 8.5, goldColor || "#fde68a", 0.94);
     ctx.restore();
   }
 
@@ -113,7 +113,7 @@
     ctx.fillRect(0, 0, PAGE_W_PX, PAGE_H_PX);
 
     // 2. Soft top aura tinted by the chosen crystal
-    var topGlow = ctx.createRadialGradient(PAGE_W_PX / 2, 180, 20, PAGE_W_PX / 2, 220, 660);
+    var topGlow = ctx.createRadialGradient(PAGE_W_PX / 2, 200, 20, PAGE_W_PX / 2, 250, 620);
     topGlow.addColorStop(0, accent.glow);
     topGlow.addColorStop(0.55, "rgba(42, 24, 92, 0.16)");
     topGlow.addColorStop(1, "rgba(5, 4, 18, 0)");
@@ -121,8 +121,8 @@
     ctx.fillRect(0, 0, PAGE_W_PX, PAGE_H_PX);
 
     // Subtle bottom cyan/amethyst mist
-    var botGlow = ctx.createRadialGradient(PAGE_W_PX / 2, PAGE_H_PX - 150, 10, PAGE_W_PX / 2, PAGE_H_PX - 150, 560);
-    botGlow.addColorStop(0, "rgba(103, 232, 249, 0.10)");
+    var botGlow = ctx.createRadialGradient(PAGE_W_PX / 2, PAGE_H_PX - 170, 10, PAGE_W_PX / 2, PAGE_H_PX - 170, 540);
+    botGlow.addColorStop(0, "rgba(103, 232, 249, 0.11)");
     botGlow.addColorStop(0.6, "rgba(139, 92, 246, 0.08)");
     botGlow.addColorStop(1, "rgba(5, 4, 18, 0)");
     ctx.fillStyle = botGlow;
@@ -132,10 +132,10 @@
     for (var i = 0; i < PDF_STARS.length; i++) {
       var st = PDF_STARS[i];
       if (st[4]) {
-        drawFourPointStar(ctx, st[0], st[1], st[2] * 3.1, st[3], 0.78);
+        drawFourPointStar(ctx, st[0], st[1], st[2] * 3.2, st[3], 0.8);
       } else {
         ctx.save();
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = 0.74;
         ctx.fillStyle = st[3];
         ctx.shadowColor = st[3];
         ctx.shadowBlur = 8;
@@ -148,25 +148,25 @@
 
     // 4. Double golden/lavender frame with mystical corner sparkles
     ctx.save();
-    ctx.strokeStyle = "rgba(232, 201, 106, 0.42)";
-    ctx.lineWidth = 1.6;
-    drawRoundedRect(ctx, 48, 48, PAGE_W_PX - 96, PAGE_H_PX - 96, 22);
+    ctx.strokeStyle = "rgba(232, 201, 106, 0.44)";
+    ctx.lineWidth = 1.8;
+    drawRoundedRect(ctx, 40, 40, PAGE_W_PX - 80, PAGE_H_PX - 80, 24);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(196, 181, 253, 0.22)";
-    ctx.lineWidth = 1;
-    drawRoundedRect(ctx, 62, 62, PAGE_W_PX - 124, PAGE_H_PX - 124, 16);
+    ctx.strokeStyle = "rgba(196, 181, 253, 0.24)";
+    ctx.lineWidth = 1.1;
+    drawRoundedRect(ctx, 54, 54, PAGE_W_PX - 108, PAGE_H_PX - 108, 18);
     ctx.stroke();
     ctx.restore();
 
     var corners = [
-      [62, 62],
-      [PAGE_W_PX - 62, 62],
-      [62, PAGE_H_PX - 62],
-      [PAGE_W_PX - 62, PAGE_H_PX - 62],
+      [54, 54],
+      [PAGE_W_PX - 54, 54],
+      [54, PAGE_H_PX - 54],
+      [PAGE_W_PX - 54, PAGE_H_PX - 54],
     ];
     for (var c = 0; c < corners.length; c++) {
-      drawFourPointStar(ctx, corners[c][0], corners[c][1], 8.5, "#fde68a", 0.88);
+      drawFourPointStar(ctx, corners[c][0], corners[c][1], 9, "#fde68a", 0.9);
     }
   }
 
@@ -182,7 +182,6 @@
         current = test;
       } else {
         if (current) lines.push(current);
-        // Handle unusually long unbroken tokens safely
         if (ctx.measureText(w).width > maxWidth) {
           var chunk = "";
           for (var j = 0; j < w.length; j++) {
@@ -333,17 +332,37 @@
       : Promise.resolve();
 
     return ready.then(function () {
-      // Measure & paginate all paragraphs first using a scratch canvas
       var scratch = document.createElement("canvas");
       scratch.width = PAGE_W_PX;
       scratch.height = PAGE_H_PX;
       var sctx = scratch.getContext("2d");
 
-      var bodyMarginX = 148;
+      // Prepare metadata badge lines (1 or 2 clean lines so it never cramps on 9:16 mobile screen)
+      var primaryMeta = [];
+      if (crystalLabel) primaryMeta.push("✦ " + crystalLabel);
+      if (categoryLabel) primaryMeta.push(categoryLabel);
+      var singleMetaLine = primaryMeta.slice();
+      if (userName) singleMetaLine.push(forPrefix + " " + userName);
+
+      sctx.font = '600 26px Cinzel, "Palatino Linotype", Georgia, serif';
+      var singleText = singleMetaLine.join("  ·  ");
+      var pillMaxInnerW = PAGE_W_PX - 230;
+      var metaLines;
+      if (!userName || sctx.measureText(singleText).width <= pillMaxInnerW) {
+        metaLines = [singleText];
+      } else {
+        metaLines = [primaryMeta.join("  ·  "), forPrefix + " " + userName];
+      }
+
+      var pillY = 324;
+      var pillH = metaLines.length > 1 ? 106 : 70;
+
+      // Mobile-first large, effortless reading typography
+      var bodyMarginX = 98;
       var bodyMaxW = PAGE_W_PX - bodyMarginX * 2;
-      var bodyFontSize = 31;
-      var lineHeight = 47;
-      var paraGap = 24;
+      var bodyFontSize = 44;
+      var lineHeight = 66;
+      var paraGap = 32;
 
       sctx.font = '500 ' + bodyFontSize + 'px "EB Garamond", Garamond, Georgia, serif';
 
@@ -355,13 +374,12 @@
         return wrapLines(sctx, para, bodyMaxW);
       });
 
-      // Layout constants
-      var firstPageBodyTop = 442;
-      var nextPageBodyTop = 216;
-      var regularPageBodyBottom = PAGE_H_PX - 165;
-      var finalPageBodyBottom = PAGE_H_PX - 310;
+      var firstPageBodyTop = pillY + pillH + 78;
+      var nextPageBodyTop = 248;
+      var regularPageBodyBottom = PAGE_H_PX - 170;
+      var finalPageBodyBottom = PAGE_H_PX - 385;
 
-      // Distribute lines into pages (ensuring the last page leaves room for the gratitude footer)
+      // Distribute paragraphs & lines cleanly across as many pages as needed
       var pages = [];
       var curLines = [];
       var curY = firstPageBodyTop;
@@ -375,7 +393,8 @@
       for (var b = 0; b < blocks.length; b++) {
         var lines = blocks[b];
         if (b > 0 && curLines.length > 0) {
-          if (curY + paraGap + lineHeight > regularPageBodyBottom) {
+          var minIntroLines = Math.min(2, lines.length);
+          if (curY + paraGap + lineHeight * minIntroLines > regularPageBodyBottom) {
             pushPage();
           } else {
             curLines.push({ type: "gap" });
@@ -394,7 +413,7 @@
         pages.push(curLines);
       }
 
-      // If the last page's content runs too close to the gratitude footer, spill trailing lines onto a clean final page
+      // Ensure the final page always has breathing room for the gratitude footer
       function measureItemsHeight(items) {
         var h = 0;
         for (var k = 0; k < items.length; k++) {
@@ -426,7 +445,7 @@
         }
       }
 
-      // Render each page to JPEG
+      // Render each 9:16 page to high-quality JPEG
       var totalPages = pages.length;
       var jpegPages = [];
 
@@ -444,59 +463,61 @@
         if (pIdx === 0) {
           // Sigil
           ctx.fillStyle = "#fde68a";
-          ctx.font = '400 28px Georgia, "Times New Roman", serif';
+          ctx.font = '400 32px Georgia, "Times New Roman", serif';
           ctx.fillText("☽   ✧   ☾", PAGE_W_PX / 2, 134);
 
           // Main Brand Title
           ctx.save();
           ctx.fillStyle = "#f7f2ff";
           ctx.shadowColor = accent.primary;
-          ctx.shadowBlur = 18;
-          ctx.font = '700 46px Cinzel, "Palatino Linotype", Georgia, serif';
-          ctx.fillText(brandTitle, PAGE_W_PX / 2, 196);
+          ctx.shadowBlur = 20;
+          ctx.font = '700 50px Cinzel, "Palatino Linotype", Georgia, serif';
+          ctx.fillText(brandTitle, PAGE_W_PX / 2, 202, PAGE_W_PX - 150);
           ctx.restore();
 
           // Date
-          ctx.fillStyle = "rgba(232, 223, 210, 0.82)";
-          ctx.font = 'italic 400 25px "EB Garamond", Garamond, Georgia, serif';
-          ctx.fillText(dateStr, PAGE_W_PX / 2, 240);
+          ctx.fillStyle = "rgba(232, 223, 210, 0.85)";
+          ctx.font = 'italic 400 31px "EB Garamond", Garamond, Georgia, serif';
+          ctx.fillText(dateStr, PAGE_W_PX / 2, 250);
 
           // Ornamental golden divider
-          drawOrnamentalRule(ctx, PAGE_W_PX / 2, 274, 300, "#fde68a");
+          drawOrnamentalRule(ctx, PAGE_W_PX / 2, 290, 270, "#fde68a");
 
           // Metadata badge pill (Crystal · Area · Optional Name)
-          var metaItems = [];
-          if (crystalLabel) metaItems.push("✦ " + crystalLabel);
-          if (categoryLabel) metaItems.push(categoryLabel);
-          if (userName) metaItems.push(forPrefix + " " + userName);
-          var metaText = metaItems.join("   ·   ");
-
-          ctx.font = '600 22px Cinzel, "Palatino Linotype", Georgia, serif';
-          var pillW = Math.min(PAGE_W_PX - 210, Math.max(460, ctx.measureText(metaText).width + 92));
-          var pillH = 62;
+          ctx.font = '600 26px Cinzel, "Palatino Linotype", Georgia, serif';
+          var widestMeta = 0;
+          for (var ml = 0; ml < metaLines.length; ml++) {
+            widestMeta = Math.max(widestMeta, ctx.measureText(metaLines[ml]).width);
+          }
+          var pillW = Math.min(PAGE_W_PX - 164, Math.max(460, widestMeta + 84));
           var pillX = (PAGE_W_PX - pillW) / 2;
-          var pillY = 310;
 
           ctx.save();
           var pillBg = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
-          pillBg.addColorStop(0, "rgba(42, 28, 86, 0.62)");
-          pillBg.addColorStop(1, "rgba(18, 14, 42, 0.72)");
+          pillBg.addColorStop(0, "rgba(42, 28, 86, 0.64)");
+          pillBg.addColorStop(1, "rgba(18, 14, 42, 0.74)");
           ctx.fillStyle = pillBg;
-          drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 31);
+          drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 34);
           ctx.fill();
-          ctx.strokeStyle = "rgba(232, 201, 106, 0.44)";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "rgba(232, 201, 106, 0.46)";
+          ctx.lineWidth = 1.6;
           ctx.stroke();
           ctx.restore();
 
           ctx.fillStyle = "#f4ecff";
-          ctx.fillText(metaText, PAGE_W_PX / 2, pillY + 39, pillW - 44);
+          if (metaLines.length === 1) {
+            ctx.fillText(metaLines[0], PAGE_W_PX / 2, pillY + 44, pillW - 44);
+          } else {
+            ctx.fillText(metaLines[0], PAGE_W_PX / 2, pillY + 44, pillW - 44);
+            ctx.fillStyle = "#fde68a";
+            ctx.fillText(metaLines[1], PAGE_W_PX / 2, pillY + 84, pillW - 44);
+          }
         } else {
           // Compact header on continuation pages
-          ctx.fillStyle = "rgba(253, 230, 138, 0.85)";
-          ctx.font = '600 22px Cinzel, "Palatino Linotype", Georgia, serif';
-          ctx.fillText("☽   " + brandTitle + "   ☾", PAGE_W_PX / 2, 128);
-          drawOrnamentalRule(ctx, PAGE_W_PX / 2, 158, 220, "#fde68a");
+          ctx.fillStyle = "rgba(253, 230, 138, 0.88)";
+          ctx.font = '600 26px Cinzel, "Palatino Linotype", Georgia, serif';
+          ctx.fillText("☽   " + brandTitle + "   ☾", PAGE_W_PX / 2, 132, PAGE_W_PX - 150);
+          drawOrnamentalRule(ctx, PAGE_W_PX / 2, 168, 220, "#fde68a");
         }
 
         // Draw body text lines
@@ -519,28 +540,28 @@
         ctx.textAlign = "center";
         var isLastPage = pIdx === totalPages - 1;
         if (isLastPage) {
-          drawOrnamentalRule(ctx, PAGE_W_PX / 2, PAGE_H_PX - 252, 280, "#fde68a");
+          drawOrnamentalRule(ctx, PAGE_W_PX / 2, PAGE_H_PX - 332, 260, "#fde68a");
 
-          ctx.fillStyle = "#ede2ff";
-          ctx.font = 'italic 500 26px "EB Garamond", Garamond, Georgia, serif';
-          var thanksLines = wrapLines(ctx, thanksText, PAGE_W_PX - 260);
-          var ty = PAGE_H_PX - 202;
+          ctx.fillStyle = "#efe4ff";
+          ctx.font = 'italic 500 34px "EB Garamond", Garamond, Georgia, serif';
+          var thanksLines = wrapLines(ctx, thanksText, PAGE_W_PX - 200);
+          var ty = PAGE_H_PX - 270;
           for (var tl = 0; tl < thanksLines.length; tl++) {
-            ctx.fillText(thanksLines[tl], PAGE_W_PX / 2, ty + tl * 36);
+            ctx.fillText(thanksLines[tl], PAGE_W_PX / 2, ty + tl * 46);
           }
 
-          ctx.fillStyle = "rgba(253, 230, 138, 0.78)";
-          ctx.font = '600 18px Cinzel, "Palatino Linotype", Georgia, serif';
-          ctx.fillText("☽ ✧ ☾   oraculodoveu.com", PAGE_W_PX / 2, PAGE_H_PX - 102);
+          ctx.fillStyle = "rgba(253, 230, 138, 0.82)";
+          ctx.font = '600 22px Cinzel, "Palatino Linotype", Georgia, serif';
+          ctx.fillText("☽ ✧ ☾   oraculodoveu.com", PAGE_W_PX / 2, PAGE_H_PX - 118);
         }
 
         if (totalPages > 1) {
-          ctx.fillStyle = "rgba(232, 223, 210, 0.56)";
-          ctx.font = '400 18px "EB Garamond", Garamond, Georgia, serif';
+          ctx.fillStyle = "rgba(232, 223, 210, 0.62)";
+          ctx.font = '400 22px "EB Garamond", Garamond, Georgia, serif';
           var pageLabel = pageLabelTpl
             .replace("{current}", String(pIdx + 1))
             .replace("{total}", String(totalPages));
-          ctx.fillText(pageLabel, PAGE_W_PX / 2, PAGE_H_PX - 76);
+          ctx.fillText(pageLabel, PAGE_W_PX / 2, PAGE_H_PX - 82);
         }
 
         var jpegUrl = canvas.toDataURL("image/jpeg", 0.92);

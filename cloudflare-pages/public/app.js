@@ -234,6 +234,7 @@
     answers: ["", "", ""],
     lastReading: null,
     lastReadingMeta: null,
+    pdfTipVisible: false,
     crisisAlert: false,
     statusMessage: null, // { kind: "warning" | "error", key: string, params?: object }
     isLoading: false,
@@ -1733,10 +1734,19 @@
   }
 
   function buildReadingActionsEl(t) {
+    var wrap = document.createElement("div");
+    wrap.className = "reading-export-wrap";
+
     var bar = document.createElement("div");
     bar.className = "reading-actions";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", t.reading_actions_label);
+
+    var tipEl = document.createElement("p");
+    tipEl.className = "reading-pdf-tip";
+    tipEl.setAttribute("role", "status");
+    tipEl.textContent = t.reading_pdf_tip || "";
+    tipEl.hidden = !state.pdfTipVisible;
 
     // 1. Download Mystical PDF
     var pdfBtn = document.createElement("button");
@@ -1755,6 +1765,9 @@
       window.ORACLE_PDF.buildReadingPdf(exp)
         .then(function (result) {
           triggerBlobDownload(result.blob, result.filename);
+          state.pdfTipVisible = true;
+          tipEl.textContent = getT().reading_pdf_tip || "";
+          tipEl.hidden = false;
           pdfBtn.textContent = getT().reading_pdf_done;
           pdfBtn.classList.add("is-done");
           if (pdfTimer) clearTimeout(pdfTimer);
@@ -1848,7 +1861,9 @@
     }
     bar.appendChild(shareBtn);
     bar.appendChild(copyBtn);
-    return bar;
+    wrap.appendChild(bar);
+    wrap.appendChild(tipEl);
+    return wrap;
   }
 
   function renderVeilOutput(outputEl, t) {
@@ -2216,6 +2231,7 @@
       state.answers = ["", "", ""];
       state.lastReading = null;
       state.lastReadingMeta = null;
+      state.pdfTipVisible = false;
       state.crisisAlert = false;
       state.statusMessage = null;
       render();
@@ -2234,6 +2250,7 @@
       if (detectCrisis([nome, r1, r2, r3])) {
         state.lastReading = null;
         state.lastReadingMeta = null;
+        state.pdfTipVisible = false;
         state.crisisAlert = true;
         renderVeilOutput(outputEl, curT);
         outputEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2270,6 +2287,7 @@
       var reqCategory = state.categoryKey;
       var reqAddressing = state.addressingKey;
 
+      state.pdfTipVisible = false;
       state.isLoading = true;
       consultBtn.disabled = true;
       clearBtn.disabled = true;
