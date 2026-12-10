@@ -10,12 +10,18 @@ compatibility_date = "2026-04-01"
 [vars]
 DAILY_API_CALL_LIMIT = "100"
 
-# Opcional (100% gratuito no plano Free da Cloudflare — até 100k leituras e 1k escritas/dia):
-# Para compartilhar o contador diário global entre todas as instâncias edge da Cloudflare,
-# crie um KV Namespace chamado "ORACLE_QUOTA" no painel da Cloudflare e vincule-o ao projeto
-# Pages (Settings -> Bindings -> KV namespace -> Variable name: ORACLE_QUOTA).
-# Sem o KV vinculado, a função usa contador em memória por instância como fallback seguro.
+# Obrigatório para o teto diário compartilhado e atômico (100% gratuito no plano Free da Cloudflare —
+# até 5 milhões de leituras/dia e 100 mil escritas/dia no Cloudflare D1):
+# 1. Crie o banco D1 no painel da Cloudflare ou via CLI:
+#      wrangler d1 create oraculo-quota
+# 2. Aplique a tabela em migrations/0001_daily_quota.sql:
+#      wrangler d1 execute oraculo-quota --remote --file=migrations/0001_daily_quota.sql
+# 3. Vincule o banco ao projeto Pages (Settings -> Bindings -> Add -> D1 database):
+#      Variable name: ORACLE_QUOTA_DB
+# Sem esse binding (ou se o D1 falhar), /api/reading interrompe antes de chamar o Gemini (fail-closed).
 #
-# [[kv_namespaces]]
-# binding = "ORACLE_QUOTA"
-# id = "SEU_KV_NAMESPACE_ID"
+# [[d1_databases]]
+# binding = "ORACLE_QUOTA_DB"
+# database_name = "oraculo-quota"
+# database_id = "SEU_D1_DATABASE_ID"
+# migrations_dir = "migrations"
