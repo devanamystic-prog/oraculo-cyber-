@@ -2338,6 +2338,8 @@
           var code = res.data && res.data.error;
           if (code === "daily_limit") {
             state.statusMessage = { kind: "warning", key: "daily_limit_warning" };
+          } else if (code === "quota_unavailable") {
+            state.statusMessage = { kind: "warning", key: "quota_unavailable_warning" };
           } else if (code === "cooldown") {
             var secs = Math.max(1, Number(res.data.retry_after) || D.COOLDOWN_SECONDS);
             state.statusMessage = {

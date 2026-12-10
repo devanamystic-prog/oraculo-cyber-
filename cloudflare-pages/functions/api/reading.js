@@ -5,7 +5,9 @@
  * - Reads GEMINI_API_KEY (or GOOGLE_API_KEY) ONLY from Cloudflare Secrets (context.env).
  * - Sanitizes untrusted input, strips prompt-delimiter tags, and wraps reflections in <user_input>.
  * - Detects self-harm/crisis indicators before calling Gemini (no API call or quota consumed).
- * - Enforces per-client cooldown (15s) and daily API call cap (DAILY_API_CALL_LIMIT, default 100).
+ * - Enforces per-client cooldown (15s) and an atomic, shared daily API call cap via Cloudflare D1
+ *   (ORACLE_QUOTA_DB, DAILY_API_CALL_LIMIT, default 100), failing closed if reservation cannot be confirmed.
+ * - Counts every real Gemini API attempt (including retries without thinkingConfig and model fallbacks).
  * - Falls back across models on transient 503/overload errors without leaking provider errors.
  */
 
@@ -246,10 +248,14 @@ const SAFETY_SETTINGS = [
   { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
 ];
 
-// Per-isolate fallback state (used for cooldown & when no KV namespace is bound)
-const memoryQuota = { day: null, count: 0 };
+// Per-isolate state (additional 15s IP cooldown and model capability cache; daily quota is NEVER in memory)
 const ipCooldowns = new Map();
 const thinkingUnsupportedModels = new Set();
+
+const RESERVE_QUOTA_SQL =
+  "INSERT INTO daily_quota (day, count) VALUES (?, 1) " +
+  "ON CONFLICT(day) DO UPDATE SET count = count + 1 WHERE daily_quota.count < ? " +
+  "RETURNING count";
 
 export function normalizeText(text) {
   return String(text || "")
@@ -431,49 +437,43 @@ function isAuthError(status, message) {
   return ["api key", "api_key", "permission", "unauthenticated"].some((tok) => lower.includes(tok));
 }
 
-function todayUtcKey() {
-  return new Date().toISOString().slice(0, 10);
+export function todayUtcKey(nowDate = new Date()) {
+  const safeDate = nowDate instanceof Date && !Number.isNaN(nowDate.getTime()) ? nowDate : new Date();
+  return safeDate.toISOString().slice(0, 10);
 }
 
-async function checkDailyQuotaRemaining(env, limit) {
-  const day = todayUtcKey();
-  if (env && env.ORACLE_QUOTA && typeof env.ORACLE_QUOTA.get === "function") {
-    try {
-      const raw = await env.ORACLE_QUOTA.get(`daily_quota:${day}`);
-      const count = raw ? Number.parseInt(raw, 10) || 0 : 0;
-      return count < limit;
-    } catch (_err) {
-      // Fall through to in-memory counter if KV is temporarily unavailable.
-    }
+/**
+ * Atomically reserves one daily Gemini API call slot in Cloudflare D1 (ORACLE_QUOTA_DB).
+ * Fails closed ("quota_unavailable") whenever the D1 binding is missing or cannot confirm the reservation.
+ */
+export async function reserveDailyQuotaSlot(env, limit, nowDate = new Date()) {
+  const day = todayUtcKey(nowDate);
+  const safeLimit = parsePositiveInt(limit, DEFAULT_DAILY_API_CALL_LIMIT);
+  const db = env && env.ORACLE_QUOTA_DB;
+  if (!db || typeof db.prepare !== "function") {
+    console.error(`Daily quota reservation unavailable: missing ORACLE_QUOTA_DB binding (day=${day})`);
+    return { ok: false, reason: "quota_unavailable", day };
   }
-  if (memoryQuota.day !== day) {
-    memoryQuota.day = day;
-    memoryQuota.count = 0;
-  }
-  return memoryQuota.count < limit;
-}
 
-async function tryConsumeDailyQuota(env, limit) {
-  const day = todayUtcKey();
-  if (env && env.ORACLE_QUOTA && typeof env.ORACLE_QUOTA.get === "function") {
-    try {
-      const key = `daily_quota:${day}`;
-      const raw = await env.ORACLE_QUOTA.get(key);
-      const count = raw ? Number.parseInt(raw, 10) || 0 : 0;
-      if (count >= limit) return false;
-      await env.ORACLE_QUOTA.put(key, String(count + 1), { expirationTtl: 172800 });
-      return true;
-    } catch (_err) {
-      // Fall through to in-memory counter.
+  try {
+    const res = await db.prepare(RESERVE_QUOTA_SQL).bind(day, safeLimit).all();
+    if (!res || res.success === false || !Array.isArray(res.results)) {
+      console.error(`Daily quota reservation failed: unexpected D1 response (day=${day})`);
+      return { ok: false, reason: "quota_unavailable", day };
     }
+    if (res.results.length === 0) {
+      return { ok: false, reason: "daily_limit", day };
+    }
+    const nextCount = Number(res.results[0] && res.results[0].count);
+    if (!Number.isFinite(nextCount) || nextCount < 1 || nextCount > safeLimit) {
+      console.error(`Daily quota reservation failed: invalid count returned (day=${day})`);
+      return { ok: false, reason: "quota_unavailable", day };
+    }
+    return { ok: true, count: nextCount, day };
+  } catch (_err) {
+    console.error(`Daily quota reservation error: D1 query failed (day=${day})`);
+    return { ok: false, reason: "quota_unavailable", day };
   }
-  if (memoryQuota.day !== day) {
-    memoryQuota.day = day;
-    memoryQuota.count = 0;
-  }
-  if (memoryQuota.count >= limit) return false;
-  memoryQuota.count += 1;
-  return true;
 }
 
 function checkIpCooldown(clientId, nowMs) {
@@ -526,12 +526,30 @@ function jsonResponse(body, status = 200, extraHeaders = {}) {
   });
 }
 
-async function callGeminiOnce({ apiKey, modelId, systemInstruction, userContent, thinkingConfig, env, dailyLimit, fetchImpl }) {
-  const allowed = await tryConsumeDailyQuota(env, dailyLimit);
-  if (!allowed) {
-    const err = new Error("daily_limit");
-    err.code = "daily_limit";
+function isQuotaStopError(err) {
+  return Boolean(err && (err.code === "daily_limit" || err.code === "quota_unavailable"));
+}
+
+async function callGeminiOnce({
+  apiKey,
+  modelId,
+  systemInstruction,
+  userContent,
+  thinkingConfig,
+  env,
+  dailyLimit,
+  nowDate,
+  onSlotReserved,
+  fetchImpl,
+}) {
+  const reservation = await reserveDailyQuotaSlot(env, dailyLimit, nowDate);
+  if (!reservation.ok) {
+    const err = new Error(reservation.reason);
+    err.code = reservation.reason;
     throw err;
+  }
+  if (typeof onSlotReserved === "function") {
+    onSlotReserved(reservation);
   }
 
   const generationConfig = {
@@ -568,7 +586,17 @@ async function callGeminiOnce({ apiKey, modelId, systemInstruction, userContent,
   return data;
 }
 
-async function requestOracleReading({ apiKey, modelName, systemInstruction, userContent, env, dailyLimit, fetchImpl }) {
+async function requestOracleReading({
+  apiKey,
+  modelName,
+  systemInstruction,
+  userContent,
+  env,
+  dailyLimit,
+  nowDate,
+  onSlotReserved,
+  fetchImpl,
+}) {
   const modelsToTry = [modelName];
   for (const fb of FALLBACK_MODELS) {
     if (!modelsToTry.includes(fb)) modelsToTry.push(fb);
@@ -592,10 +620,12 @@ async function requestOracleReading({ apiKey, modelName, systemInstruction, user
           thinkingConfig: thinking,
           env,
           dailyLimit,
+          nowDate,
+          onSlotReserved,
           fetchImpl,
         });
       } catch (err) {
-        if (err.code === "daily_limit") throw err;
+        if (isQuotaStopError(err)) throw err;
         if (thinking && isThinkingConfigRejected(err.httpStatus, err.providerMessage || err.message)) {
           console.warn(
             `Model ${candidate} rejected thinkingConfig (status=${err.httpStatus || "n/a"}); retrying without it`
@@ -609,6 +639,8 @@ async function requestOracleReading({ apiKey, modelName, systemInstruction, user
             thinkingConfig: null,
             env,
             dailyLimit,
+            nowDate,
+            onSlotReserved,
             fetchImpl,
           });
         } else {
@@ -617,7 +649,7 @@ async function requestOracleReading({ apiKey, modelName, systemInstruction, user
       }
       return extractReadingText(data);
     } catch (err) {
-      if (err.code === "daily_limit") throw err;
+      if (isQuotaStopError(err)) throw err;
       lastError = err;
       const hasFallback = idx < modelsToTry.length - 1;
       if (hasFallback && isTransientError(err.httpStatus, err.providerMessage || err.message)) {
@@ -712,7 +744,9 @@ export async function onRequest(context) {
     request.headers.get("CF-Connecting-IP") ||
     request.headers.get("X-Forwarded-For") ||
     "anon";
-  const nowMs = Date.now();
+  const rawNow = typeof context.now === "function" ? context.now() : context.now;
+  const nowDate = rawNow instanceof Date && !Number.isNaN(rawNow.getTime()) ? rawNow : new Date();
+  const nowMs = nowDate.getTime();
   const cooldown = checkIpCooldown(clientIp, nowMs);
   if (!cooldown.allowed) {
     return jsonResponse(
@@ -722,15 +756,11 @@ export async function onRequest(context) {
     );
   }
 
-  // Global daily cap
+  // Global daily cap (reserved atomically in D1 immediately before each Gemini attempt)
   const dailyLimit = parsePositiveInt(
     env && env.DAILY_API_CALL_LIMIT,
     DEFAULT_DAILY_API_CALL_LIMIT
   );
-  const hasRemaining = await checkDailyQuotaRemaining(env, dailyLimit);
-  if (!hasRemaining) {
-    return jsonResponse({ error: "daily_limit" }, 429);
-  }
 
   const modelName =
     String((env && env.GEMINI_MODEL) || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
@@ -746,7 +776,13 @@ export async function onRequest(context) {
     cleanAnswers
   );
 
-  recordIpCooldown(clientIp, nowMs);
+  let cooldownRecorded = false;
+  const onSlotReserved = () => {
+    if (!cooldownRecorded) {
+      cooldownRecorded = true;
+      recordIpCooldown(clientIp, nowMs);
+    }
+  };
 
   try {
     const reading = await requestOracleReading({
@@ -756,6 +792,8 @@ export async function onRequest(context) {
       userContent,
       env,
       dailyLimit,
+      nowDate,
+      onSlotReserved,
       fetchImpl,
     });
     if (!reading) {
@@ -766,6 +804,10 @@ export async function onRequest(context) {
     if (err.code === "daily_limit") {
       console.warn(`Daily API call cap reached (model=${modelName} lang=${lang})`);
       return jsonResponse({ error: "daily_limit" }, 429);
+    }
+    if (err.code === "quota_unavailable") {
+      console.error(`Daily quota store unavailable; blocked Gemini call (model=${modelName} lang=${lang})`);
+      return jsonResponse({ error: "quota_unavailable" }, 503);
     }
     const status = err.httpStatus || "n/a";
     const msg = err.providerMessage || err.message || "";

@@ -64,18 +64,26 @@ cloudflare-pages/
 
 ---
 
-## Passo 3 — *(Opcional, gratuito)* Contador diário global com Cloudflare KV
+## Passo 3 — *(Obrigatório, gratuito)* Contador diário global e atômico com Cloudflare D1
 
-Sem nenhuma configuração extra, `functions/api/reading.js` já aplica cooldown de 15s por visitante e teto diário em memória por instância edge.
+Para garantir que **todas as instâncias** da Cloudflare compartilhem o mesmo teto diário (`100` chamadas/dia por padrão) com **reserva atômica** (impedindo que consultas simultâneas ultrapassem o limite), `functions/api/reading.js` usa um banco **Cloudflare D1** (100% incluído no plano **Free** — até 5 milhões de leituras e 100 mil escritas por dia).
 
-Se quiser que o teto diário (`100` consultas/dia) seja **exatamente compartilhado entre todos os data centers da Cloudflare** (ainda no plano Free — até 100.000 leituras e 1.000 escritas por dia grátis):
+> **Fail-closed:** se o binding `ORACLE_QUOTA_DB` não estiver configurado ou se o D1 estiver indisponível, o servidor **interrompe antes de chamar o Gemini** e exibe um aviso curto ao visitante, protegendo o seu saldo.
 
-1. No menu da Cloudflare, vá em **Storage & Databases** → **KV** → **Create a namespace**.
-2. Dê o nome `ORACLE_QUOTA` e crie.
-3. Volte ao projeto Pages (`oraculo-do-veu`) → **Settings** → **Bindings** → **Add** → **KV namespace**:
-   - **Variable name:** `ORACLE_QUOTA`
-   - **KV namespace:** selecione `ORACLE_QUOTA`
-4. Salve e refaça o deploy. A função detecta o binding `ORACLE_QUOTA` automaticamente.
+1. No painel da Cloudflare, vá em **Storage & Databases** → **D1 SQL Database** → **Create**.
+2. Dê o nome **`oraculo-quota`** e crie o banco.
+3. Na aba **Console** do banco `oraculo-quota` (ou via CLI com `wrangler d1 execute oraculo-quota --remote --file=migrations/0001_daily_quota.sql`), execute o SQL de `migrations/0001_daily_quota.sql`:
+   ```sql
+   CREATE TABLE IF NOT EXISTS daily_quota (
+     day TEXT PRIMARY KEY,
+     count INTEGER NOT NULL DEFAULT 0
+   );
+   ```
+4. Volte ao projeto Pages (`oraculo-do-veu`) → **Settings** → **Bindings** → **Add** → **D1 database**:
+   - **Variable name:** `ORACLE_QUOTA_DB`
+   - **D1 database:** selecione `oraculo-quota`
+   - Configure para **Production** (e **Preview**, se desejar testar previews).
+5. Salve e publique o deploy. A função passa a reservar cada chamada ao Gemini atomicamente (inclusive retentativas e trocas automáticas de modelo).
 
 ---
 
